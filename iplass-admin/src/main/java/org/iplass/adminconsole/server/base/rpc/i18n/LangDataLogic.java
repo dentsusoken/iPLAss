@@ -23,6 +23,7 @@ package org.iplass.adminconsole.server.base.rpc.i18n;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -103,11 +104,11 @@ public class LangDataLogic implements Service {
 		if (annotation.isMultiLangValue()) {
 
 			// defaultの値を取得してlocalizeStringへ変換
-			String defaultLang = (String) getAccessibleMethod(cls, annotation.itemGetter())
+			String defaultLang = (String) getPublicMethod(cls, definition, annotation.itemGetter())
 					.invoke(definition, new Object[] {});
 
 			@SuppressWarnings("unchecked")
-			List<LocalizedStringDefinition> localizedDisplayNameList = (List<LocalizedStringDefinition>) getAccessibleMethod(cls,
+			List<LocalizedStringDefinition> localizedDisplayNameList = (List<LocalizedStringDefinition>) getPublicMethod(cls, definition,
 					annotation.multiLangGetter())
 							.invoke(definition, new Object[] {});
 
@@ -126,7 +127,7 @@ public class LangDataLogic implements Service {
 
 		} else {
 
-			Object child = getAccessibleMethod(cls, annotation.itemGetter())
+			Object child = getPublicMethod(cls, definition, annotation.itemGetter())
 					.invoke(definition, new Object[] {});
 
 			// topsection1のようにnullの可能性あり、その場合は次の処理へ
@@ -146,8 +147,8 @@ public class LangDataLogic implements Service {
 					localizedDisplayNameList.add(defaultDefinition);
 
 					@SuppressWarnings("unchecked")
-					List<LocalizedSelectValueDefinition> localizedSelectValueDefinitionList = (List<LocalizedSelectValueDefinition>) getAccessibleMethod(
-							cls, annotation.multiLangGetter())
+					List<LocalizedSelectValueDefinition> localizedSelectValueDefinitionList = (List<LocalizedSelectValueDefinition>) getPublicMethod(
+							cls, definition, annotation.multiLangGetter())
 									.invoke(definition, new Object[] {});
 					for (LocalizedSelectValueDefinition localizedSelectValueDefinition : localizedSelectValueDefinitionList) {
 						// localizedSelectValueDefinitionはnullの可能性あり
@@ -276,12 +277,12 @@ public class LangDataLogic implements Service {
 						throw new RuntimeException(resourceString("inputError", editItemKey));
 					}
 					String itemSetter = annotation.itemSetter();
-					getAccessibleMethod(cls, itemSetter, String.class)
+					getPublicMethod(cls, definition, itemSetter, String.class)
 							.invoke(definition, new Object[] { multiLangFieldInfo.getDefaultString() });
 
 					// multilang
 					String multiLangSetter = annotation.multiLangSetter();
-					getAccessibleMethod(cls, multiLangSetter, List.class)
+					getPublicMethod(cls, definition, multiLangSetter, List.class)
 							.invoke(definition, new Object[] { multiLangFieldInfo.getLocalizedStringList() });
 
 					continue;
@@ -290,7 +291,7 @@ public class LangDataLogic implements Service {
 
 		} else {
 
-			Object child = getAccessibleMethod(cls, annotation.itemGetter())
+			Object child = getPublicMethod(cls, definition, annotation.itemGetter())
 					.invoke(definition, new Object[] {});
 
 			// topsection1のようにnullの可能性あり、その場合は次の処理へ
@@ -321,8 +322,8 @@ public class LangDataLogic implements Service {
 
 							// multi
 							@SuppressWarnings("unchecked")
-							List<LocalizedSelectValueDefinition> localizedSelectValueDefinitionList = (List<LocalizedSelectValueDefinition>) getAccessibleMethod(
-									cls, annotation.multiLangGetter())
+							List<LocalizedSelectValueDefinition> localizedSelectValueDefinitionList = (List<LocalizedSelectValueDefinition>) getPublicMethod(
+									cls, definition, annotation.multiLangGetter())
 											.invoke(definition, new Object[] {});
 							for (LocalizedStringDefinition editLocalizedString : multiLangFieldInfo.getLocalizedStringList()) {
 								String editlocale = editLocalizedString.getLocaleName();
@@ -415,11 +416,11 @@ public class LangDataLogic implements Service {
 			String nameGetter = annotation.itemNameGetter();
 			if (!"".equals(nameGetter)) {
 				if (annotation.isUseSuperForItemName()) {
-					String name = (String) getAccessibleMethod(cls.getSuperclass(), nameGetter)
+					String name = (String) getPublicMethod(cls.getSuperclass(), definition, nameGetter)
 							.invoke(definition, new Object[] {});
 					itemKey = name + "." + itemKey;
 				} else {
-					String name = (String) getAccessibleMethod(cls, nameGetter)
+					String name = (String) getPublicMethod(cls, definition, nameGetter)
 							.invoke(definition, new Object[] {});
 					itemKey = name + "." + itemKey;
 				}
@@ -441,13 +442,10 @@ public class LangDataLogic implements Service {
 		return itemKey;
 	}
 
-	private Method getAccessibleMethod(Class<?> cls, String name, Class<?>... parameterTypes)
+	private Method getPublicMethod(Class<?> cls, Object definition, String name, Class<?>... parameterTypes)
 			throws NoSuchMethodException {
-		Method method = cls.getMethod(name, parameterTypes);
-		if (!method.trySetAccessible()) {
-			logger.warn("Cannot access method: {}.{}", cls.getName(), name);
-		}
-		return method;
+		Class<?> target = Modifier.isPublic(cls.getModifiers()) ? cls : definition.getClass();
+		return target.getMethod(name, parameterTypes);
 	}
 
 	/**
