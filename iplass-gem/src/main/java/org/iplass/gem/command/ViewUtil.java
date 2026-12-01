@@ -30,7 +30,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.iplass.gem.EntityViewHelper;
 import org.iplass.gem.GemConfigService;
@@ -41,6 +40,7 @@ import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.entity.definition.EntityDefinition;
 import org.iplass.mtp.entity.definition.PropertyDefinition;
+import org.iplass.mtp.entity.definition.properties.ExpressionProperty;
 import org.iplass.mtp.entity.definition.properties.ReferenceProperty;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.impl.core.TenantContextService;
@@ -58,9 +58,9 @@ import org.iplass.mtp.view.generic.common.WebApiAutocompletionSetting;
 import org.iplass.mtp.view.generic.editor.DateTimeFormatSetting;
 import org.iplass.mtp.view.generic.editor.JoinPropertyEditor;
 import org.iplass.mtp.view.generic.editor.LocalizedDateTimeFormatSetting;
-import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.RangePropertyEditor;
+import org.iplass.mtp.view.generic.editor.TemplatePropertyEditor;
 import org.iplass.mtp.view.generic.element.Element;
 import org.iplass.mtp.view.generic.element.Element.EditDisplayType;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
@@ -292,43 +292,38 @@ public class ViewUtil {
 	/**
 	 * 「検索結果をまとめる」で、列を結合できるかを返します。
 	 * <p>
-	 * 列が表示するプロパティが全て、検索対象 Entity 自身の参照型でないプロパティの場合に結合できます。
-	 * 参照先の値を結合すると、結合範囲が互い違いになり、表示が崩れることがあるためです。
+	 * 参照先の値を結合すると、結合範囲が互い違いになり、表示が崩れることがあります。
+	 * そのため、表示する値が検索対象 Entity だけで決まる列に限り結合し、疑わしい列は結合しません。
+	 * <ul>
+	 * <li>Join、Template のエディタを利用する列は、結合しません。</li>
+	 * <li>表示するプロパティ(範囲エディタの場合は終了側も含む)が、参照先のパス、仮想、参照型、数式の列は、結合しません。</li>
+	 * </ul>
 	 *
 	 * @param property 検索結果の列
 	 * @param ed 検索対象の Entity 定義
 	 * @return 結合できる場合 true
 	 */
 	public static boolean isGroupableColumn(PropertyColumn property, EntityDefinition ed) {
-		return getDisplayPropertyNames(property).allMatch(propName -> isOwnNonReferenceProperty(propName, ed));
-	}
-
-	/**
-	 * 列のセルに表示するプロパティ名を返します。
-	 */
-	private static Stream<String> getDisplayPropertyNames(PropertyColumn property) {
-		Stream<String> propName = Stream.of(property.getPropertyName());
 		PropertyEditor editor = property.getEditor();
-		if (editor instanceof JoinPropertyEditor join) {
-			return Stream.concat(propName, join.getProperties()
-					.stream()
-					.map(NestProperty::getPropertyName));
+		if (editor instanceof JoinPropertyEditor || editor instanceof TemplatePropertyEditor) {
+			return false;
 		}
-		if (editor instanceof RangePropertyEditor range && StringUtil.isNotBlank(range.getToPropertyName())) {
-			return Stream.concat(propName, Stream.of(range.getToPropertyName()));
+		if (editor instanceof RangePropertyEditor range && StringUtil.isNotBlank(range.getToPropertyName())
+				&& !isOwnPlainProperty(range.getToPropertyName(), ed)) {
+			return false;
 		}
-		return propName;
+		return isOwnPlainProperty(property.getPropertyName(), ed);
 	}
 
 	/**
-	 * 参照先のパス、仮想プロパティ、参照型プロパティの場合は false を返します。
+	 * 検索対象 Entity 自身のプロパティで、参照型でも数式でもない場合に true を返します。
 	 */
-	private static boolean isOwnNonReferenceProperty(String propName, EntityDefinition ed) {
+	private static boolean isOwnPlainProperty(String propName, EntityDefinition ed) {
 		if (propName.indexOf('.') >= 0) {
 			return false;
 		}
 		PropertyDefinition pd = ed.getProperty(propName);
-		return pd != null && !(pd instanceof ReferenceProperty);
+		return pd != null && !(pd instanceof ReferenceProperty) && !(pd instanceof ExpressionProperty);
 	}
 
 	/**

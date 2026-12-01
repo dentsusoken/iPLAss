@@ -320,7 +320,6 @@ $(function() {
 				// Section の「固定指定を許可」が ON の場合のみ「列を固定」指定列に frozen:true を出力する(初期固定の指定。frozenColumns.js 参照)
 				String frozen = section.isFrozenEnabled() && property.isFrozen() ? ", frozen:true" : "";
 				if (!(pd instanceof ReferenceProperty)) {
-					//結合するのは、検索対象 Entity 自身の参照型でないプロパティだけを表示する列
 					String cellAttr = ViewUtil.isGroupableColumn(property, ed) ? ", cellattr: cellAttrFunc" : "";
 					String sortPropName = StringUtil.escapeHtml(propName);
 					String width = "";
