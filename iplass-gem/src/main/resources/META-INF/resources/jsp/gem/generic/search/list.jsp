@@ -293,7 +293,7 @@ $(function() {
 						request.setAttribute("nestProperty", pd);
 						request.setAttribute("nestStyle", style);
 						request.setAttribute("nestEditor", property.getEditor());
-						request.setAttribute("nestCellAttr", cellAttr);
+						request.setAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR, cellAttr);
 %>
 <jsp:include page="../element/section/SearchResultSection_Nest.jsp" />
 <%
@@ -301,7 +301,7 @@ $(function() {
 						request.removeAttribute("nestProperty");
 						request.removeAttribute("nestStyle");
 						request.removeAttribute("nestEditor");
-						request.removeAttribute("nestCellAttr");
+						request.removeAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR);
 					}
 				}
 			}
