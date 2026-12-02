@@ -77,6 +77,15 @@ import org.iplass.mtp.web.template.TemplateUtil;
 public class ViewUtil {
 
 	/**
+	 * 「検索結果をまとめる」を、修正前の判定（列ごとに、値が連続して同じなら結合）にするか（下位互換対応）。
+	 * <p>
+	 * 4.2 以降で削除する。
+	 */
+	@Deprecated
+	private static final boolean LEGACY_GROUPING_DATA = Boolean
+			.parseBoolean(System.getProperty("mtp.generic.search.legacyGroupingData"));
+
+	/**
 	 * テナントに設定されたスキンを返します。
 	 * 未設定の場合、デフォルトを返します。
 	 *
@@ -304,6 +313,9 @@ public class ViewUtil {
 	 * @return 結合できる場合 true
 	 */
 	public static boolean isGroupableColumn(PropertyColumn property, EntityDefinition ed) {
+		if (isLegacyGrouping()) {
+			return true;
+		}
 		PropertyEditor editor = property.getEditor();
 		if (editor instanceof JoinPropertyEditor || editor instanceof TemplatePropertyEditor) {
 			return false;
@@ -313,6 +325,17 @@ public class ViewUtil {
 			return false;
 		}
 		return isOwnPlainProperty(property.getPropertyName(), ed);
+	}
+
+	/**
+	 * 「検索結果をまとめる」を、修正前の判定（全ての列を、値が連続して同じなら結合）にするか（下位互換対応）。
+	 * <p>
+	 * 4.2 以降で削除する。
+	 *
+	 * @return 修正前の判定にする場合 true
+	 */
+	public static boolean isLegacyGrouping() {
+		return LEGACY_GROUPING_DATA;
 	}
 
 	/**

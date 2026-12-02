@@ -239,8 +239,8 @@ $(function() {
 			if (isDispProperty(defName, pd, property)) {
 				// Section の「固定指定を許可」が ON の場合のみ「列を固定」指定列に frozen:true を出力する(初期固定の指定。frozenColumns.js 参照)
 				String frozen = section.isFrozenEnabled() && property.isFrozen() ? ", frozen:true" : "";
+				String cellAttr = ViewUtil.isGroupableColumn(property, ed) ? ", cellattr: cellAttrFunc" : "";
 				if (!(pd instanceof ReferenceProperty)) {
-					String cellAttr = ViewUtil.isGroupableColumn(property, ed) ? ", cellattr: cellAttrFunc" : "";
 					String sortPropName = StringUtil.escapeHtml(propName);
 					String width = "";
 					if (property.getWidth() > 0) {
@@ -285,7 +285,7 @@ $(function() {
 							hidden = ", hidden:true";
 						}
 %>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=frozen%><%=width%>});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=frozen%><%=width%><%=cellAttr%>});
 <%
 					} else if (nest.size() > 0) {
 						String style = property.getStyle() != null ? property.getStyle() : "";
@@ -322,7 +322,7 @@ $(function() {
 			String style = property.getStyle() != null ? property.getStyle() : "";
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%>});
+colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%><%=ViewUtil.isLegacyGrouping() ? ", cellattr: cellAttrFunc" : ""%>});
 <%
 		}
 	}
