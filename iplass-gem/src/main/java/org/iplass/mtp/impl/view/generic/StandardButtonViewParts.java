@@ -20,8 +20,8 @@
 
 package org.iplass.mtp.impl.view.generic;
 
+import java.util.Collections;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 import org.iplass.mtp.entity.Entity;
@@ -31,6 +31,7 @@ import org.iplass.mtp.impl.command.SessionBinding;
 import org.iplass.mtp.impl.script.Script;
 import org.iplass.mtp.impl.script.ScriptContext;
 import org.iplass.mtp.impl.script.ScriptEngine;
+import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.generic.DetailFormViewButtonType;
 import org.iplass.mtp.view.generic.OutputType;
 
@@ -51,8 +52,8 @@ final class StandardButtonViewParts {
 	 * @param displayTypeScripts コンパイル済みスクリプトの保持先
 	 * @param scriptEngine スクリプトエンジン
 	 */
-	StandardButtonViewParts(Map<DetailFormViewButtonType, Script> displayTypeScripts, ScriptEngine scriptEngine) {
-		this.displayTypeScripts = displayTypeScripts;
+	private StandardButtonViewParts(Map<DetailFormViewButtonType, Script> displayTypeScripts, ScriptEngine scriptEngine) {
+		this.displayTypeScripts = Collections.unmodifiableMap(displayTypeScripts);
 		this.scriptEngine = scriptEngine;
 	}
 
@@ -66,23 +67,27 @@ final class StandardButtonViewParts {
 	 */
 	static StandardButtonViewParts createWithCompiledScripts(MetaDetailFormView form, ScriptEngine scriptEngine,
 			EntityViewRuntime entityView) {
-		StandardButtonViewParts parts = new StandardButtonViewParts(
-				new EnumMap<>(DetailFormViewButtonType.class), scriptEngine);
+		Map<DetailFormViewButtonType, Script> displayTypeScripts = new EnumMap<>(DetailFormViewButtonType.class);
 		String scriptNamePrefix = SCRIPT_PREFIX_DISPLAY_TYPE_SCRIPT + "_" + entityView.getMetaData()
 				.getId() + "_"
-				+ (form.getName() == null || form.getName()
-						.isEmpty() ? "default" : form.getName());
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.EDIT, form.getEditDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.LOCK, form.getLockDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.COPY, form.getCopyDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.VERSIONUP, form.getVersionupDisplayTypeScript(),
-				scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.INSERT, form.getInsertDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.UPDATE, form.getUpdateDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.DELETE, form.getDeleteDisplayTypeScript(), scriptNamePrefix);
-		parts.compileDisplayTypeScript(DetailFormViewButtonType.DELETE_VERSION,
+				+ (StringUtil.isEmpty(form.getName()) ? "default" : form.getName());
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.EDIT,
+				form.getEditDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.LOCK,
+				form.getLockDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.COPY,
+				form.getCopyDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.VERSIONUP,
+				form.getVersionupDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.INSERT,
+				form.getInsertDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.UPDATE,
+				form.getUpdateDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.DELETE,
+				form.getDeleteDisplayTypeScript(), scriptNamePrefix);
+		compileDisplayTypeScript(displayTypeScripts, scriptEngine, DetailFormViewButtonType.DELETE_VERSION,
 				form.getDeleteSpecificVersionDisplayTypeScript(), scriptNamePrefix);
-		return parts;
+		return new StandardButtonViewParts(displayTypeScripts, scriptEngine);
 	}
 
 	/**
@@ -92,8 +97,9 @@ final class StandardButtonViewParts {
 	 * @param script スクリプト文字列
 	 * @param scriptNamePrefix スクリプト名の接頭辞
 	 */
-	private void compileDisplayTypeScript(DetailFormViewButtonType type, String script, String scriptNamePrefix) {
-		if (script == null || script.isEmpty()) {
+	private static void compileDisplayTypeScript(Map<DetailFormViewButtonType, Script> displayTypeScripts,
+			ScriptEngine scriptEngine, DetailFormViewButtonType type, String script, String scriptNamePrefix) {
+		if (StringUtil.isEmpty(script)) {
 			return;
 		}
 		displayTypeScripts.put(type, scriptEngine.createScript(script, scriptNamePrefix + "_" + type.name()));
@@ -104,7 +110,7 @@ final class StandardButtonViewParts {
 	 *
 	 * @param type ボタン種別
 	 * @param outputType 表示タイプ
-	 * @param entity 対象のエンティティ（新規登録時はnull）
+	 * @param entity 対象のエンティティ（新規登録時はnullの場合があります）
 	 * @return 表示する場合true
 	 */
 	boolean isVisible(DetailFormViewButtonType type, OutputType outputType, Entity entity) {
@@ -131,49 +137,4 @@ final class StandardButtonViewParts {
 		return false;
 	}
 
-	/**
-	 * 指定の画面名に対応する詳細画面定義を検索し、標準ボタンを表示するか判定します。
-	 *
-	 * @param formViews 検索対象の画面定義
-	 * @param viewName 画面名（null または空文字の場合は無名の画面定義を対象とする）
-	 * @param type ボタン種別
-	 * @param outputType 表示タイプ
-	 * @param entity 対象のエンティティ（新規登録時はnull）
-	 * @return 表示する場合true
-	 */
-	static boolean isVisibleInFormViews(List<FormViewRuntime> formViews, String viewName, DetailFormViewButtonType type,
-			OutputType outputType, Entity entity) {
-		DetailFormViewRuntime detailView = findDetailFormView(formViews, viewName);
-		if (detailView == null) {
-			//画面定義が見つからない場合は従来通り表示する
-			return true;
-		}
-		return detailView.isStandardButtonVisible(type, outputType, entity);
-	}
-
-	/**
-	 * 指定の画面名に対応する詳細画面定義を検索します。
-	 *
-	 * @param formViews 検索対象の画面定義
-	 * @param viewName 画面名（null または空文字の場合は無名の画面定義を対象とする）
-	 * @return 該当する画面定義（見つからない場合はnull）
-	 */
-	private static DetailFormViewRuntime findDetailFormView(List<FormViewRuntime> formViews, String viewName) {
-		for (FormViewRuntime formView : formViews) {
-			if (!(formView instanceof DetailFormViewRuntime detailFormView)) {
-				continue;
-			}
-			//nameが一致するhandlerを検索
-			String formViewName = detailFormView.getMetaData()
-					.getName();
-			if (viewName == null || viewName.isEmpty()) {
-				if (formViewName == null || formViewName.isEmpty()) {
-					return detailFormView;
-				}
-			} else if (viewName.equals(formViewName)) {
-				return detailFormView;
-			}
-		}
-		return null;
-	}
 }

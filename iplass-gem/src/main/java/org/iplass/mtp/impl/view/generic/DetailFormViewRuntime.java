@@ -155,7 +155,7 @@ public class DetailFormViewRuntime extends FormViewRuntime {
 	 *
 	 * @param type ボタン種別
 	 * @param outputType 表示タイプ
-	 * @param entity 対象のエンティティ（新規登録時はnull）
+	 * @param entity 対象のエンティティ（新規登録時はnullの場合があります）
 	 * @return 表示する場合true
 	 */
 	public boolean isStandardButtonVisible(DetailFormViewButtonType type, OutputType outputType, Entity entity) {

@@ -35,7 +35,11 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlTransient;
 
 /**
- * 編集画面用のレイアウト情報
+ * MetaDetailFormView の共通実装を提供する基底クラス。
+ * <p>
+ * MetaDetailFormView を差し替える場合に共通実装を再利用するための基底クラスです。
+ * 利用側は MetaDetailFormView を参照してください。
+ * </p>
  */
 @XmlAccessorType(XmlAccessType.FIELD)
 @XmlTransient
@@ -898,11 +902,27 @@ abstract class AbstractMetaDetailFormView extends MetaFormView {
 	}
 
 	/**
+	 * 編集ボタン表示判定用スクリプトを設定します。
+	 * @param editDisplayTypeScript 編集ボタン表示判定用スクリプト
+	 */
+	public void setEditDisplayTypeScript(String editDisplayTypeScript) {
+		this.editDisplayTypeScript = editDisplayTypeScript;
+	}
+
+	/**
 	 * コピーボタン表示判定用スクリプトを取得します。
 	 * @return コピーボタン表示判定用スクリプト
 	 */
 	public String getCopyDisplayTypeScript() {
 		return copyDisplayTypeScript;
+	}
+
+	/**
+	 * コピーボタン表示判定用スクリプトを設定します。
+	 * @param copyDisplayTypeScript コピーボタン表示判定用スクリプト
+	 */
+	public void setCopyDisplayTypeScript(String copyDisplayTypeScript) {
+		this.copyDisplayTypeScript = copyDisplayTypeScript;
 	}
 
 	/**
@@ -914,11 +934,27 @@ abstract class AbstractMetaDetailFormView extends MetaFormView {
 	}
 
 	/**
+	 * バージョンアップボタン表示判定用スクリプトを設定します。
+	 * @param versionupDisplayTypeScript バージョンアップボタン表示判定用スクリプト
+	 */
+	public void setVersionupDisplayTypeScript(String versionupDisplayTypeScript) {
+		this.versionupDisplayTypeScript = versionupDisplayTypeScript;
+	}
+
+	/**
 	 * 登録ボタン表示判定用スクリプトを取得します。
 	 * @return 登録ボタン表示判定用スクリプト
 	 */
 	public String getInsertDisplayTypeScript() {
 		return insertDisplayTypeScript;
+	}
+
+	/**
+	 * 登録ボタン表示判定用スクリプトを設定します。
+	 * @param insertDisplayTypeScript 登録ボタン表示判定用スクリプト
+	 */
+	public void setInsertDisplayTypeScript(String insertDisplayTypeScript) {
+		this.insertDisplayTypeScript = insertDisplayTypeScript;
 	}
 
 	/**
@@ -930,11 +966,27 @@ abstract class AbstractMetaDetailFormView extends MetaFormView {
 	}
 
 	/**
+	 * 更新ボタン表示判定用スクリプトを設定します。
+	 * @param updateDisplayTypeScript 更新ボタン表示判定用スクリプト
+	 */
+	public void setUpdateDisplayTypeScript(String updateDisplayTypeScript) {
+		this.updateDisplayTypeScript = updateDisplayTypeScript;
+	}
+
+	/**
 	 * 削除ボタン表示判定用スクリプトを取得します。
 	 * @return 削除ボタン表示判定用スクリプト
 	 */
 	public String getDeleteDisplayTypeScript() {
 		return deleteDisplayTypeScript;
+	}
+
+	/**
+	 * 削除ボタン表示判定用スクリプトを設定します。
+	 * @param deleteDisplayTypeScript 削除ボタン表示判定用スクリプト
+	 */
+	public void setDeleteDisplayTypeScript(String deleteDisplayTypeScript) {
+		this.deleteDisplayTypeScript = deleteDisplayTypeScript;
 	}
 
 	/**
@@ -946,11 +998,27 @@ abstract class AbstractMetaDetailFormView extends MetaFormView {
 	}
 
 	/**
+	 * バージョン削除ボタン表示判定用スクリプトを設定します。
+	 * @param deleteSpecificVersionDisplayTypeScript バージョン削除ボタン表示判定用スクリプト
+	 */
+	public void setDeleteSpecificVersionDisplayTypeScript(String deleteSpecificVersionDisplayTypeScript) {
+		this.deleteSpecificVersionDisplayTypeScript = deleteSpecificVersionDisplayTypeScript;
+	}
+
+	/**
 	 * ロックボタン表示判定用スクリプトを取得します。
 	 * @return ロックボタン表示判定用スクリプト
 	 */
 	public String getLockDisplayTypeScript() {
 		return lockDisplayTypeScript;
+	}
+
+	/**
+	 * ロックボタン表示判定用スクリプトを設定します。
+	 * @param lockDisplayTypeScript ロックボタン表示判定用スクリプト
+	 */
+	public void setLockDisplayTypeScript(String lockDisplayTypeScript) {
+		this.lockDisplayTypeScript = lockDisplayTypeScript;
 	}
 
 	@Override

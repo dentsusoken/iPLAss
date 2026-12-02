@@ -86,11 +86,12 @@
 		versionupDisplayLabel = localizedVersionupDisplayLabel;
 	}
 
+	//標準ボタンの表示判定用
+	StandardButtonVisibility stdButtonVisibility = new StandardButtonVisibility(defName, OutputType.VIEW, data);
 
 	//ワークフローの権限確認用
 	EntityManager em = ManagerLocator.getInstance().getManager(EntityManager.class);
 	EntityViewManager evm = ManagerLocator.getInstance().getManager(EntityViewManager.class);
-	StandardButtonVisibility stdButtonVisibility = new StandardButtonVisibility(defName, OutputType.VIEW, data);
 %>
 <ul class="list_operation edit-bar">
 <%

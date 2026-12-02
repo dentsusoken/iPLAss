@@ -615,28 +615,7 @@ public class EntityViewManagerImpl extends AbstractTypedDefinitionManager<Entity
 			throw new ApplicationException(resourceString("impl.view.generic.EntityViewManagerImpl.viewErr"));
 		}
 
-		DetailFormViewRuntime detailView = null;
-		for (FormViewRuntime formView : entityView.getFormViews()) {
-			if (formView instanceof DetailFormViewRuntime) {
-				//nameが一致するhandlerを検索
-				if (viewName == null || viewName.isEmpty()) {
-					if (formView.getMetaData()
-							.getName() == null || formView.getMetaData()
-									.getName()
-									.isEmpty()) {
-						detailView = (DetailFormViewRuntime) formView;
-						break;
-					}
-				} else {
-					if (viewName.equals(formView.getMetaData()
-							.getName())) {
-						detailView = (DetailFormViewRuntime) formView;
-						break;
-					}
-				}
-			}
-		}
-
+		DetailFormViewRuntime detailView = entityView.getDetailFormView(viewName);
 		if (detailView != null) {
 			return detailView.copyEntity(entity);
 		}
@@ -650,28 +629,7 @@ public class EntityViewManagerImpl extends AbstractTypedDefinitionManager<Entity
 			throw new ApplicationException(resourceString("impl.view.generic.EntityViewManagerImpl.viewErr"));
 		}
 
-		DetailFormViewRuntime detailView = null;
-		for (FormViewRuntime formView : entityView.getFormViews()) {
-			if (formView instanceof DetailFormViewRuntime) {
-				//nameが一致するhandlerを検索
-				if (viewName == null || viewName.isEmpty()) {
-					if (formView.getMetaData()
-							.getName() == null || formView.getMetaData()
-									.getName()
-									.isEmpty()) {
-						detailView = (DetailFormViewRuntime) formView;
-						break;
-					}
-				} else {
-					if (viewName.equals(formView.getMetaData()
-							.getName())) {
-						detailView = (DetailFormViewRuntime) formView;
-						break;
-					}
-				}
-			}
-		}
-
+		DetailFormViewRuntime detailView = entityView.getDetailFormView(viewName);
 		if (detailView != null) {
 			return detailView.initEntity(entity, definitionName);
 		}
@@ -916,7 +874,12 @@ public class EntityViewManagerImpl extends AbstractTypedDefinitionManager<Entity
 			return true;
 		}
 
-		return StandardButtonViewParts.isVisibleInFormViews(entityView.getFormViews(), viewName, type, outputType, entity);
+		DetailFormViewRuntime detailView = entityView.getDetailFormView(viewName);
+		if (detailView == null) {
+			//画面定義が見つからない場合は従来通り表示する
+			return true;
+		}
+		return detailView.isStandardButtonVisible(type, outputType, entity);
 	}
 
 	@Override
