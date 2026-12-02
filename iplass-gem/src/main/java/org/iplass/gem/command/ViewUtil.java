@@ -303,11 +303,12 @@ public class ViewUtil {
 	 * 「検索結果をまとめる」で、列を結合できるかを返します。
 	 * <p>
 	 * 参照先の値を結合すると、結合範囲が互い違いになり、表示が崩れることがあります。
-	 * そのため、表示する値が検索対象 Entity だけで決まる列に限り結合し、疑わしい列は結合しません。
-	 * <ul>
-	 * <li>Join、Template のエディタを利用する列は、結合しません。</li>
-	 * <li>表示するプロパティ(範囲エディタの場合は終了側も含む)が、参照先のパス、仮想、参照型、数式の列は、結合しません。</li>
-	 * </ul>
+	 * そのため、次の両方を満たす列に限り結合し、疑わしい列は結合しません。
+	 * <ol>
+	 * <li>表示が、列のプロパティの値だけで決まる。<br>
+	 * <li>そのプロパティの値が、検索対象 Entity に対して一定である。<br>
+	 * </li>
+	 * </ol>
 	 *
 	 * @param property 検索結果の列
 	 * @param ed 検索対象の Entity 定義
@@ -317,6 +318,7 @@ public class ViewUtil {
 		if (LEGACY_GROUPING_DATA) {
 			return true;
 		}
+		// ①表示内容が、その列のプロパティの値だけで決まるか
 		PropertyEditor editor = property.getEditor();
 		if (editor instanceof JoinPropertyEditor || editor instanceof TemplatePropertyEditor) {
 			return false;
@@ -325,6 +327,7 @@ public class ViewUtil {
 				&& !isOwnPlainProperty(range.getToPropertyName(), ed)) {
 			return false;
 		}
+		// ②プロパティの値が、メイン Entity に対して一定であるか
 		return isOwnPlainProperty(property.getPropertyName(), ed);
 	}
 
