@@ -293,6 +293,7 @@ $(function() {
 						request.setAttribute("nestProperty", pd);
 						request.setAttribute("nestStyle", style);
 						request.setAttribute("nestEditor", property.getEditor());
+						request.setAttribute("nestCellAttr", cellAttr);
 %>
 <jsp:include page="../element/section/SearchResultSection_Nest.jsp" />
 <%
@@ -300,6 +301,7 @@ $(function() {
 						request.removeAttribute("nestProperty");
 						request.removeAttribute("nestStyle");
 						request.removeAttribute("nestEditor");
+						request.removeAttribute("nestCellAttr");
 					}
 				}
 			}
@@ -322,7 +324,7 @@ $(function() {
 			String style = property.getStyle() != null ? property.getStyle() : "";
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%><%=ViewUtil.isLegacyGrouping() ? ", cellattr: cellAttrFunc" : ""%>});
+colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%><%=ViewUtil.isGroupableColumn(property) ? ", cellattr: cellAttrFunc" : ""%>});
 <%
 		}
 	}

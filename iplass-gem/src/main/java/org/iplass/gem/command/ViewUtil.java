@@ -63,6 +63,7 @@ import org.iplass.mtp.view.generic.editor.RangePropertyEditor;
 import org.iplass.mtp.view.generic.editor.TemplatePropertyEditor;
 import org.iplass.mtp.view.generic.element.Element;
 import org.iplass.mtp.view.generic.element.Element.EditDisplayType;
+import org.iplass.mtp.view.generic.element.VirtualPropertyItem;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection.CsvDownloadSpecifyCharacterCode;
@@ -313,7 +314,7 @@ public class ViewUtil {
 	 * @return 結合できる場合 true
 	 */
 	public static boolean isGroupableColumn(PropertyColumn property, EntityDefinition ed) {
-		if (isLegacyGrouping()) {
+		if (LEGACY_GROUPING_DATA) {
 			return true;
 		}
 		PropertyEditor editor = property.getEditor();
@@ -328,13 +329,14 @@ public class ViewUtil {
 	}
 
 	/**
-	 * 「検索結果をまとめる」を、修正前の判定（全ての列を、値が連続して同じなら結合）にするか（下位互換対応）。
+	 * 「検索結果をまとめる」で、仮想プロパティの列を結合できるかを返します。
 	 * <p>
-	 * 4.2 以降で削除する。
+	 * 仮想プロパティは、表示する値が何に依存するか判定できないため、結合しません。
 	 *
-	 * @return 修正前の判定にする場合 true
+	 * @param property 検索結果の仮想プロパティの列
+	 * @return 結合できる場合 true
 	 */
-	public static boolean isLegacyGrouping() {
+	public static boolean isGroupableColumn(VirtualPropertyItem property) {
 		return LEGACY_GROUPING_DATA;
 	}
 

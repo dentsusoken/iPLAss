@@ -44,6 +44,9 @@
 	ReferenceProperty rp = (ReferenceProperty) request.getAttribute(Constants.EDITOR_REF_NEST_PROPERTY);
 	String style = (String) request.getAttribute(Constants.EDITOR_REF_NEST_STYLE);
 	ReferencePropertyEditor editor = (ReferencePropertyEditor) request.getAttribute(Constants.EDITOR_REF_NEST_EDITOR);
+	// 「検索結果をまとめる」用の cellattr 指定。結合するかは、親の列が決める
+	String cellAttr = (String) request.getAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR);
+	if (cellAttr == null) cellAttr = "";
 
 	EntityDefinitionManager edm = ManagerLocator.getInstance().getManager(EntityDefinitionManager.class);
 	EntityDefinition red = edm.get(rp.getObjectDefinitionName());
@@ -88,7 +91,7 @@
 				}
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,nestStyle) --%>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=nestStyle%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%><%=ViewUtil.isLegacyGrouping() ? ", cellattr: cellAttrFunc" : ""%>});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=nestStyle%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%><%=cellAttr%>});
 <%
 			}
 		}
