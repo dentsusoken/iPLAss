@@ -289,18 +289,18 @@ $(function() {
 <%
 					} else if (nest.size() > 0) {
 						String style = property.getStyle() != null ? property.getStyle() : "";
-						request.setAttribute("nestPropName", propName);
-						request.setAttribute("nestProperty", pd);
-						request.setAttribute("nestStyle", style);
-						request.setAttribute("nestEditor", property.getEditor());
+						request.setAttribute(Constants.EDITOR_REF_NEST_PROP_NAME, propName);
+						request.setAttribute(Constants.EDITOR_REF_NEST_PROPERTY, pd);
+						request.setAttribute(Constants.EDITOR_REF_NEST_STYLE, style);
+						request.setAttribute(Constants.EDITOR_REF_NEST_EDITOR, property.getEditor());
 						request.setAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR, cellAttr);
 %>
 <jsp:include page="../element/section/SearchResultSection_Nest.jsp" />
 <%
-						request.removeAttribute("nestPropName");
-						request.removeAttribute("nestProperty");
-						request.removeAttribute("nestStyle");
-						request.removeAttribute("nestEditor");
+						request.removeAttribute(Constants.EDITOR_REF_NEST_PROP_NAME);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_PROPERTY);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_STYLE);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_EDITOR);
 						request.removeAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR);
 					}
 				}
