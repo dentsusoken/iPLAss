@@ -426,11 +426,7 @@ public final class FullTextSearchCommand implements Command {
 		select.add(Entity.OID);
 		select.add(Entity.VERSION);
 
-		List<PropertyColumn> properties = resultSection.getElements()
-				.stream()
-				.filter(e -> e instanceof PropertyColumn)
-				.map(e -> (PropertyColumn) e)
-				.collect(Collectors.toList());
+		List<PropertyColumn> properties = ViewUtil.filterPropertyColumn(resultSection.getElements());
 
 		for (PropertyColumn p : properties) {
 			if (EntityViewUtil.isDisplayElement(ed.getName(), p.getElementRuntimeId(), OutputType.SEARCHRESULT, null)) {

@@ -342,7 +342,7 @@ public class ViewUtil {
 
 	/**
 	 * 検索対象 Entity 自身のプロパティで、参照型でも数式でもない場合に true を返します。
-	*/
+	 */
 	private static boolean isOwnPlainProperty(String propName, EntityDefinition ed) {
 		PropertyDefinition pd = ed.getProperty(propName);
 		return pd != null && !(pd instanceof ReferenceProperty) && !(pd instanceof ExpressionProperty);
