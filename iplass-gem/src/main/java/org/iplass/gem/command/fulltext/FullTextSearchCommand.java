@@ -732,7 +732,6 @@ public final class FullTextSearchCommand implements Command {
 					property.getDisplayLabel(), property.getLocalizedDisplayLabelList(),
 					pd.getDisplayName(), pd.getLocalizedDisplayNameList());
 
-			// 結合する列か（「検索結果をまとめる」が ON で、結合できる列）
 			boolean grouping = resultSection.isGroupingData() && ViewUtil.isGroupableColumn(property, ed);
 
 			if (EntityViewUtil.isDisplayElement(ed.getName(), property.getElementRuntimeId(), OutputType.SEARCHRESULT, null)) {
@@ -802,7 +801,7 @@ public final class FullTextSearchCommand implements Command {
 
 	private int createNestColModel(List<ColModel> colModels, List<String> userPropertyNames,
 			List<NestProperty> nest, String propName, ReferenceProperty rp, String style,
-			int fixedCount, EntityDefinitionManager edm, boolean isGroupingData) {
+			int fixedCount, EntityDefinitionManager edm, boolean grouping) {
 
 		EntityDefinition red = edm.get(rp.getObjectDefinitionName());
 		int colCount = 0;
@@ -819,7 +818,7 @@ public final class FullTextSearchCommand implements Command {
 					//再Nest
 					fixedCount = createNestColModel(colModels, userPropertyNames,
 							((ReferencePropertyEditor) np.getEditor()).getNestProperties(),
-							nestPropName, (ReferenceProperty) rpd, nestStyle, fixedCount, edm, isGroupingData);
+							nestPropName, (ReferenceProperty) rpd, nestStyle, fixedCount, edm, grouping);
 				} else {
 					String sortPropName = StringUtil.escapeHtml(nestPropName);
 					String displayLabel = TemplateUtil.getMultilingualString(
@@ -838,7 +837,7 @@ public final class FullTextSearchCommand implements Command {
 					colModel.setClasses(nestStyle);
 					colModel.setSortable(np.isSortable() && ViewUtil.getEntityViewHelper()
 							.isSortable(rpd));
-					colModel.setGrouping(isGroupingData);
+					colModel.setGrouping(grouping);
 					colModels.add(colModel);
 
 					//UserPropertyEditorのチェック
