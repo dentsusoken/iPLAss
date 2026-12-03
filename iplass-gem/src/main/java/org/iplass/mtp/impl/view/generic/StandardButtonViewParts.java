@@ -110,7 +110,7 @@ final class StandardButtonViewParts {
 	 *
 	 * @param type ボタン種別
 	 * @param outputType 表示タイプ
-	 * @param entity 対象のエンティティ（新規登録時はnullの場合があります）
+	 * @param entity 対象のエンティティ（新規登録時の登録ボタン判定ではnullの場合があります）
 	 * @return 表示する場合true
 	 */
 	boolean isVisible(DetailFormViewButtonType type, OutputType outputType, Entity entity) {

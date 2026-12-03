@@ -148,7 +148,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_editDisplayTypeScriptDescriptionKey"
 	)
@@ -191,7 +191,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_copyDisplayTypeScriptDescriptionKey"
 	)
@@ -234,7 +234,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_versionupDisplayTypeScriptDescriptionKey"
 	)
@@ -320,7 +320,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_updateDisplayTypeScriptDescriptionKey"
 	)
@@ -363,7 +363,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_deleteDisplayTypeScriptDescriptionKey"
 	)
@@ -406,7 +406,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_deleteSpecificVersionDisplayTypeScriptDescriptionKey"
 	)
@@ -428,7 +428,7 @@ abstract class AbstractDetailFormView extends FormView {
 					"session         ：セッション情報<BR />" +
 					"user            ：ユーザー情報<BR />" +
 					"outputType      ：表示タイプ<BR />" +
-					"entity          ：対象のEntity（新規登録時はnullの場合があります）",
+					"entity          ：対象のEntity",
 
 			descriptionKey = "generic_DetailFormView_lockDisplayTypeScriptDescriptionKey"
 	)
