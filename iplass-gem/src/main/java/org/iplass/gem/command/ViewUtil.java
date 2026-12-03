@@ -82,7 +82,7 @@ public class ViewUtil {
 	 * <p>
 	 * 4.2 以降で削除する。
 	 */
-	@Deprecated
+	@Deprecated(since = "4.1.6", forRemoval = true)
 	private static final boolean LEGACY_GROUPING_DATA = Boolean
 			.parseBoolean(System.getProperty("mtp.generic.search.legacyGroupingData"));
 
@@ -305,9 +305,8 @@ public class ViewUtil {
 	 * 参照先の値を結合すると、結合範囲が互い違いになり、表示が崩れることがあります。
 	 * そのため、次の両方を満たす列に限り結合し、疑わしい列は結合しません。
 	 * <ol>
-	 * <li>表示が、列のプロパティの値だけで決まる。<br>
-	 * <li>そのプロパティの値が、検索対象 Entity に対して一定である。<br>
-	 * </li>
+	 * <li>表示が、列のプロパティの値だけで決まる。</li>
+	 * <li>そのプロパティの値が、検索対象 Entity に対して一定である。</li>
 	 * </ol>
 	 *
 	 * @param property 検索結果の列
@@ -318,7 +317,6 @@ public class ViewUtil {
 		if (LEGACY_GROUPING_DATA) {
 			return true;
 		}
-		// ①表示内容が、その列のプロパティの値だけで決まるか
 		PropertyEditor editor = property.getEditor();
 		if (editor instanceof JoinPropertyEditor || editor instanceof TemplatePropertyEditor) {
 			return false;
@@ -327,7 +325,6 @@ public class ViewUtil {
 				&& !isOwnPlainProperty(range.getToPropertyName(), ed)) {
 			return false;
 		}
-		// ②プロパティの値が、メイン Entity に対して一定であるか
 		return isOwnPlainProperty(property.getPropertyName(), ed);
 	}
 
@@ -336,7 +333,7 @@ public class ViewUtil {
 	 * <p>
 	 * 仮想プロパティは、表示する値が何に依存するか判定できないため、結合しません。
 	 *
-	 * @param property 検索結果の仮想プロパティの列
+	 * @param property 検索結果の仮想プロパティの列(判定には使わない。{@link PropertyColumn} の判定と区別するための引数)
 	 * @return 結合できる場合 true
 	 */
 	public static boolean isGroupableColumn(VirtualPropertyItem property) {
@@ -345,11 +342,8 @@ public class ViewUtil {
 
 	/**
 	 * 検索対象 Entity 自身のプロパティで、参照型でも数式でもない場合に true を返します。
-	 */
+	*/
 	private static boolean isOwnPlainProperty(String propName, EntityDefinition ed) {
-		if (propName.indexOf('.') >= 0) {
-			return false;
-		}
 		PropertyDefinition pd = ed.getProperty(propName);
 		return pd != null && !(pd instanceof ReferenceProperty) && !(pd instanceof ExpressionProperty);
 	}
