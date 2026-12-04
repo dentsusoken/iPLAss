@@ -38,6 +38,10 @@ import org.iplass.gem.Theme;
 import org.iplass.gem.command.generic.detail.DetailFormViewData;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
+import org.iplass.mtp.entity.definition.EntityDefinition;
+import org.iplass.mtp.entity.definition.PropertyDefinition;
+import org.iplass.mtp.entity.definition.properties.ExpressionProperty;
+import org.iplass.mtp.entity.definition.properties.ReferenceProperty;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.impl.core.TenantContextService;
 import org.iplass.mtp.impl.tenant.MetaTenant.MetaTenantHandler;
@@ -52,9 +56,14 @@ import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.FormView;
 import org.iplass.mtp.view.generic.common.WebApiAutocompletionSetting;
 import org.iplass.mtp.view.generic.editor.DateTimeFormatSetting;
+import org.iplass.mtp.view.generic.editor.JoinPropertyEditor;
 import org.iplass.mtp.view.generic.editor.LocalizedDateTimeFormatSetting;
+import org.iplass.mtp.view.generic.editor.PropertyEditor;
+import org.iplass.mtp.view.generic.editor.RangePropertyEditor;
+import org.iplass.mtp.view.generic.editor.TemplatePropertyEditor;
 import org.iplass.mtp.view.generic.element.Element;
 import org.iplass.mtp.view.generic.element.Element.EditDisplayType;
+import org.iplass.mtp.view.generic.element.VirtualPropertyItem;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection.CsvDownloadSpecifyCharacterCode;
@@ -67,6 +76,15 @@ import org.iplass.mtp.view.top.parts.TopViewParts;
 import org.iplass.mtp.web.template.TemplateUtil;
 
 public class ViewUtil {
+
+	/**
+	 * 「検索結果をまとめる」を、修正前の判定（列ごとに、値が連続して同じなら結合）にするか（下位互換対応）。
+	 * <p>
+	 * 4.2 以降で削除する。
+	 */
+	@Deprecated(since = "4.1.6", forRemoval = true)
+	private static final boolean LEGACY_GROUPING_DATA = Boolean
+			.parseBoolean(System.getProperty("mtp.generic.search.legacyGroupingData"));
 
 	/**
 	 * テナントに設定されたスキンを返します。
@@ -279,6 +297,55 @@ public class ViewUtil {
 				.filter(e -> e instanceof PropertyColumn)
 				.map(e -> (PropertyColumn) e)
 				.collect(Collectors.toList());
+	}
+
+	/**
+	 * 「検索結果をまとめる」で、列を結合できるかを返します。
+	 * <p>
+	 * 参照先の値を結合すると、結合範囲が互い違いになり、表示が崩れることがあります。
+	 * そのため、次の両方を満たす列に限り結合し、疑わしい列は結合しません。
+	 * <ol>
+	 * <li>表示が、列のプロパティの値だけで決まる。</li>
+	 * <li>そのプロパティの値が、検索対象 Entity に対して一定である。</li>
+	 * </ol>
+	 *
+	 * @param property 検索結果の列
+	 * @param ed 検索対象の Entity 定義
+	 * @return 結合できる場合 true
+	 */
+	public static boolean isGroupableColumn(PropertyColumn property, EntityDefinition ed) {
+		if (LEGACY_GROUPING_DATA) {
+			return true;
+		}
+		PropertyEditor editor = property.getEditor();
+		if (editor instanceof JoinPropertyEditor || editor instanceof TemplatePropertyEditor) {
+			return false;
+		}
+		if (editor instanceof RangePropertyEditor range && StringUtil.isNotBlank(range.getToPropertyName())
+				&& !isOwnPlainProperty(range.getToPropertyName(), ed)) {
+			return false;
+		}
+		return isOwnPlainProperty(property.getPropertyName(), ed);
+	}
+
+	/**
+	 * 「検索結果をまとめる」で、仮想プロパティの列を結合できるかを返します。
+	 * <p>
+	 * 仮想プロパティは、表示する値が何に依存するか判定できないため、結合しません。
+	 *
+	 * @param property 検索結果の仮想プロパティの列(判定には使わない。{@link PropertyColumn} の判定と区別するための引数)
+	 * @return 結合できる場合 true
+	 */
+	public static boolean isGroupableColumn(VirtualPropertyItem property) {
+		return LEGACY_GROUPING_DATA;
+	}
+
+	/**
+	 * 検索対象 Entity 自身のプロパティで、参照型でも数式でもない場合に true を返します。
+	 */
+	private static boolean isOwnPlainProperty(String propName, EntityDefinition ed) {
+		PropertyDefinition pd = ed.getProperty(propName);
+		return pd != null && !(pd instanceof ReferenceProperty) && !(pd instanceof ExpressionProperty);
 	}
 
 	/**

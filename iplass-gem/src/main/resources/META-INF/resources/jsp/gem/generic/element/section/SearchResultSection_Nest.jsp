@@ -21,6 +21,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8" trimDirectiveWhitespaces="true"%>
 
+<%@ page import="java.util.Objects"%>
 <%@ page import="org.iplass.gem.command.Constants"%>
 <%@ page import="org.iplass.gem.command.ViewUtil" %>
 <%@ page import="org.iplass.mtp.ManagerLocator"%>
@@ -44,6 +45,7 @@
 	ReferenceProperty rp = (ReferenceProperty) request.getAttribute(Constants.EDITOR_REF_NEST_PROPERTY);
 	String style = (String) request.getAttribute(Constants.EDITOR_REF_NEST_STYLE);
 	ReferencePropertyEditor editor = (ReferencePropertyEditor) request.getAttribute(Constants.EDITOR_REF_NEST_EDITOR);
+	String cellAttr = Objects.toString(request.getAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR), "");
 
 	EntityDefinitionManager edm = ManagerLocator.getInstance().getManager(EntityDefinitionManager.class);
 	EntityDefinition red = edm.get(rp.getObjectDefinitionName());
@@ -88,7 +90,7 @@
 				}
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,nestStyle) --%>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=nestStyle%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=nestStyle%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%><%=cellAttr%>});
 <%
 			}
 		}
