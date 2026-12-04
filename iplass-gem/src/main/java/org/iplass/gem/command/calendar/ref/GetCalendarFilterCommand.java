@@ -32,6 +32,7 @@ import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
+import org.iplass.mtp.definition.LocalizedStringDefinition;
 import org.iplass.mtp.entity.definition.EntityDefinition;
 import org.iplass.mtp.entity.definition.EntityDefinitionManager;
 import org.iplass.mtp.entity.definition.PropertyDefinition;
@@ -156,14 +157,7 @@ public final class GetCalendarFilterCommand implements Command {
 						getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
 					} else {
 						PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-						CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-						cpi.setPropertyName(pi.getPropertyName());
-						cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(),
-								pd.getDisplayName(), pd.getLocalizedDisplayNameList()));
-						cpi.setPropertyEditor(pi.getEditor(), pd);
-						cpi.setPropertyType(pd.getType()
-								.toString());
-						piList.add(cpi);
+						piList.add(createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd));
 					}
 				}
 
@@ -184,14 +178,7 @@ public final class GetCalendarFilterCommand implements Command {
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
-			CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-			cpi.setPropertyName(pi.getPropertyName());
-			cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), refPd.getDisplayName(),
-					refPd.getLocalizedDisplayNameList()));
-			cpi.setPropertyEditor(pi.getEditor(), refPd);
-			cpi.setPropertyType(refPd.getType()
-					.toString());
-			piList.add(cpi);
+			piList.add(createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), refPd));
 		}
 
 		List<NestProperty> npList = rpe.getNestProperties();
@@ -207,14 +194,7 @@ public final class GetCalendarFilterCommand implements Command {
 							.isEmpty()) {
 				getLastPropertyItem(npName, np, nestRpe, nestRefPd, piList);
 			} else {
-				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-				cpi.setPropertyName(npName);
-				cpi.setDisplayName(TemplateUtil.getMultilingualString(np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-						pd.getLocalizedDisplayNameList()));
-				cpi.setPropertyEditor(np.getEditor(), pd);
-				cpi.setPropertyType(pd.getType()
-						.toString());
-				piList.add(cpi);
+				piList.add(createFilterItem(npName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd));
 			}
 		}
 	}
@@ -224,14 +204,8 @@ public final class GetCalendarFilterCommand implements Command {
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
-			CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-			cpi.setPropertyName(npName);
-			cpi.setDisplayName(TemplateUtil.getMultilingualString(nestProperty.getDisplayLabel(), nestProperty.getLocalizedDisplayLabelList(),
-					selfPd.getDisplayName(), selfPd.getLocalizedDisplayNameList()));
-			cpi.setPropertyEditor(nestProperty.getEditor(), selfPd);
-			cpi.setPropertyType(selfPd.getType()
-					.toString());
-			piList.add(cpi);
+			piList.add(createFilterItem(npName, nestProperty.getDisplayLabel(), nestProperty.getLocalizedDisplayLabelList(), nestProperty.getEditor(),
+					selfPd));
 		}
 
 		List<NestProperty> npList = rpe.getNestProperties();
@@ -247,16 +221,22 @@ public final class GetCalendarFilterCommand implements Command {
 							.isEmpty()) {
 				getLastPropertyItem(childName, np, nestRpe, nestRefPd, piList);
 			} else {
-				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-				cpi.setPropertyName(childName);
-				cpi.setDisplayName(TemplateUtil.getMultilingualString(np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-						pd.getLocalizedDisplayNameList()));
-				cpi.setPropertyEditor(np.getEditor(), pd);
-				cpi.setPropertyType(pd.getType()
-						.toString());
-				piList.add(cpi);
+				piList.add(createFilterItem(childName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd));
 			}
 		}
+	}
+
+	private static CalendarFilterPropertyItem createFilterItem(String propertyName, String displayLabel,
+			List<LocalizedStringDefinition> localizedDisplayLabelList,
+			PropertyEditor editor, PropertyDefinition pd) {
+		CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
+		cpi.setPropertyName(propertyName);
+		cpi.setDisplayName(TemplateUtil.getMultilingualString(displayLabel, localizedDisplayLabelList, pd.getDisplayName(),
+				pd.getLocalizedDisplayNameList()));
+		cpi.setPropertyEditor(editor, pd);
+		cpi.setPropertyType(pd.getType()
+				.toString());
+		return cpi;
 	}
 
 }
