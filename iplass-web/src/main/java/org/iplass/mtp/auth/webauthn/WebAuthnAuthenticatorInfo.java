@@ -29,4 +29,15 @@ public interface WebAuthnAuthenticatorInfo extends AuthTokenInfo {
 
 	public Timestamp getLastLoginDate();
 
+	/**
+	 * ユーザーが設定したキー名を返します。
+	 *
+	 * <p>キー名が未設定の場合は、認証器の表示名（AAGUID から自動決定された名前）を返します。</p>
+	 *
+	 * @return キー名 / key name
+	 */
+	public default String getKeyName() {
+		return getAuthenticatorDisplayName();
+	}
+
 }

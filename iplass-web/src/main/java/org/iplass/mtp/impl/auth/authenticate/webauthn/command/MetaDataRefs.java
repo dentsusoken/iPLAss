@@ -28,7 +28,8 @@ import org.iplass.mtp.command.annotation.MetaDataSeeAlso;
 		AuthenticationCommand.class,
 		ReAuthenticationCommand.class,
 		KeyListCommand.class,
-		DeregistrationCommand.class
+		DeregistrationCommand.class,
+		KeyNameUpdateCommand.class
 })
 public class MetaDataRefs {
 }
