@@ -145,26 +145,16 @@ public final class GetCalendarFilterCommand implements Command {
 					}
 
 					PropertyEditor pe = pi.getEditor();
-					if (pe instanceof ReferencePropertyEditor rpe) {
-						if (!rpe.getNestProperties()
-								.isEmpty()) {
-							getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
-						} else {
-							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-							CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-							cpi.setPropertyName(pi.getPropertyName());
-							cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(),
-									pd.getDisplayName(), pd.getLocalizedDisplayNameList()));
-							cpi.setPropertyEditor(pi.getEditor(), pd);
-							cpi.setPropertyType(pd.getType()
-									.toString());
-							piList.add(cpi);
-						}
-					} else if (pe instanceof BinaryPropertyEditor) {
+					if (pe instanceof BinaryPropertyEditor) {
 						// バイナリーは除外
 						continue;
-					} else {
+					}
 
+					if (pe instanceof ReferencePropertyEditor rpe
+							&& !rpe.getNestProperties()
+									.isEmpty()) {
+						getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
+					} else {
 						PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
 						CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
 						cpi.setPropertyName(pi.getPropertyName());
