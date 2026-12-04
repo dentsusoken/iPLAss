@@ -35,6 +35,7 @@ public class WebAuthnAuthenticatorInfoImpl implements WebAuthnAuthenticatorInfo 
 	private Timestamp lastLoginDate;
 	private CredentialRecord credentialRecord;
 	private String authenticatorDisplayName;
+	private String keyName;
 	private byte[] userHandle;
 
 	public byte[] getUserHandle() {
@@ -60,6 +61,15 @@ public class WebAuthnAuthenticatorInfoImpl implements WebAuthnAuthenticatorInfo 
 
 	public void setAuthenticatorDisplayName(String authenticatorDisplayName) {
 		this.authenticatorDisplayName = authenticatorDisplayName;
+	}
+
+	@Override
+	public String getKeyName() {
+		return keyName != null ? keyName : authenticatorDisplayName;
+	}
+
+	public void setKeyName(String keyName) {
+		this.keyName = keyName;
 	}
 
 	@Override
