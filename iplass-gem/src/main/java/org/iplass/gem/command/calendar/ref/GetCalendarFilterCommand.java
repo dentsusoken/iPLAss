@@ -145,11 +145,10 @@ public final class GetCalendarFilterCommand implements Command {
 					}
 
 					PropertyEditor pe = pi.getEditor();
-					if (pe instanceof ReferencePropertyEditor) {
-						ReferencePropertyEditor rpe = (ReferencePropertyEditor) pe;
+					if (pe instanceof ReferencePropertyEditor rpe) {
 						if (!rpe.getNestProperties()
 								.isEmpty()) {
-							getNestPropertyItem(pi, rpe, ed, piList);
+							getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
 						} else {
 							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
 							CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
@@ -191,34 +190,32 @@ public final class GetCalendarFilterCommand implements Command {
 		return Constants.CMD_EXEC_SUCCESS;
 	}
 
-	private void getNestPropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, EntityDefinition ed, List<CalendarFilterPropertyItem> piList) {
+	private void getNestPropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, ReferenceProperty refPd, List<CalendarFilterPropertyItem> piList) {
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
 			CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-			PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
 			cpi.setPropertyName(pi.getPropertyName());
-			cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-					pd.getLocalizedDisplayNameList()));
-			cpi.setPropertyEditor(pi.getEditor(), pd);
-			cpi.setPropertyType(pd.getType()
+			cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), refPd.getDisplayName(),
+					refPd.getLocalizedDisplayNameList()));
+			cpi.setPropertyEditor(pi.getEditor(), refPd);
+			cpi.setPropertyType(refPd.getType()
 					.toString());
 			piList.add(cpi);
 		}
 
 		List<NestProperty> npList = rpe.getNestProperties();
 
-		ReferenceProperty refProperty = (ReferenceProperty) ed.getProperty(pi.getPropertyName());
-		EntityDefinition parent = edm.get(refProperty.getObjectDefinitionName());
+		EntityDefinition parent = edm.get(refPd.getObjectDefinitionName());
 
 		for (NestProperty np : npList) {
 			String npName = pi.getPropertyName() + "." + np.getPropertyName();
 			PropertyDefinition pd = parent.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty
-					&& np.getEditor() instanceof ReferencePropertyEditor
-					&& !((ReferencePropertyEditor) np.getEditor()).getNestProperties()
+			if (pd instanceof ReferenceProperty nestRefPd
+					&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
+					&& !nestRpe.getNestProperties()
 							.isEmpty()) {
-				getLastPropertyItem(npName, np, (ReferencePropertyEditor) np.getEditor(), parent, piList);
+				getLastPropertyItem(npName, np, nestRpe, nestRefPd, piList);
 			} else {
 				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
 				cpi.setPropertyName(npName);
@@ -232,10 +229,8 @@ public final class GetCalendarFilterCommand implements Command {
 		}
 	}
 
-	private void getLastPropertyItem(String npName, NestProperty nestProperty, ReferencePropertyEditor rpe, EntityDefinition parent,
+	private void getLastPropertyItem(String npName, NestProperty nestProperty, ReferencePropertyEditor rpe, ReferenceProperty selfPd,
 			List<CalendarFilterPropertyItem> piList) {
-
-		PropertyDefinition selfPd = parent.getProperty(nestProperty.getPropertyName());
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
@@ -251,18 +246,16 @@ public final class GetCalendarFilterCommand implements Command {
 
 		List<NestProperty> npList = rpe.getNestProperties();
 
-		// TODO: この cast はやめたい。正当性が自明ではない
-		// 上流で ReferenceProperty であることを保証しているのでは？ならば、引数で渡しせば良くない？
-		EntityDefinition ed = edm.get(((ReferenceProperty) selfPd).getObjectDefinitionName());
+		EntityDefinition ed = edm.get(selfPd.getObjectDefinitionName());
 
 		for (NestProperty np : npList) {
 			String childName = npName + "." + np.getPropertyName();
 			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty
-					&& np.getEditor() instanceof ReferencePropertyEditor
-					&& !((ReferencePropertyEditor) np.getEditor()).getNestProperties()
+			if (pd instanceof ReferenceProperty nestRefPd
+					&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
+					&& !nestRpe.getNestProperties()
 							.isEmpty()) {
-				getLastPropertyItem(childName, np, (ReferencePropertyEditor) np.getEditor(), ed, piList);
+				getLastPropertyItem(childName, np, nestRpe, nestRefPd, piList);
 			} else {
 				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
 				cpi.setPropertyName(childName);
