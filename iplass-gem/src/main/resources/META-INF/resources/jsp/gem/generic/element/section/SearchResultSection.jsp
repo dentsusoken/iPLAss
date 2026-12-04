@@ -299,6 +299,7 @@ $(function() {
 			String displayLabel = TemplateUtil.getMultilingualString(property.getDisplayLabel(), property.getLocalizedDisplayLabelList(), pd.getDisplayName(), pd.getLocalizedDisplayNameList());
 
 			if (isDispProperty(defName, pd, property)) {
+				String cellAttr = ViewUtil.isGroupableColumn(property, ed) ? ", cellattr: cellAttrFunc" : "";
 				if (!(pd instanceof ReferenceProperty)) {
 					String sortPropName = StringUtil.escapeHtml(propName);
 					String width = "";
@@ -320,7 +321,7 @@ $(function() {
 					}
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%><%=cellAttr%>});
 
 <%
 				//参照プロパティでJoinPropertyEditorを利用する場合
@@ -341,7 +342,7 @@ $(function() {
 					}
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=width%><%=align%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=width%><%=align%><%=cellAttr%>});
 <%
 				} else if (property.getEditor() instanceof ReferencePropertyEditor) {
 					//参照型のName以外を表示する場合
@@ -367,7 +368,7 @@ $(function() {
 						}
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%><%=align%><%=cellAttr%>});
 <%
 					} else if (nest.size() > 0) {
 						String style = property.getStyle() != null ? property.getStyle() : "";
@@ -375,6 +376,7 @@ $(function() {
 						request.setAttribute(Constants.EDITOR_REF_NEST_PROPERTY, pd);
 						request.setAttribute(Constants.EDITOR_REF_NEST_STYLE, style);
 						request.setAttribute(Constants.EDITOR_REF_NEST_EDITOR, property.getEditor());
+						request.setAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR, cellAttr);
 %>
 <jsp:include page="SearchResultSection_Nest.jsp" />
 <%
@@ -382,6 +384,7 @@ $(function() {
 						request.removeAttribute(Constants.EDITOR_REF_NEST_PROPERTY);
 						request.removeAttribute(Constants.EDITOR_REF_NEST_STYLE);
 						request.removeAttribute(Constants.EDITOR_REF_NEST_EDITOR);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR);
 					}
 				}
 			}
@@ -404,7 +407,7 @@ $(function() {
 			String style = property.getStyle() != null ? property.getStyle() : "";
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%>, cellattr: cellAttrFunc});
+colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%><%=ViewUtil.isGroupableColumn(property) ? ", cellattr: cellAttrFunc" : ""%>});
 <%
 		}
 	}

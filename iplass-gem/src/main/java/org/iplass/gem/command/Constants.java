@@ -210,6 +210,8 @@ public class Constants {
 	public static final String EDITOR_REF_NEST_PROP_NAME = "nestPropName";
 	public static final String EDITOR_REF_NEST_EDITOR = "nestEditor";
 	public static final String EDITOR_REF_NEST_STYLE = "nestStyle";
+	/** 検索結果の Nest の列に付ける、「検索結果をまとめる」用の cellattr 指定(親の列が決定する) */
+	public static final String EDITOR_REF_NEST_CELL_ATTR = "nestCellAttr";
 	public static final String EDITOR_REF_NEST_VALUE = "nestValue";
 	public static final String EDITOR_REF_NEST_DATA_INDEX = "nestIndex";
 	public static final String EDITOR_REF_NEST_REQUIRED = "nestRequired";
