@@ -54,9 +54,31 @@ class CredentialRecordMement implements Serializable {
 	private byte[] authenticatorExtensions;
 
 	private String authenticatorDisplayName;
+	private String keyName;
 	private Timestamp lastLoginDate;
 
 	CredentialRecordMement() {
+	}
+
+	/**
+	 * 既存の内容をそのまま複製します（キー名の更新など、認証器レコードを再構築したくない場合に使用）。
+	 * 
+	 * @param src 複製元
+	 */
+	CredentialRecordMement(CredentialRecordMement src) {
+		this.uvInitialized = src.uvInitialized;
+		this.backupEligible = src.backupEligible;
+		this.backedUp = src.backedUp;
+		this.attestedCredentialData = src.attestedCredentialData;
+		this.counter = src.counter;
+		this.clientData = src.clientData;
+		this.clientExtensions = src.clientExtensions;
+		this.transports = src.transports;
+		this.attestationStatement = src.attestationStatement;
+		this.authenticatorExtensions = src.authenticatorExtensions;
+		this.authenticatorDisplayName = src.authenticatorDisplayName;
+		this.keyName = src.keyName;
+		this.lastLoginDate = src.lastLoginDate;
 	}
 
 	CredentialRecordMement(CredentialRecord credentialRecord) {
@@ -143,6 +165,14 @@ class CredentialRecordMement implements Serializable {
 
 	void setAuthenticatorDisplayName(String authenticatorDisplayName) {
 		this.authenticatorDisplayName = authenticatorDisplayName;
+	}
+
+	String getKeyName() {
+		return keyName;
+	}
+
+	void setKeyName(String keyName) {
+		this.keyName = keyName;
 	}
 
 	public Timestamp getLastLoginDate() {

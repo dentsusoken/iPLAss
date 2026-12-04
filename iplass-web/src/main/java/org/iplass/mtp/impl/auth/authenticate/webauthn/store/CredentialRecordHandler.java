@@ -31,6 +31,7 @@ import org.iplass.mtp.auth.token.AuthTokenInfo;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthToken;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenHandler;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenService;
+import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnApplicationException;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.spi.Config;
 
@@ -86,6 +87,7 @@ public class CredentialRecordHandler extends AuthTokenHandler {
 		CredentialRecordMement credentialRecordDetails = (CredentialRecordMement) authToken.getDetails();
 		info.setCredentialRecord(credentialRecordDetails.toCredentialRecord());
 		info.setAuthenticatorDisplayName(credentialRecordDetails.getAuthenticatorDisplayName());
+		info.setKeyName(credentialRecordDetails.getKeyName());
 		info.setLastLoginDate(credentialRecordDetails.getLastLoginDate());
 
 		return info;
@@ -156,9 +158,43 @@ public class CredentialRecordHandler extends AuthTokenHandler {
 		return authTokenStore().getBySeries(tenantId, getType(), credentialIdToSeriesString(credentialId));
 	}
 
+	/**
+	 * SERIES 文字列（WebAuthn のキー一覧が返す key）から AuthToken を取得します。
+	 * 
+	 * @param tenantId テナント ID
+	 * @param series SERIES 文字列
+	 * @return AuthToken（存在しない場合は null）
+	 */
+	public AuthToken getAuthTokenBySeries(int tenantId, String series) {
+		return authTokenStore().getBySeries(tenantId, getType(), series);
+	}
+
+	/**
+	 * キー名のみを更新します。
+	 * 
+	 * <p>認証器レコードの他フィールドは現在の値をそのまま保持します。同時更新の競合検出は行いません。</p>
+	 * 
+	 * @param at 更新対象の AuthToken
+	 * @param keyName 新しいキー名（null の場合は未設定に戻す）
+	 * @throws WebAuthnApplicationException 認証器レコードが格納されていない場合
+	 */
+	public void updateKeyName(AuthToken at, String keyName) {
+		if (!(at.getDetails() instanceof CredentialRecordMement current)) {
+			throw new WebAuthnApplicationException("credential record is invalid.");
+		}
+		CredentialRecordMement updatedDetails = new CredentialRecordMement(current);
+		updatedDetails.setKeyName(keyName);
+
+		AuthToken updatedAt = new AuthToken(
+				at.getTenantId(), at.getType(), at.getOwnerId(), at.getSeries(), at.getToken(), at.getPolicyName(), at.getStartDate(),
+				updatedDetails);
+		authTokenStore().update(updatedAt, at);
+	}
+
 	public void updateCredentialRecord(AuthToken at, CredentialRecord credentialRecord, Timestamp lastLoginDate) {
 		CredentialRecordMement credentialRecordDetails = new CredentialRecordMement(credentialRecord);
 		credentialRecordDetails.setAuthenticatorDisplayName(((CredentialRecordMement) at.getDetails()).getAuthenticatorDisplayName());
+		credentialRecordDetails.setKeyName(((CredentialRecordMement) at.getDetails()).getKeyName());
 		credentialRecordDetails.setLastLoginDate(lastLoginDate);
 
 		AuthToken updatedAt = new AuthToken(
