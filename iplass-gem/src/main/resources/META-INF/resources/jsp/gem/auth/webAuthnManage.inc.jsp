@@ -26,6 +26,7 @@
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.DeregistrationCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyNameUpdateCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyListCommand"%>
+<%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnKeyNameValidator"%>
 <%@page import="org.iplass.gem.command.auth.GenerateAuthTokenCommand"%>
 <%@page import="org.iplass.gem.command.auth.RevokeApplicationCommand"%>
 <%@page import="org.iplass.mtp.tenant.TenantAuthInfo"%>
@@ -61,20 +62,13 @@ if (isWebAuthnEnabled) {
 <div id="webAuthnKeyNameDialog" class="mtp-jq-dialog" title="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameDialogTitleRename')}" style="display:none;">
 <fieldset>
 <label for="webAuthnKeyName" style="margin-right:8px;">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}</label>
-<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" maxlength="50"/>
+<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;"/>
+<span id="webAuthnKeyNameError" class="error" style="display:none;"></span>
 </fieldset>
 </div>
 <style type="text/css">
 #webAuthnKeyNameDialog { text-align: left; }
 #webAuthnKeyNameDialog fieldset { padding: 0 0 5px 5px; }
-#webAuthnListSection a.passkey-edit-icon {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  vertical-align: middle;
-  margin-left: 4px;
-  background: url(<%= request.getContextPath() %>/images/gem/skin/flat/icon-pencil.png) center center no-repeat;
-}
 #webAuthnListSection .wa-key-name { word-break: break-all; overflow-wrap: anywhere; }
 </style>
 <script>
@@ -112,6 +106,10 @@ $(function() {
 		$('#webAuthnKeyName').trigger('focus');
 	});
 	$('#webAuthnKeyName').on('keydown', function(e) {
+		if (e.isComposing) {
+			// IME 変換確定の Enter では誤送信しない
+			return;
+		}
 		if (e.key === 'Enter') {
 			e.preventDefault();
 			submitKeyName();
@@ -121,10 +119,24 @@ $(function() {
 	function openKeyNameDialog(key, currentName) {
 		keyNameTargetKey = key || null;
 		$('#webAuthnKeyName').val(currentName || '');
+		$('#webAuthnKeyNameError').text('').hide();
 		$('#webAuthnKeyNameDialog').dialog('open');
 	}
 
 	function submitKeyName() {
+		// サーバ側（WebAuthnKeyNameValidator）と同じ基準で事前チェックを行う
+		const v = $('#webAuthnKeyName').val();
+		if (/[\u0000-\u001F\u007F-\u009F]/.test(v)) {
+			$('#webAuthnKeyNameError').text("${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameErrorControlChar')}").show();
+			return;
+		}
+		if (Array.from(v).length > <%= WebAuthnKeyNameValidator.MAX_LENGTH %>) {
+			$('#webAuthnKeyNameError').text("${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameErrorMaxLength')}").show();
+			return;
+		}
+		$('#webAuthnKeyNameError').text('').hide();
+		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
+		$('#webAuthnKeyNameDialog').dialog('widget').find('.ui-dialog-buttonset button').prop('disabled', true);
 		// 状態変更 API のため CSRF トークンを付与する（security.instructions.md §5）。
 		// REST_JSON では body の JSON が paramMap を置き換えるため、_t は query ではなく body に含める
 		// （application.jsp の RevokeApplicationCommand と同じ扱い）。
@@ -133,12 +145,21 @@ $(function() {
 			cache: false,
 			data: JSON.stringify({
 				keyId: keyNameTargetKey,
-				keyName: $('#webAuthnKeyName').val(),
+				keyName: v,
 				_t: keyNameToken
 			}),
 			success: function(response) {
 				$('#webAuthnKeyNameDialog').dialog('close');
+				// 次にダイアログを開いたときにボタンが使えるよう復活させる
+				$('#webAuthnKeyNameDialog').dialog('widget').find('.ui-dialog-buttonset button').prop('disabled', false);
 				keyList();
+			},
+			error: function(XMLHttpRequest) {
+				// WebAuthnApplicationException のメッセージはサーバ側で英語固定のため、原文のまま表示する
+				var msg = '';
+				try { var res = JSON.parse(XMLHttpRequest.responseText); msg = res.exceptionMessage || ''; } catch (e) {}
+				if (msg) { alert(msg); } else { alertErrMessage(XMLHttpRequest); }
+				$('#webAuthnKeyNameDialog').dialog('widget').find('.ui-dialog-buttonset button').prop('disabled', false);
 			}
 		});
 	}
@@ -221,17 +242,17 @@ $(function() {
 					webAuthnList.empty();
 					webAuthnList.append(`<tr><th class="section-data col1" rowspan="\${response.list.length + 1}">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.availablePasskey')}<br>(${m:rs('mtp-gem-messages', 'auth.webAuthnManage.maxCount')}:&nbsp;\${response.registrationLimit})</th></tr>`);
 					$.each(response.list, function(index, item) {
-						let passkeyRow = `<tr><td class="section-data col1"><span class="wa-key-name"></span><a role="button" tabindex="0" class="passkey-edit-icon" aria-label="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}" title="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}"></a><br>
+						let passkeyRow = `<tr><td class="section-data col1"><span class="wa-key-name"></span><br>
 							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, dateUtil.getOutputDatetimeFormat())}`;
 						if (item.lastLoginDate) {
 							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, dateUtil.getOutputDatetimeFormat())}`;
 						}
-						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
+						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
 						const passkeyRowEl = $(passkeyRow);
 						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
 						passkeyRowEl.find('.wa-key-name').text(item.keyName || item.authenticatorDisplayName);
 						passkeyRowEl.find('.deregister-wa').attr('data-token-key', item.key);
-						passkeyRowEl.find('.passkey-edit-icon')
+						passkeyRowEl.find('.rename-wa')
 								.attr('data-token-key', item.key)
 								.attr('data-current-key-name', item.keyName || '');
 						webAuthnList.append(passkeyRowEl);
@@ -244,13 +265,7 @@ $(function() {
 						deregister(params);
 					});
 
-					$("#webAuthnListSection .passkey-edit-icon").on("click keydown", function(e) {
-						if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') {
-							return;
-						}
-						if (e.type === 'keydown') {
-							e.preventDefault();
-						}
+					$("#webAuthnListSection .rename-wa").on("click", function() {
 						openKeyNameDialog($(this).attr("data-token-key"), $(this).attr("data-current-key-name") || '');
 					});
 					
