@@ -20,12 +20,12 @@
 
 package org.iplass.gem.command.calendar.ref;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 
 import org.iplass.gem.command.Constants;
-import org.iplass.gem.command.generic.search.SearchFormViewData;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.Command;
 import org.iplass.mtp.command.RequestContext;
@@ -46,11 +46,9 @@ import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.FormViewUtil;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.editor.BinaryPropertyEditor;
-import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
-import org.iplass.mtp.web.template.TemplateUtil;
 import org.iplass.mtp.webapi.definition.MethodType;
 import org.iplass.mtp.webapi.definition.RequestType;
 import org.slf4j.Logger;
@@ -73,19 +71,15 @@ public final class GetCalendarFilterCommand implements Command {
 
 	public static final String WEBAPI_NAME = "gem/calendar/ref/getCalendarFilter";
 
-	private static Logger logger = LoggerFactory.getLogger(GetCalendarFilterCommand.class);
+	private static final Logger logger = LoggerFactory.getLogger(GetCalendarFilterCommand.class);
 
-	/** EntityCalendarManager */
-	private EntityCalendarManager ecm = null;
+	private final EntityCalendarManager ecm;
 
-	/** EntityDefinitionManager */
-	private EntityDefinitionManager edm = null;
+	private final EntityDefinitionManager edm;
 
-	/** EntityFilterManager */
-	private EntityFilterManager efm = null;
+	private final EntityFilterManager efm;
 
-	/** EntityViewManager */
-	EntityViewManager evm = null;
+	private final EntityViewManager evm;
 
 	/**
 	 * コンストラクタ
@@ -106,168 +100,99 @@ public final class GetCalendarFilterCommand implements Command {
 		String calendarName = request.getParam(Constants.CALENDAR_NAME);
 
 		EntityCalendar ec = ecm.get(calendarName);
-		List<CalendarFilterData> calendarFilterDataList = new ArrayList<>();
-
-		if (ec != null) {
-			for (EntityCalendarItem item : ec.getItems()) {
-				String defName = item.getDefinitionName();
-
-				CalendarFilterData cfd = new CalendarFilterData();
-
-				EntityDefinition ed = edm.get(defName);
-				cfd.setEntityDefinition(ed);
-
-				SearchFormViewData viewData = new SearchFormViewData();
-				viewData.setEntityDefinition(ed);
-
-				EntityView entityView = evm.get(defName);
-
-				String viewName = item.getViewName();
-				SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
-
-				if (view == null) {
-					logger.warn("Entity [" + defName + "] is not defined SearchView [" + viewName + "], skip calendar condition.");
-					continue;
-				}
-
-				// フィルター項目となるPopertyItemの一覧を作成する
-				List<CalendarFilterPropertyItem> piList = new ArrayList<>();
-				List<PropertyItem> properties = view.getCondSection()
-						.getElements()
+		List<CalendarFilterData> calendarFilterDataList = ec == null ? List.of()
+				: ec.getItems()
 						.stream()
-						.filter(e -> e instanceof PropertyItem)
-						.map(e -> (PropertyItem) e)
-						.collect(Collectors.toList());
-
-				for (PropertyItem pi : properties) {
-					if (pi.isHideDetail()) {
-						continue;
-					}
-
-					PropertyEditor pe = pi.getEditor();
-					if (pe instanceof ReferencePropertyEditor) {
-						ReferencePropertyEditor rpe = (ReferencePropertyEditor) pe;
-						if (!rpe.getNestProperties()
-								.isEmpty()) {
-							getNestPropertyItem(pi, rpe, ed, piList);
-						} else {
-							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-							CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-							cpi.setPropertyName(pi.getPropertyName());
-							cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(),
-									pd.getDisplayName(), pd.getLocalizedDisplayNameList()));
-							cpi.setPropertyEditor(pi.getEditor(), pd);
-							cpi.setPropertyType(pd.getType()
-									.toString());
-							piList.add(cpi);
-						}
-					} else if (pe instanceof BinaryPropertyEditor) {
-						// バイナリーは除外
-						continue;
-					} else {
-
-						PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-						CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-						cpi.setPropertyName(pi.getPropertyName());
-						cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(),
-								pd.getDisplayName(), pd.getLocalizedDisplayNameList()));
-						cpi.setPropertyEditor(pi.getEditor(), pd);
-						cpi.setPropertyType(pd.getType()
-								.toString());
-						piList.add(cpi);
-					}
-				}
-
-				cfd.setCalendarFilterPropertyItemList(piList);
-
-				EntityFilter ef = efm.get(defName);
-				cfd.setEntityFilterIteList(ef != null ? ef.getItems() : null);
-
-				calendarFilterDataList.add(cfd);
-			}
-		}
+						.map(this::createCalendarFilterData)
+						.flatMap(Optional::stream)
+						.toList();
 
 		request.setAttribute("calendarFilterData", calendarFilterDataList);
 		return Constants.CMD_EXEC_SUCCESS;
 	}
 
-	private void getNestPropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, EntityDefinition ed, List<CalendarFilterPropertyItem> piList) {
+	/**
+	 * カレンダー項目の条件指定用データを生成する。
+	 *
+	 * @param item カレンダー項目
+	 * @return 条件指定用データ。検索画面が未定義の場合は空
+	 */
+	private Optional<CalendarFilterData> createCalendarFilterData(EntityCalendarItem item) {
+		String defName = item.getDefinitionName();
 
-		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
-		if (rpe.isUseNestConditionWithProperty()) {
-			CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-			PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-			cpi.setPropertyName(pi.getPropertyName());
-			cpi.setDisplayName(TemplateUtil.getMultilingualString(pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-					pd.getLocalizedDisplayNameList()));
-			cpi.setPropertyEditor(pi.getEditor(), pd);
-			cpi.setPropertyType(pd.getType()
-					.toString());
-			piList.add(cpi);
+		CalendarFilterData cfd = new CalendarFilterData();
+
+		EntityDefinition ed = edm.get(defName);
+		cfd.setEntityDefinition(ed);
+
+		EntityView entityView = evm.get(defName);
+
+		String viewName = item.getViewName();
+		SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
+
+		if (view == null) {
+			logger.warn("Entity [" + defName + "] is not defined SearchView [" + viewName + "], skip calendar condition.");
+			return Optional.empty();
 		}
 
-		List<NestProperty> npList = rpe.getNestProperties();
+		// フィルター項目となるPopertyItemの一覧を作成する
+		Stream<PropertyItem> properties = view.getCondSection()
+				.getElements()
+				.stream()
+				.filter(PropertyItem.class::isInstance)
+				.map(e -> (PropertyItem) e)
+				.filter(pi -> !pi.isHideDetail())
+				.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor));
 
-		for (NestProperty np : npList) {
-			String npName = pi.getPropertyName() + "." + np.getPropertyName();
-			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty
-					&& np.getEditor() instanceof ReferencePropertyEditor
-					&& !((ReferencePropertyEditor) np.getEditor()).getNestProperties()
-							.isEmpty()) {
-				getLastPropertyItem(npName, np, (ReferencePropertyEditor) np.getEditor(), edm.get(((ReferenceProperty) pd).getObjectDefinitionName()),
-						piList);
-			} else {
-				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-				cpi.setPropertyName(npName);
-				cpi.setDisplayName(TemplateUtil.getMultilingualString(np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-						pd.getLocalizedDisplayNameList()));
-				cpi.setPropertyEditor(np.getEditor(), pd);
-				cpi.setPropertyType(pd.getType()
-						.toString());
-				piList.add(cpi);
-			}
-		}
+		List<CalendarFilterPropertyItem> piList = properties
+				.flatMap(pi -> {
+					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
+					return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> CalendarFilterPropertyItem.of(pi, pd));
+				})
+				.toList();
+
+		cfd.setCalendarFilterPropertyItemList(piList);
+
+		EntityFilter ef = efm.get(defName);
+		cfd.setEntityFilterIteList(ef != null ? ef.getItems() : null);
+
+		return Optional.of(cfd);
 	}
 
-	private void getLastPropertyItem(String npName, NestProperty nestProperty, ReferencePropertyEditor rpe, EntityDefinition ed,
-			List<CalendarFilterPropertyItem> piList) {
+	/**
+	 * 条件項目を生成する。
+	 * ネスト項目を持つ参照項目の場合は、再帰的に展開する。
+	 *
+	 * @param propertyPath 項目のパス（例：a.b）
+	 * @param editor 項目のエディタ
+	 * @param pd 項目の定義
+	 * @param selfItem 自分自身の条件項目を生成する
+	 * @return 条件項目
+	 */
+	private Stream<CalendarFilterPropertyItem> createFilterItems(String propertyPath, PropertyEditor editor, PropertyDefinition pd,
+			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
-		if (rpe.isUseNestConditionWithProperty()) {
-			CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-			PropertyDefinition pd = ed.getProperty(nestProperty.getPropertyName());
-			cpi.setPropertyName(npName);
-			cpi.setDisplayName(TemplateUtil.getMultilingualString(nestProperty.getDisplayLabel(), nestProperty.getLocalizedDisplayLabelList(),
-					pd.getDisplayName(), pd.getLocalizedDisplayNameList()));
-			cpi.setPropertyEditor(nestProperty.getEditor(), pd);
-			cpi.setPropertyType(pd.getType()
-					.toString());
-			piList.add(cpi);
+		// ネスト項目を持つ参照項目以外は、自分自身のみ
+		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)
+				|| rpe.getNestProperties()
+						.isEmpty()) {
+			return Stream.of(selfItem.get());
 		}
 
-		List<NestProperty> npList = rpe.getNestProperties();
+		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を含める
+		Stream<CalendarFilterPropertyItem> self = rpe.isUseNestConditionWithProperty() ? Stream.of(selfItem.get()) : Stream.empty();
 
-		for (NestProperty np : npList) {
-			npName = npName + "." + np.getPropertyName();
-			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty
-					&& np.getEditor() instanceof ReferencePropertyEditor
-					&& !((ReferencePropertyEditor) np.getEditor()).getNestProperties()
-							.isEmpty()) {
-				getLastPropertyItem(npName, np, (ReferencePropertyEditor) np.getEditor(), edm.get(((ReferenceProperty) pd).getObjectDefinitionName()),
-						piList);
-			} else {
-				CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-				cpi.setPropertyName(npName);
-				cpi.setDisplayName(TemplateUtil.getMultilingualString(np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), pd.getDisplayName(),
-						pd.getLocalizedDisplayNameList()));
-				cpi.setPropertyEditor(np.getEditor(), pd);
-				cpi.setPropertyType(pd.getType()
-						.toString());
-				piList.add(cpi);
-			}
-		}
+		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
+
+		Stream<CalendarFilterPropertyItem> nests = rpe.getNestProperties()
+				.stream()
+				.flatMap(np -> {
+					String npName = propertyPath + "." + np.getPropertyName();
+					PropertyDefinition npd = ed.getProperty(np.getPropertyName());
+					return createFilterItems(npName, np.getEditor(), npd, () -> CalendarFilterPropertyItem.of(npName, np, npd));
+				});
+
+		return Stream.concat(self, nests);
 	}
 
 }
