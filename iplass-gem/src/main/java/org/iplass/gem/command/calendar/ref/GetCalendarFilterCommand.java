@@ -151,12 +151,10 @@ public final class GetCalendarFilterCommand implements Command {
 						continue;
 					}
 
-					if (pe instanceof ReferencePropertyEditor rpe
-							&& !rpe.getNestProperties()
-									.isEmpty()) {
-						getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
+					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
+					if (pe instanceof ReferencePropertyEditor rpe) {
+						addReferencePropertyItem(pi, rpe, pd, piList);
 					} else {
-						PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
 						piList.add(createFilterItem(pi, pd));
 					}
 				}
@@ -174,14 +172,22 @@ public final class GetCalendarFilterCommand implements Command {
 		return Constants.CMD_EXEC_SUCCESS;
 	}
 
-	private void getNestPropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, ReferenceProperty refPd, List<CalendarFilterPropertyItem> piList) {
+	private void addReferencePropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, PropertyDefinition pd,
+			List<CalendarFilterPropertyItem> piList) {
+
+		// ネスト項目が無い場合は自分自身のみ追加
+		if (rpe.getNestProperties()
+				.isEmpty()) {
+			piList.add(createFilterItem(pi, pd));
+			return;
+		}
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
-			piList.add(createFilterItem(pi, refPd));
+			piList.add(createFilterItem(pi, pd));
 		}
 
-		addNestPropertyItems(pi.getPropertyName(), rpe, refPd, piList);
+		addNestPropertyItems(pi.getPropertyName(), rpe, (ReferenceProperty) pd, piList);
 	}
 
 	/**
