@@ -75,19 +75,15 @@ public final class GetCalendarFilterCommand implements Command {
 
 	public static final String WEBAPI_NAME = "gem/calendar/ref/getCalendarFilter";
 
-	private static Logger logger = LoggerFactory.getLogger(GetCalendarFilterCommand.class);
+	private static final Logger logger = LoggerFactory.getLogger(GetCalendarFilterCommand.class);
 
-	/** EntityCalendarManager */
-	private EntityCalendarManager ecm = null;
+	private final EntityCalendarManager ecm;
 
-	/** EntityDefinitionManager */
-	private EntityDefinitionManager edm = null;
+	private final EntityDefinitionManager edm;
 
-	/** EntityFilterManager */
-	private EntityFilterManager efm = null;
+	private final EntityFilterManager efm;
 
-	/** EntityViewManager */
-	EntityViewManager evm = null;
+	private final EntityViewManager evm;
 
 	/**
 	 * コンストラクタ
