@@ -20,7 +20,6 @@
 
 package org.iplass.gem.command.calendar.ref;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -109,13 +108,12 @@ public final class GetCalendarFilterCommand implements Command {
 		String calendarName = request.getParam(Constants.CALENDAR_NAME);
 
 		EntityCalendar ec = ecm.get(calendarName);
-		List<CalendarFilterData> calendarFilterDataList = new ArrayList<>();
-
-		if (ec != null) {
-			for (EntityCalendarItem item : ec.getItems()) {
-				createCalendarFilterData(item).ifPresent(calendarFilterDataList::add);
-			}
-		}
+		List<CalendarFilterData> calendarFilterDataList = ec == null ? List.of()
+				: ec.getItems()
+						.stream()
+						.map(this::createCalendarFilterData)
+						.flatMap(Optional::stream)
+						.toList();
 
 		request.setAttribute("calendarFilterData", calendarFilterDataList);
 		return Constants.CMD_EXEC_SUCCESS;
