@@ -26,7 +26,6 @@ import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import org.iplass.gem.command.Constants;
-import org.iplass.gem.command.generic.search.SearchFormViewData;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.Command;
 import org.iplass.mtp.command.RequestContext;
@@ -128,10 +127,6 @@ public final class GetCalendarFilterCommand implements Command {
 
 		EntityDefinition ed = edm.get(defName);
 		cfd.setEntityDefinition(ed);
-
-		// TODO: 使われてないが。。消していいか？
-		SearchFormViewData viewData = new SearchFormViewData();
-		viewData.setEntityDefinition(ed);
 
 		EntityView entityView = evm.get(defName);
 
