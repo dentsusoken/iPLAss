@@ -22,6 +22,7 @@ package org.iplass.gem.command.calendar.ref;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.iplass.gem.command.Constants;
@@ -152,8 +153,8 @@ public final class GetCalendarFilterCommand implements Command {
 					}
 
 					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-					if (pe instanceof ReferencePropertyEditor rpe) {
-						addReferencePropertyItem(pi, rpe, pd, piList);
+					if (pe instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd) {
+						addReferencePropertyItem(pi.getPropertyName(), rpe, refPd, () -> createFilterItem(pi, pd), piList);
 					} else {
 						piList.add(createFilterItem(pi, pd));
 					}
@@ -172,51 +173,41 @@ public final class GetCalendarFilterCommand implements Command {
 		return Constants.CMD_EXEC_SUCCESS;
 	}
 
-	private void addReferencePropertyItem(PropertyItem pi, ReferencePropertyEditor rpe, PropertyDefinition pd,
-			List<CalendarFilterPropertyItem> piList) {
+	/**
+	 * 参照項目を条件項目として追加する。
+	 * ネスト項目がある場合は、再帰的に展開する。
+	 *
+	 * @param propertyPath 項目のパス（例：a.b）
+	 * @param rpe 項目のエディタ
+	 * @param refPd 項目の定義
+	 * @param selfItem 自分自身の条件項目を生成する
+	 * @param piList 追加先
+	 */
+	private void addReferencePropertyItem(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
+			Supplier<CalendarFilterPropertyItem> selfItem, List<CalendarFilterPropertyItem> piList) {
 
 		// ネスト項目が無い場合は自分自身のみ追加
 		if (rpe.getNestProperties()
 				.isEmpty()) {
-			piList.add(createFilterItem(pi, pd));
+			piList.add(selfItem.get());
 			return;
 		}
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
-			piList.add(createFilterItem(pi, pd));
+			piList.add(selfItem.get());
 		}
-
-		addNestPropertyItems(pi.getPropertyName(), rpe, (ReferenceProperty) pd, piList);
-	}
-
-	/**
-	 * ネスト項目を再帰的に展開して追加する。
-	 *
-	 * @param propertyPath 親項目のパス（例：a.b）
-	 * @param rpe 親項目のエディタ
-	 * @param refPd 親項目の定義
-	 * @param piList 追加先
-	 */
-	private void addNestPropertyItems(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
-			List<CalendarFilterPropertyItem> piList) {
 
 		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
 
 		for (NestProperty np : rpe.getNestProperties()) {
 			String npName = propertyPath + "." + np.getPropertyName();
 			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty nestRefPd
-					&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
-					&& !nestRpe.getNestProperties()
-							.isEmpty()) {
-				// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
-				if (nestRpe.isUseNestConditionWithProperty()) {
-					piList.add(createFilterItem(npName, np, nestRefPd));
-				}
-				addNestPropertyItems(npName, nestRpe, nestRefPd, piList);
+			Supplier<CalendarFilterPropertyItem> npItem = () -> createFilterItem(npName, np, pd);
+			if (np.getEditor() instanceof ReferencePropertyEditor nestRpe && pd instanceof ReferenceProperty nestRefPd) {
+				addReferencePropertyItem(npName, nestRpe, nestRefPd, npItem, piList);
 			} else {
-				piList.add(createFilterItem(npName, np, pd));
+				piList.add(npItem.get());
 			}
 		}
 	}
