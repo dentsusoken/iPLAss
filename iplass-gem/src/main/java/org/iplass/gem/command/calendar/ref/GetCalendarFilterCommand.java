@@ -22,6 +22,7 @@ package org.iplass.gem.command.calendar.ref;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
@@ -112,53 +113,64 @@ public final class GetCalendarFilterCommand implements Command {
 
 		if (ec != null) {
 			for (EntityCalendarItem item : ec.getItems()) {
-				String defName = item.getDefinitionName();
-
-				CalendarFilterData cfd = new CalendarFilterData();
-
-				EntityDefinition ed = edm.get(defName);
-				cfd.setEntityDefinition(ed);
-
-				SearchFormViewData viewData = new SearchFormViewData();
-				viewData.setEntityDefinition(ed);
-
-				EntityView entityView = evm.get(defName);
-
-				String viewName = item.getViewName();
-				SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
-
-				if (view == null) {
-					logger.warn("Entity [" + defName + "] is not defined SearchView [" + viewName + "], skip calendar condition.");
-					continue;
-				}
-
-				// フィルター項目となるPopertyItemの一覧を作成する
-				Stream<PropertyItem> properties = view.getCondSection()
-						.getElements()
-						.stream()
-						.filter(PropertyItem.class::isInstance)
-						.map(e -> (PropertyItem) e)
-						.filter(pi -> !pi.isHideDetail())
-						.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor));
-
-				List<CalendarFilterPropertyItem> piList = properties
-						.flatMap(pi -> {
-							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-							return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> createFilterItem(pi, pd));
-						})
-						.toList();
-
-				cfd.setCalendarFilterPropertyItemList(piList);
-
-				EntityFilter ef = efm.get(defName);
-				cfd.setEntityFilterIteList(ef != null ? ef.getItems() : null);
-
-				calendarFilterDataList.add(cfd);
+				createCalendarFilterData(item).ifPresent(calendarFilterDataList::add);
 			}
 		}
 
 		request.setAttribute("calendarFilterData", calendarFilterDataList);
 		return Constants.CMD_EXEC_SUCCESS;
+	}
+
+	/**
+	 * カレンダー項目の条件指定用データを生成する。
+	 *
+	 * @param item カレンダー項目
+	 * @return 条件指定用データ。検索画面が未定義の場合は空
+	 */
+	private Optional<CalendarFilterData> createCalendarFilterData(EntityCalendarItem item) {
+		String defName = item.getDefinitionName();
+
+		CalendarFilterData cfd = new CalendarFilterData();
+
+		EntityDefinition ed = edm.get(defName);
+		cfd.setEntityDefinition(ed);
+
+		// TODO: 使われてないが。。消していいか？
+		SearchFormViewData viewData = new SearchFormViewData();
+		viewData.setEntityDefinition(ed);
+
+		EntityView entityView = evm.get(defName);
+
+		String viewName = item.getViewName();
+		SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
+
+		if (view == null) {
+			logger.warn("Entity [" + defName + "] is not defined SearchView [" + viewName + "], skip calendar condition.");
+			return Optional.empty();
+		}
+
+		// フィルター項目となるPopertyItemの一覧を作成する
+		Stream<PropertyItem> properties = view.getCondSection()
+				.getElements()
+				.stream()
+				.filter(PropertyItem.class::isInstance)
+				.map(e -> (PropertyItem) e)
+				.filter(pi -> !pi.isHideDetail())
+				.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor));
+
+		List<CalendarFilterPropertyItem> piList = properties
+				.flatMap(pi -> {
+					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
+					return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> createFilterItem(pi, pd));
+				})
+				.toList();
+
+		cfd.setCalendarFilterPropertyItemList(piList);
+
+		EntityFilter ef = efm.get(defName);
+		cfd.setEntityFilterIteList(ef != null ? ef.getItems() : null);
+
+		return Optional.of(cfd);
 	}
 
 	/**
