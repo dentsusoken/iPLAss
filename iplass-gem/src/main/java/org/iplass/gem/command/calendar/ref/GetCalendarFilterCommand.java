@@ -32,7 +32,6 @@ import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
-import org.iplass.mtp.definition.LocalizedStringDefinition;
 import org.iplass.mtp.entity.definition.EntityDefinition;
 import org.iplass.mtp.entity.definition.EntityDefinitionManager;
 import org.iplass.mtp.entity.definition.PropertyDefinition;
@@ -47,11 +46,9 @@ import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.FormViewUtil;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.editor.BinaryPropertyEditor;
-import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
-import org.iplass.mtp.web.template.TemplateUtil;
 import org.iplass.mtp.webapi.definition.MethodType;
 import org.iplass.mtp.webapi.definition.RequestType;
 import org.slf4j.Logger;
@@ -150,7 +147,7 @@ public final class GetCalendarFilterCommand implements Command {
 		List<CalendarFilterPropertyItem> piList = properties
 				.flatMap(pi -> {
 					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-					return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> createFilterItem(pi, pd));
+					return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> CalendarFilterPropertyItem.of(pi, pd));
 				})
 				.toList();
 
@@ -192,31 +189,10 @@ public final class GetCalendarFilterCommand implements Command {
 				.flatMap(np -> {
 					String npName = propertyPath + "." + np.getPropertyName();
 					PropertyDefinition npd = ed.getProperty(np.getPropertyName());
-					return createFilterItems(npName, np.getEditor(), npd, () -> createFilterItem(npName, np, npd));
+					return createFilterItems(npName, np.getEditor(), npd, () -> CalendarFilterPropertyItem.of(npName, np, npd));
 				});
 
 		return Stream.concat(self, nests);
-	}
-
-	private static CalendarFilterPropertyItem createFilterItem(PropertyItem pi, PropertyDefinition pd) {
-		return createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd);
-	}
-
-	private static CalendarFilterPropertyItem createFilterItem(String propertyName, NestProperty np, PropertyDefinition pd) {
-		return createFilterItem(propertyName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd);
-	}
-
-	private static CalendarFilterPropertyItem createFilterItem(String propertyName, String displayLabel,
-			List<LocalizedStringDefinition> localizedDisplayLabelList,
-			PropertyEditor editor, PropertyDefinition pd) {
-		CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
-		cpi.setPropertyName(propertyName);
-		cpi.setDisplayName(TemplateUtil.getMultilingualString(displayLabel, localizedDisplayLabelList, pd.getDisplayName(),
-				pd.getLocalizedDisplayNameList()));
-		cpi.setPropertyEditor(editor, pd);
-		cpi.setPropertyType(pd.getType()
-				.toString());
-		return cpi;
 	}
 
 }
