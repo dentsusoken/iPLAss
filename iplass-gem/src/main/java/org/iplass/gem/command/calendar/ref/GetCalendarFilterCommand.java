@@ -144,10 +144,7 @@ public final class GetCalendarFilterCommand implements Command {
 				List<CalendarFilterPropertyItem> piList = properties
 						.flatMap(pi -> {
 							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-							Supplier<CalendarFilterPropertyItem> selfItem = () -> createFilterItem(pi, pd);
-							return pi.getEditor() instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd
-									? createReferenceFilterItems(pi.getPropertyName(), rpe, refPd, selfItem)
-									: Stream.of(selfItem.get());
+							return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> createFilterItem(pi, pd));
 						})
 						.toList();
 
@@ -165,21 +162,22 @@ public final class GetCalendarFilterCommand implements Command {
 	}
 
 	/**
-	 * 参照項目の条件項目を生成する。
-	 * ネスト項目がある場合は、再帰的に展開する。
+	 * 条件項目を生成する。
+	 * ネスト項目を持つ参照項目の場合は、再帰的に展開する。
 	 *
 	 * @param propertyPath 項目のパス（例：a.b）
-	 * @param rpe 項目のエディタ
-	 * @param refPd 項目の定義
+	 * @param editor 項目のエディタ
+	 * @param pd 項目の定義
 	 * @param selfItem 自分自身の条件項目を生成する
 	 * @return 条件項目
 	 */
-	private Stream<CalendarFilterPropertyItem> createReferenceFilterItems(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
+	private Stream<CalendarFilterPropertyItem> createFilterItems(String propertyPath, PropertyEditor editor, PropertyDefinition pd,
 			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		// ネスト項目が無い場合は自分自身のみ
-		if (rpe.getNestProperties()
-				.isEmpty()) {
+		// ネスト項目を持つ参照項目以外は、自分自身のみ
+		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)
+				|| rpe.getNestProperties()
+						.isEmpty()) {
 			return Stream.of(selfItem.get());
 		}
 
@@ -192,11 +190,8 @@ public final class GetCalendarFilterCommand implements Command {
 				.stream()
 				.flatMap(np -> {
 					String npName = propertyPath + "." + np.getPropertyName();
-					PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-					Supplier<CalendarFilterPropertyItem> npItem = () -> createFilterItem(npName, np, pd);
-					return np.getEditor() instanceof ReferencePropertyEditor nestRpe && pd instanceof ReferenceProperty nestRefPd
-							? createReferenceFilterItems(npName, nestRpe, nestRefPd, npItem)
-							: Stream.of(npItem.get());
+					PropertyDefinition npd = ed.getProperty(np.getPropertyName());
+					return createFilterItems(npName, np.getEditor(), npd, () -> createFilterItem(npName, np, npd));
 				});
 
 		return Stream.concat(self, nests);
