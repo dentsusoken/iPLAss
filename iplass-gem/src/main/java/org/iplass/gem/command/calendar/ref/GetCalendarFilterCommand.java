@@ -157,7 +157,7 @@ public final class GetCalendarFilterCommand implements Command {
 						getNestPropertyItem(pi, rpe, (ReferenceProperty) ed.getProperty(pi.getPropertyName()), piList);
 					} else {
 						PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-						piList.add(createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd));
+						piList.add(createFilterItem(pi, pd));
 					}
 				}
 
@@ -178,52 +178,49 @@ public final class GetCalendarFilterCommand implements Command {
 
 		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
 		if (rpe.isUseNestConditionWithProperty()) {
-			piList.add(createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), refPd));
+			piList.add(createFilterItem(pi, refPd));
 		}
 
-		List<NestProperty> npList = rpe.getNestProperties();
-
-		EntityDefinition parent = edm.get(refPd.getObjectDefinitionName());
-
-		for (NestProperty np : npList) {
-			String npName = pi.getPropertyName() + "." + np.getPropertyName();
-			PropertyDefinition pd = parent.getProperty(np.getPropertyName());
-			if (pd instanceof ReferenceProperty nestRefPd
-					&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
-					&& !nestRpe.getNestProperties()
-							.isEmpty()) {
-				getLastPropertyItem(npName, np, nestRpe, nestRefPd, piList);
-			} else {
-				piList.add(createFilterItem(npName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd));
-			}
-		}
+		addNestPropertyItems(pi.getPropertyName(), rpe, refPd, piList);
 	}
 
-	private void getLastPropertyItem(String npName, NestProperty nestProperty, ReferencePropertyEditor rpe, ReferenceProperty selfPd,
+	/**
+	 * ネスト項目を再帰的に展開して追加する。
+	 *
+	 * @param propertyPath 親項目のパス（例：a.b）
+	 * @param rpe 親項目のエディタ
+	 * @param refPd 親項目の定義
+	 * @param piList 追加先
+	 */
+	private void addNestPropertyItems(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
 			List<CalendarFilterPropertyItem> piList) {
 
-		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
-		if (rpe.isUseNestConditionWithProperty()) {
-			piList.add(createFilterItem(npName, nestProperty.getDisplayLabel(), nestProperty.getLocalizedDisplayLabelList(), nestProperty.getEditor(),
-					selfPd));
-		}
+		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
 
-		List<NestProperty> npList = rpe.getNestProperties();
-
-		EntityDefinition ed = edm.get(selfPd.getObjectDefinitionName());
-
-		for (NestProperty np : npList) {
-			String childName = npName + "." + np.getPropertyName();
+		for (NestProperty np : rpe.getNestProperties()) {
+			String npName = propertyPath + "." + np.getPropertyName();
 			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
 			if (pd instanceof ReferenceProperty nestRefPd
 					&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
 					&& !nestRpe.getNestProperties()
 							.isEmpty()) {
-				getLastPropertyItem(childName, np, nestRpe, nestRefPd, piList);
+				// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
+				if (nestRpe.isUseNestConditionWithProperty()) {
+					piList.add(createFilterItem(npName, np, nestRefPd));
+				}
+				addNestPropertyItems(npName, nestRpe, nestRefPd, piList);
 			} else {
-				piList.add(createFilterItem(childName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd));
+				piList.add(createFilterItem(npName, np, pd));
 			}
 		}
+	}
+
+	private static CalendarFilterPropertyItem createFilterItem(PropertyItem pi, PropertyDefinition pd) {
+		return createFilterItem(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd);
+	}
+
+	private static CalendarFilterPropertyItem createFilterItem(String propertyName, NestProperty np, PropertyDefinition pd) {
+		return createFilterItem(propertyName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd);
 	}
 
 	private static CalendarFilterPropertyItem createFilterItem(String propertyName, String displayLabel,
