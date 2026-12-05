@@ -23,7 +23,7 @@ package org.iplass.gem.command.calendar.ref;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.generic.search.SearchFormViewData;
@@ -133,32 +133,23 @@ public final class GetCalendarFilterCommand implements Command {
 				}
 
 				// フィルター項目となるPopertyItemの一覧を作成する
-				List<CalendarFilterPropertyItem> piList = new ArrayList<>();
-				List<PropertyItem> properties = view.getCondSection()
+				Stream<PropertyItem> properties = view.getCondSection()
 						.getElements()
 						.stream()
-						.filter(e -> e instanceof PropertyItem)
+						.filter(PropertyItem.class::isInstance)
 						.map(e -> (PropertyItem) e)
-						.collect(Collectors.toList());
+						.filter(pi -> !pi.isHideDetail())
+						.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor));
 
-				for (PropertyItem pi : properties) {
-					if (pi.isHideDetail()) {
-						continue;
-					}
-
-					PropertyEditor pe = pi.getEditor();
-					if (pe instanceof BinaryPropertyEditor) {
-						// バイナリーは除外
-						continue;
-					}
-
-					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
-					if (pe instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd) {
-						addReferencePropertyItem(pi.getPropertyName(), rpe, refPd, () -> createFilterItem(pi, pd), piList);
-					} else {
-						piList.add(createFilterItem(pi, pd));
-					}
-				}
+				List<CalendarFilterPropertyItem> piList = properties
+						.flatMap(pi -> {
+							PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
+							Supplier<CalendarFilterPropertyItem> selfItem = () -> createFilterItem(pi, pd);
+							return pi.getEditor() instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd
+									? createReferenceFilterItems(pi.getPropertyName(), rpe, refPd, selfItem)
+									: Stream.of(selfItem.get());
+						})
+						.toList();
 
 				cfd.setCalendarFilterPropertyItemList(piList);
 
@@ -174,42 +165,41 @@ public final class GetCalendarFilterCommand implements Command {
 	}
 
 	/**
-	 * 参照項目を条件項目として追加する。
+	 * 参照項目の条件項目を生成する。
 	 * ネスト項目がある場合は、再帰的に展開する。
 	 *
 	 * @param propertyPath 項目のパス（例：a.b）
 	 * @param rpe 項目のエディタ
 	 * @param refPd 項目の定義
 	 * @param selfItem 自分自身の条件項目を生成する
-	 * @param piList 追加先
+	 * @return 条件項目
 	 */
-	private void addReferencePropertyItem(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
-			Supplier<CalendarFilterPropertyItem> selfItem, List<CalendarFilterPropertyItem> piList) {
+	private Stream<CalendarFilterPropertyItem> createReferenceFilterItems(String propertyPath, ReferencePropertyEditor rpe, ReferenceProperty refPd,
+			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		// ネスト項目が無い場合は自分自身のみ追加
+		// ネスト項目が無い場合は自分自身のみ
 		if (rpe.getNestProperties()
 				.isEmpty()) {
-			piList.add(selfItem.get());
-			return;
+			return Stream.of(selfItem.get());
 		}
 
-		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を追加
-		if (rpe.isUseNestConditionWithProperty()) {
-			piList.add(selfItem.get());
-		}
+		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を含める
+		Stream<CalendarFilterPropertyItem> self = rpe.isUseNestConditionWithProperty() ? Stream.of(selfItem.get()) : Stream.empty();
 
 		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
 
-		for (NestProperty np : rpe.getNestProperties()) {
-			String npName = propertyPath + "." + np.getPropertyName();
-			PropertyDefinition pd = ed.getProperty(np.getPropertyName());
-			Supplier<CalendarFilterPropertyItem> npItem = () -> createFilterItem(npName, np, pd);
-			if (np.getEditor() instanceof ReferencePropertyEditor nestRpe && pd instanceof ReferenceProperty nestRefPd) {
-				addReferencePropertyItem(npName, nestRpe, nestRefPd, npItem, piList);
-			} else {
-				piList.add(npItem.get());
-			}
-		}
+		Stream<CalendarFilterPropertyItem> nests = rpe.getNestProperties()
+				.stream()
+				.flatMap(np -> {
+					String npName = propertyPath + "." + np.getPropertyName();
+					PropertyDefinition pd = ed.getProperty(np.getPropertyName());
+					Supplier<CalendarFilterPropertyItem> npItem = () -> createFilterItem(npName, np, pd);
+					return np.getEditor() instanceof ReferencePropertyEditor nestRpe && pd instanceof ReferenceProperty nestRefPd
+							? createReferenceFilterItems(npName, nestRpe, nestRefPd, npItem)
+							: Stream.of(npItem.get());
+				});
+
+		return Stream.concat(self, nests);
 	}
 
 	private static CalendarFilterPropertyItem createFilterItem(PropertyItem pi, PropertyDefinition pd) {
