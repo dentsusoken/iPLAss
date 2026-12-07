@@ -27,16 +27,18 @@ import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.definition.EntityDefinitionManager;
+import org.iplass.mtp.impl.core.ExecuteContext;
 
 import groovy.lang.Binding;
 
 /**
  * GroovyTemplate用のBinding。
  * デフォルトのバインディングとして以下のものを持つ。<br>
- * out : Writer<br>
- * em : EntityManager<br>
- * edm : EntityDefinitionManager<br>
- * auth : AuthContext<br>
+ * out : {@link java.io.Writer}<br>
+ * em : {@link org.iplass.mtp.entity.EntityManager}<br>
+ * edm : {@link org.iplass.mtp.entity.definition.EntityDefinitionManager}<br>
+ * auth : {@link org.iplass.mtp.auth.AuthContext}<br>
+ * rc: {@link org.iplass.mtp.runtime.RuntimeContext}
  *
  * @author K.Higuchi
  *
@@ -49,6 +51,7 @@ public class GroovyTemplateBinding extends Binding {
 		setVariable("em", sl.getManager(EntityManager.class));
 		setVariable("edm", sl.getManager(EntityDefinitionManager.class));
 		setVariable("auth", AuthContext.getCurrentContext());
+		setVariable("rc", new GroovyTemplateRuntimeContext(ExecuteContext.getCurrentContext()));
 	}
 
 	public GroovyTemplateBinding(Writer out, Map<String, Object> bindings) {
