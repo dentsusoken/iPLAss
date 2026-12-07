@@ -26,18 +26,18 @@ import org.iplass.mtp.util.StringUtil;
  * 
  * <p>文字種別は制限せず、前後の空白を除いた後のコードポイント数のみを制限します。</p>
  */
-public final class WebAuthnKeyNameValidator {
+public final class WebAuthnKeyNameNormalizer {
 
 	/** キー名の最大文字数（コードポイント） */
 	private static final int MAX_LENGTH = 50;
 
-	private WebAuthnKeyNameValidator() {
+	private WebAuthnKeyNameNormalizer() {
 	}
 
 	/**
 	 * キー名を正規化し、前後の空白を除去した値を返します。
 	 * 
-	 * @param keyName 検証対象のキー名
+	 * @param keyName 正規化対象のキー名
 	 * @return 正規化後のキー名（未指定・空の場合は null）
 	 * @throws WebAuthnApplicationException 最大長を超えた場合
 	 */

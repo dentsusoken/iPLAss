@@ -29,7 +29,7 @@ import org.iplass.mtp.command.annotation.webapi.WebApiTokenCheck;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthToken;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenService;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnApplicationException;
-import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnKeyNameValidator;
+import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnKeyNameNormalizer;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnRuntimeException;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.store.CredentialRecordHandler;
 import org.iplass.mtp.impl.core.ExecuteContext;
@@ -94,7 +94,7 @@ public class KeyNameUpdateCommand implements Command {
 			throw new WebAuthnApplicationException("keyId is required.");
 		}
 
-		String keyName = WebAuthnKeyNameValidator.normalize(request.getParam(PARAM_KEY_NAME));
+		String keyName = WebAuthnKeyNameNormalizer.normalize(request.getParam(PARAM_KEY_NAME));
 
 		int tenantId = ExecuteContext.getCurrentContext()
 				.getClientTenantId();
