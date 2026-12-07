@@ -210,16 +210,16 @@ public class SecurityHeaderUtil {
 			}
 
 			Arrays.stream(value.split(";"))
-			.map(String::trim)
-			.filter(s -> StringUtil.isNotBlank(s))
-			// ディレクティブ名を抽出
-			.map(v -> CSP_DIRECTIVE_SPLIT_PATTERN.split(v)[0])
-			.map(String::toLowerCase)
-			.forEach(name -> {
-				if (!directiveNames.contains(name)) {
-					directiveNames.add(name);
-				}
-			});
+					.map(String::trim)
+					.filter(s -> StringUtil.isNotBlank(s))
+					// ディレクティブ名を抽出
+					.map(v -> CSP_DIRECTIVE_SPLIT_PATTERN.split(v)[0])
+					.map(String::toLowerCase)
+					.forEach(name -> {
+						if (!directiveNames.contains(name)) {
+							directiveNames.add(name);
+						}
+					});
 		}
 
 		return directiveNames;
