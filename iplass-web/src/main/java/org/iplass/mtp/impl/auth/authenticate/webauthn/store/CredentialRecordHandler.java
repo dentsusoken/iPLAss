@@ -172,7 +172,7 @@ public class CredentialRecordHandler extends AuthTokenHandler {
 	/**
 	 * キー名のみを更新します。
 	 * 
-	 * <p>認証器レコードの他フィールドは現在の値をそのまま保持します。同時更新の競合検出は行っておらず、更新時の比較対象は TOKEN のみです。</p>
+	 * <p>認証器レコードの他フィールドは現在の値をそのまま保持します。同時更新の競合チェックでは TOKEN のみを比較するため、details の変更は検出しません。</p>
 	 * 
 	 * <p>指定された AuthToken の details も更新されます。</p>
 	 * 
