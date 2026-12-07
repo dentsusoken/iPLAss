@@ -31,7 +31,7 @@ import org.iplass.mtp.auth.token.AuthTokenInfo;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthToken;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenHandler;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenService;
-import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnApplicationException;
+import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnRuntimeException;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.spi.Config;
 
@@ -174,33 +174,27 @@ public class CredentialRecordHandler extends AuthTokenHandler {
 	 * 
 	 * <p>認証器レコードの他フィールドは現在の値をそのまま保持します。同時更新の競合検出は行いません。</p>
 	 * 
+	 * <p>指定された AuthToken の details も更新されます。現在の実装では TOKEN のみを比較して更新します。</p>
+	 * 
 	 * @param at 更新対象の AuthToken
 	 * @param keyName 新しいキー名（null の場合は未設定に戻す）
-	 * @throws WebAuthnApplicationException 認証器レコードが格納されていない場合
+	 * @throws WebAuthnRuntimeException 認証器レコードが格納されていない場合
 	 */
 	public void updateKeyName(AuthToken at, String keyName) {
-		if (!(at.getDetails() instanceof CredentialRecordMement current)) {
-			throw new WebAuthnApplicationException("credential record is invalid.");
+		if (!(at.getDetails() instanceof CredentialRecordMement details)) {
+			throw new WebAuthnRuntimeException("credential record is invalid.");
 		}
-		CredentialRecordMement updatedDetails = new CredentialRecordMement(current);
-		updatedDetails.setKeyName(keyName);
-
-		AuthToken updatedAt = new AuthToken(
-				at.getTenantId(), at.getType(), at.getOwnerId(), at.getSeries(), at.getToken(), at.getPolicyName(), at.getStartDate(),
-				updatedDetails);
-		authTokenStore().update(updatedAt, at);
+		details.setKeyName(keyName);
+		updateDetails(at, details);
 	}
 
 	public void updateCredentialRecord(AuthToken at, CredentialRecord credentialRecord, Timestamp lastLoginDate) {
-		CredentialRecordMement credentialRecordDetails = new CredentialRecordMement(credentialRecord);
-		credentialRecordDetails.setAuthenticatorDisplayName(((CredentialRecordMement) at.getDetails()).getAuthenticatorDisplayName());
-		credentialRecordDetails.setKeyName(((CredentialRecordMement) at.getDetails()).getKeyName());
-		credentialRecordDetails.setLastLoginDate(lastLoginDate);
-
-		AuthToken updatedAt = new AuthToken(
-				at.getTenantId(), at.getType(), at.getOwnerId(), at.getSeries(), at.getToken(), at.getPolicyName(), at.getStartDate(),
-				credentialRecordDetails);
-		authTokenStore().update(updatedAt, at);
+		CredentialRecordMement current = (CredentialRecordMement) at.getDetails();
+		CredentialRecordMement details = new CredentialRecordMement(credentialRecord);
+		details.setAuthenticatorDisplayName(current.getAuthenticatorDisplayName());
+		details.setKeyName(current.getKeyName());
+		details.setLastLoginDate(lastLoginDate);
+		updateDetails(at, details);
 	}
 
 	public int countCredentialRecordsByUser(String userUniqueId) {
@@ -212,6 +206,13 @@ public class CredentialRecordHandler extends AuthTokenHandler {
 		} else {
 			return authTokens.size();
 		}
+	}
+
+	private void updateDetails(AuthToken at, CredentialRecordMement details) {
+		AuthToken updatedAt = new AuthToken(
+				at.getTenantId(), at.getType(), at.getOwnerId(), at.getSeries(), at.getToken(), at.getPolicyName(), at.getStartDate(),
+				details);
+		authTokenStore().update(updatedAt, at);
 	}
 
 }
