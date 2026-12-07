@@ -46,6 +46,7 @@ if (isWebAuthnEnabled) {
 %>
 
 
+<c:set var="keyNameMaxLength" value="<%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>" />
 <h3 class="hgroup-02 hgroup-02-01">${m:rs("mtp-gem-messages", "auth.webAuthnManage.passkeyManage")}</h3>
 <p id="noWebAuthnRegister" class="mb30"><span class="success">${m:rs("mtp-gem-messages", "auth.webAuthnManage.noPasskeySupport")}</span></p>
 
@@ -59,25 +60,17 @@ if (isWebAuthnEnabled) {
 </div>
 <p id="webAuthnRegisterSection" class="mb30"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.register')}" class="gr-btn register-wa" name="register"/></p>
 </div>
-<div id="webAuthnKeyNameDialog" class="mtp-jq-dialog" title="<c:out value="
-	${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameDialogTitleRename' )}" />" style="display:none;">
+<div id="webAuthnKeyNameDialog" class="mtp-jq-dialog" title="<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameDialogTitleRename')}" />" style="display:none;">
 <fieldset>
 <div class="webAuthn-key-name-field">
 <label for="webAuthnKeyName">
 	<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}" />
 </label>
-<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" />
+<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" maxlength="<%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>" />
 </div>
 <div id="webAuthnKeyNameError" class="error" style="display:none;"></div>
 </fieldset>
 </div>
-<style type="text/css">
-#webAuthnKeyNameDialog { text-align: left; }
-#webAuthnKeyNameDialog fieldset { padding: 0 5px 5px; }
-#webAuthnKeyNameDialog .webAuthn-key-name-field { display: flex; align-items: center; justify-content: center; gap: 8px; }
-#webAuthnKeyNameDialog #webAuthnKeyNameError { margin-top: 5px; text-align: center; }
-#webAuthnListSection .wa-key-name { word-break: break-all; overflow-wrap: anywhere; white-space: pre-wrap; }
-</style>
 <script>
 $(function() {
 
@@ -113,6 +106,18 @@ $(function() {
 		}
 		$('#webAuthnKeyName').trigger('focus');
 	});
+
+	$('#webAuthnKeyName').on('keydown', function(e) {
+		if (e.isComposing) {
+			// IME 変換確定の Enter では誤送信しない
+			return;
+		}
+		if (e.key === 'Enter') {
+			e.preventDefault();
+			submitKeyName();
+		}
+	});
+
 	function openKeyNameDialog(key, currentName) {
 		keyNameTargetKey = key || null;
 		$('#webAuthnKeyName').val(currentName || '');
@@ -126,8 +131,8 @@ $(function() {
 		// Java 21 の String.strip() が除去する空白に合わせる。
 		// JS の trim() は NBSP 等も除去するため、サーバ側と判定がずれる。
 		const normalizedName = v.replace(/^[\u0009-\u000D\u001C-\u0020\u1680\u2000-\u2006\u2008-\u200A\u2028\u2029\u205F\u3000]+|[\u0009-\u000D\u001C-\u0020\u1680\u2000-\u2006\u2008-\u200A\u2028\u2029\u205F\u3000]+$/g, '');
-		if (Array.from(normalizedName).length > <%= WebAuthnKeyNameValidator.MAX_LENGTH %>) {
-																	$('#webAuthnKeyNameError').text("${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameErrorMaxLength'))}").show();
+		if (Array.from(normalizedName).length > <%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>) {
+			$('#webAuthnKeyNameError').text("${m:escJs(m:rsp('mtp-gem-messages', 'auth.webAuthnManage.keyNameErrorMaxLength', keyNameMaxLength))}").show();
 			return;
 		}
 		$('#webAuthnKeyNameError').text('').hide();
@@ -241,7 +246,7 @@ $(function() {
 						if (item.lastLoginDate) {
 							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, dateUtil.getOutputDatetimeFormat())}`;
 						}
-						passkeyRow += `</td><td class="section-data col1"><input type="button" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr >`;
+						passkeyRow += `</td><td class="section-data col1"><input type="button" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
 						const passkeyRowEl = $(passkeyRow);
 						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
 						passkeyRowEl.find('.wa-key-name').text(item.keyName || item.authenticatorDisplayName);
