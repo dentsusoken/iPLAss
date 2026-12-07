@@ -71,11 +71,9 @@ public class KeyNameUpdateCommand implements Command {
 
 	private static final Logger logger = LoggerFactory.getLogger(KeyNameUpdateCommand.class);
 
-	private AuthTokenService authTokenService = ServiceRegistry.getRegistry()
-			.getService(AuthTokenService.class);
-
-	private CredentialRecordHandler crh = (CredentialRecordHandler) authTokenService.getHandler(
-			CredentialRecordHandler.TYPE_WEBAUTHN_CREDENTIAL_DEFAULT);
+	private CredentialRecordHandler crh = (CredentialRecordHandler) ServiceRegistry.getRegistry()
+			.getService(AuthTokenService.class)
+			.getHandler(CredentialRecordHandler.TYPE_WEBAUTHN_CREDENTIAL_DEFAULT);
 
 	@Override
 	public String execute(RequestContext request) {
@@ -96,8 +94,7 @@ public class KeyNameUpdateCommand implements Command {
 			throw new WebAuthnApplicationException("keyId is required.");
 		}
 
-		// キー名は未指定（空）を許容する。その場合は自動名にフォールバックする。
-		String keyName = WebAuthnKeyNameValidator.validate(request.getParam(PARAM_KEY_NAME));
+		String keyName = WebAuthnKeyNameValidator.normalize(request.getParam(PARAM_KEY_NAME));
 
 		int tenantId = ExecuteContext.getCurrentContext()
 				.getClientTenantId();
@@ -111,9 +108,7 @@ public class KeyNameUpdateCommand implements Command {
 		}
 
 		crh.updateKeyName(authToken, keyName);
-		if (logger.isDebugEnabled()) {
-			logger.debug("WebAuthn key name updated. user:{}, tenantId:{}", userOid, tenantId);
-		}
+		logger.debug("WebAuthn key name updated. user:{}, tenantId:{}", userOid, tenantId);
 
 		return STAT_SUCCESS;
 	}
