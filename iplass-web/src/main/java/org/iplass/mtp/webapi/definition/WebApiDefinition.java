@@ -143,6 +143,9 @@ public class WebApiDefinition implements Definition {
 	private Long maxRequestBodySize;
 	private Long maxFileSize;
 
+	/** カスタマイズされたCSPヘッダーを利用するか否か */
+	private boolean useCustomContentSecurityPolicy;
+
 	/** スタブレスポンスを返却するか */
 	private boolean returnStubResponse;
 	/** スタブデフォルトコンテンツ */
@@ -583,6 +586,26 @@ public class WebApiDefinition implements Definition {
 	 */
 	public void setCheckXRequestedWithHeader(boolean isCheckXRequestedWithHeader) {
 		this.isCheckXRequestedWithHeader = isCheckXRequestedWithHeader;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
+	 * <p>
+	 * true が設定されている場合、WebApiのコマンドが設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * </p>
+	 * @return カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public boolean isUseCustomContentSecurityPolicy() {
+		return useCustomContentSecurityPolicy;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
+		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
 	}
 
 	/**

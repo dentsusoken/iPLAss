@@ -169,6 +169,13 @@ public @interface WebApi {
 	String responseType() default "";
 
 	/**
+	 * true が設定されている場合、WebApiのコマンドで設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを利用します。<br>
+	 * デフォルトはfalseです。
+	 */
+	boolean useCustomContentSecurityPolicy() default false;
+
+	/**
 	 * スタブレスポンスを返却するかどうか。
 	 * <p>
 	 * true を設定するとスタブレスポンスを返却します。デフォルトの設定値は false です。<br>

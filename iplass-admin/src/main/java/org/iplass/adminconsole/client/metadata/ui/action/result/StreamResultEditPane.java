@@ -53,6 +53,9 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 	/** rangeヘッダ対応するかのフラグ */
 	private CheckboxItem acceptRangesField;
 
+	/** カスタマイズされたCSPヘッダーを利用する */
+	private CheckboxItem useCustomContentSecurityPolicyField;
+
 	private DynamicForm contentDispositionForm;
 
 	/** ContentDispotisionを利用するかのフラグ */
@@ -86,8 +89,12 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 		acceptRangesField = new CheckboxItem("acceptRanges", "Accept Ranges");
 		SmartGWTUtil.addHoverToFormItem(acceptRangesField,
 				AdminClientMessageUtil.getString("ui_metadata_action_StreamResultEditPane_acceptRangesTooltip"));
+		useCustomContentSecurityPolicyField = new CheckboxItem("useCustomContentSecurityPolicyField", "Use Custom Content-Security-Policy");
+		SmartGWTUtil.addHoverToFormItem(useCustomContentSecurityPolicyField,
+				AdminClientMessageUtil.getString("ui_metadata_action_StreamResultEditPane_useCustomContentSecurityPolicyFieldTooltip"));
 
-		form.setItems(streamAttributeNameField, contentTypeAttributeNameField, contentLengthAttributeNameField, acceptRangesField);
+		form.setItems(streamAttributeNameField, contentTypeAttributeNameField, contentLengthAttributeNameField, acceptRangesField,
+				useCustomContentSecurityPolicyField);
 
 		contentDispositionForm = new MtpForm();
 		contentDispositionForm.setAutoHeight();
@@ -127,6 +134,7 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 		contentTypeAttributeNameField.setValue(stream.getContentTypeAttributeName());
 		contentLengthAttributeNameField.setValue(stream.getContentLengthAttributeName());
 		acceptRangesField.setValue(stream.isAcceptRanges());
+		useCustomContentSecurityPolicyField.setValue(stream.isUseCustomContentSecurityPolicy());
 		useContentDispositionField.setValue(stream.isUseContentDisposition());
 		if (stream.getContentDispositionType() != null) {
 			contentDispositionTypeField.setValue(stream.getContentDispositionType()
@@ -149,6 +157,7 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 		stream.setContentTypeAttributeName(SmartGWTUtil.getStringValue(contentTypeAttributeNameField));
 		stream.setContentLengthAttributeName(SmartGWTUtil.getStringValue(contentLengthAttributeNameField));
 		stream.setAcceptRanges(SmartGWTUtil.getBooleanValue(acceptRangesField));
+		stream.setUseCustomContentSecurityPolicy(SmartGWTUtil.getBooleanValue(useCustomContentSecurityPolicyField));
 		stream.setUseContentDisposition(SmartGWTUtil.getBooleanValue(useContentDispositionField));
 		String contentDispositionTypeName = SmartGWTUtil.getStringValue(contentDispositionTypeField);
 		if (contentDispositionTypeName != null && !contentDispositionTypeName.isEmpty()) {

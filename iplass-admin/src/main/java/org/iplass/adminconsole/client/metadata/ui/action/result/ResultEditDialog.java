@@ -79,7 +79,7 @@ public class ResultEditDialog extends MtpDialog {
 
 	public ResultEditDialog() {
 
-		setHeight(460);
+		setHeight(500);
 		setTitle("Status Result Setting");
 		centerInPage();
 

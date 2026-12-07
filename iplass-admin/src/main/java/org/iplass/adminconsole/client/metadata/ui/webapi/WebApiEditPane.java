@@ -105,6 +105,8 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 
 	ResponseTypePane responseTypePane;
 
+	private ResponseOptionPane responseOptionPane;
+
 	/** OpenAPI領域 */
 	private WebApiOpenApiPane openApiPane;
 
@@ -170,6 +172,7 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 		requestTypePane.setAutoHeight();
 
 		responseTypePane = new ResponseTypePane();
+		responseOptionPane = new ResponseOptionPane();
 
 		//CommandConfig編集部分
 		commandConfigPane = new CommandConfigGridPane();
@@ -183,7 +186,7 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 		//Section設定
 		MetaDataSectionStackSection webApiSection = createSection("WebApi Attribute", attributePane,
 				restrictionRequestAttributePane, corsAttributePane, oauthAttributePane,
-				requestTypeGridPane, requestTypePane, responseTypePane, webApiParamMapPane,
+				requestTypeGridPane, requestTypePane, responseTypePane, responseOptionPane, webApiParamMapPane,
 				commandConfigPane, resultPane);
 
 		//Drop設定
@@ -308,6 +311,7 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 		typeChanged(requestTypeGridPane.selectedType());
 
 		responseTypePane.setDefinition(curDefinition);
+		responseOptionPane.setDefinition(curDefinition);
 
 		if (jsonParamPane != null) {
 			jsonParamPane.setDefinition(curDefinition);
@@ -389,7 +393,10 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 			boolean oauthValidate = oauthAttributePane.validate();
 			boolean commandValidate = commandConfigPane.validate();
 			boolean paramMapValidate = webApiParamMapPane.validate();
-			if (!commonValidate || !attrValidate || !restrictionValidate || !corsValidate || !oauthValidate || !commandValidate || !paramMapValidate) {
+			boolean responseOptionValidate = responseOptionPane.validate();
+
+			if (!commonValidate || !attrValidate || !restrictionValidate || !corsValidate || !oauthValidate || !commandValidate || !paramMapValidate
+					|| !responseOptionValidate) {
 				return;
 			}
 			SC.ask(AdminClientMessageUtil.getString("ui_metadata_webapi_WebAPIEditPane_saveConfirm"),
@@ -426,6 +433,7 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 								}
 
 								definition = responseTypePane.getEditDefinition(definition);
+								definition = responseOptionPane.getDefinition(definition);
 								updateWebAPI(definition, true);
 							}
 						}

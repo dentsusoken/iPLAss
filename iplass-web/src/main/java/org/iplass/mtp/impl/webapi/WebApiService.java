@@ -23,7 +23,10 @@ package org.iplass.mtp.impl.webapi;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.definition.TypedDefinitionManager;
@@ -31,12 +34,16 @@ import org.iplass.mtp.impl.definition.AbstractTypedMetaDataService;
 import org.iplass.mtp.impl.definition.DefinitionMetaDataTypeMap;
 import org.iplass.mtp.impl.definition.DefinitionNameChecker;
 import org.iplass.mtp.impl.metadata.MetaDataContext;
+import org.iplass.mtp.impl.util.SecurityHeaderUtil;
+import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderValue;
 import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.webapi.definition.WebApiDefinition;
 import org.iplass.mtp.webapi.definition.WebApiDefinitionManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * WebAPIサービス
@@ -67,6 +74,9 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		}
 	}
 
+	/** ロガー */
+	private static final Logger LOG = LoggerFactory.getLogger(WebApiService.class);
+
 	private Map<Class<? extends Throwable>, Integer> statusMap;
 	private Map<String, String> xRequestedWithMap;
 	@Deprecated
@@ -80,6 +90,10 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 	private String unescapeFilenameCharacterInBinaryApi;
 	/** バイナリファイルアップロード時に受け入れ可能な MIME Type 正規表現パターン */
 	private Pattern acceptMimeTypesPatternInBinaryApi;
+
+	private boolean enableDefaultSecurityHeaders;
+	private String defaultContentSecurityPolicy;
+	private Set<String> contentSecurityPolicyExcludedContentTypes;
 
 	public static String getFixedPath() {
 		return WEB_API_META_PATH;
@@ -116,6 +130,20 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		this.acceptMimeTypesPatternInBinaryApi = StringUtil.isNotBlank(acceptMimeTypesPatternInBinaryApi)
 				? Pattern.compile(acceptMimeTypesPatternInBinaryApi)
 				: null;
+
+		this.enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", boolean.class, true);
+		this.defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
+				SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
+		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
+				List.of());
+		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
+				.map(v -> v.toLowerCase())
+				.collect(Collectors.toSet());
+
+		// 設定値の検査
+		if (enableDefaultSecurityHeaders) {
+			SecurityHeaderUtil.checkContentSecurityPolicy(defaultContentSecurityPolicy, WebApiService.class, "defaultContentSecurityPolicy");
+		}
 	}
 
 	public boolean isEnableDefinitionApi() {
@@ -222,4 +250,17 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		return 500;
 	}
 
+	public void setSecurityHeader(String contentType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod) {
+		if (!enableDefaultSecurityHeaders) {
+			return;
+		}
+
+		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
+				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase())));
+
+		var headerValue = new SecurityHeaderValue()
+				.useContentSecurityPolicy(useContentSecurityPolicy)
+				.contentSecurityPolicy(defaultContentSecurityPolicy);
+		SecurityHeaderUtil.setSecurityHeader(headerValue, setHeaderMethod);
+	}
 }

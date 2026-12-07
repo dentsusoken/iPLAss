@@ -133,6 +133,14 @@ public @interface Result {
 	boolean acceptRanges() default false;
 
 	/**
+	 * type=STREAMの場合のみ有効です。<br>
+	 * true が設定されている場合、Actionのコマンドで設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを利用します。<br>
+	 * デフォルトはfalseです。
+	 */
+	boolean useCustomContentSecurityPolicy() default false;
+
+	/**
 	 * type=REDIRECTの場合のみ有効です。
 	 * 外部サイトへのリダイレクトを許可するかどうかのフラグです。
 	 * trueで外部サイトへリダイレクト許可となります。

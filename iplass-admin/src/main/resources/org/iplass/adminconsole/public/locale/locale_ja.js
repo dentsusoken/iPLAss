@@ -218,6 +218,7 @@ LocaleInfo.ui_metadata_action_RestrictionRequestAttributePane_maxFileSize = "リ
 LocaleInfo.ui_metadata_action_ResultGridPane_statusComment1 = "<li>ステータス「*」の場合、全てのステータスに適用されます。</li>";
 LocaleInfo.ui_metadata_action_ResultGridPane_showChoiceTemplateMetaDataEdit = "選択TemplateのMetaData編集画面を表示します。";
 LocaleInfo.ui_metadata_action_StreamResultEditPane_acceptRangesTooltip = "Rangeヘッダを利用するかを設定します。<br/>利用した場合、ダウンロードのレジュームが可能になります。";
+LocaleInfo.ui_metadata_action_StreamResultEditPane_useCustomContentSecurityPolicyFieldTooltip = "レスポンス返却時のContent-Security-Policyヘッダーの設定をコントロールします。<br>チェックした場合、既定のCSPで上書きせず、Actionに設定したコマンドが設定したCSPヘッダーを維持します。<br>チェックしない場合、既定のヘッダー値を設定します。<br>既定のヘッダー値は、`WebFrontendService`の`streamResultContentSecurityPolicy`プロパティの値を利用します。";
 LocaleInfo.ui_metadata_action_cache_CachableResultEditDialog_allStatus = "<font color='red'>※「*」の場合、全ステータス</font>";
 LocaleInfo.ui_metadata_action_cache_ScriptingCacheCriteriaEditPane_displayDialogEditScript = "スクリプトの編集ダイアログを表示します。";
 LocaleInfo.ui_metadata_action_cache_ScriptingCacheCriteriaEditPane_scriptHint = "<ul><li>request: RequestContext</li><li>user : UserBinding</li><li>auth : AuthContext</li></ul>";
@@ -1257,6 +1258,7 @@ LocaleInfo.ui_metadata_webapi_RestXmlParamPane_acceptableContentTypes_tooltip = 
 LocaleInfo.ui_metadata_webapi_RestJsonParamPane_parameterName = "パラメータ名";
 LocaleInfo.ui_metadata_webapi_RestJsonParamPane_parameterType = "パラメータタイプ";
 LocaleInfo.ui_metadata_webapi_RestXmlParamPane_parameterName = "パラメータ名";
+LocaleInfo.ui_metadata_webapi_ResponseOptionPane_useCustomContentSecurityPolicyFieldTooltip = "レスポンス返却時のContent-Security-Policyヘッダーの設定をコントロールします。<br>チェックした場合、既定のCSPで上書きせず、WebApiに設定したコマンドが設定したCSPヘッダーを維持します。<br>チェックしない場合、既定のヘッダー値を設定します。<br>既定のヘッダー値は、`WebApiService`の`defaultContentSecurityPolicy`プロパティの値を利用します。";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_setReturnValue = "返却値の設定";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_returnValueName = "返却値名";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_valueFieldRequired = "フィールドの値は必須です。";

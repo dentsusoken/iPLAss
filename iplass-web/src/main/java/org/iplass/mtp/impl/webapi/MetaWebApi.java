@@ -171,6 +171,9 @@ public class MetaWebApi extends BaseRootMetaData implements DefinableMetaData<We
 
 	private String[] allowRequestContentTypes;
 
+	/** カスタマイズされたCSPヘッダーを利用するか否か */
+	private boolean useCustomContentSecurityPolicy;
+
 	private Long maxRequestBodySize;
 	private Long maxFileSize;
 
@@ -487,6 +490,26 @@ public class MetaWebApi extends BaseRootMetaData implements DefinableMetaData<We
 
 	public void setCacheControlMaxAge(long cacheControlMaxAge) {
 		this.cacheControlMaxAge = cacheControlMaxAge;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
+	 * <p>
+	 * true が設定されている場合、WebApiのコマンドが設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * </p>
+	 * @return カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public boolean isUseCustomContentSecurityPolicy() {
+		return useCustomContentSecurityPolicy;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
+		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
 	}
 
 	/**
@@ -1315,6 +1338,8 @@ public class MetaWebApi extends BaseRootMetaData implements DefinableMetaData<We
 		definition.setMaxRequestBodySize(maxRequestBodySize);
 		definition.setMaxFileSize(maxFileSize);
 
+		definition.setUseCustomContentSecurityPolicy(useCustomContentSecurityPolicy);
+
 		definition.setReturnStubResponse(returnStubResponse);
 		definition.setStubDefaultContent(stubDefaultContent);
 		var defStubContents = null != stubContents ? Stream.of(stubContents)
@@ -1456,6 +1481,8 @@ public class MetaWebApi extends BaseRootMetaData implements DefinableMetaData<We
 
 		maxRequestBodySize = definition.getMaxRequestBodySize();
 		maxFileSize = definition.getMaxFileSize();
+
+		useCustomContentSecurityPolicy = definition.isUseCustomContentSecurityPolicy();
 
 		returnStubResponse = definition.isReturnStubResponse();
 		stubDefaultContent = definition.getStubDefaultContent();

@@ -25,8 +25,12 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
+import org.iplass.mtp.impl.util.SecurityHeaderUtil;
+import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderValue;
 import org.iplass.mtp.impl.web.RequestPath.PathType;
 import org.iplass.mtp.impl.web.fileupload.DefaultFileTypeDetector;
 import org.iplass.mtp.impl.web.fileupload.FileScanner;
@@ -41,10 +45,13 @@ import org.iplass.mtp.impl.web.mdc.UuidMdcValueResolver;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
 import org.iplass.mtp.spi.ServiceConfigrationException;
+import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.web.actionmapping.definition.ClientCacheType;
 import org.iplass.mtp.webapi.definition.CacheControlType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Webアプリケーション全般の動作を管理するサービス
@@ -156,6 +163,14 @@ public class WebFrontendService implements Service {
 	private long maxMultipartParameterCount;
 
 	private Map<String, MdcValueResolver> mdc;
+
+	// StreamResult におけるセキュリティヘッダー設定を判断する為の設定値
+	/** {@link org.iplass.mtp.impl.web.actionmapping.StreamResult} のレスポンスにセキュリティヘッダー設定を有効にするか */
+	private boolean enableStreamResultSecurityHeaders;
+	/** {@link org.iplass.mtp.impl.web.actionmapping.StreamResult} のレスポンスに設定するCSPの値 */
+	private String streamResultContentSecurityPolicy;
+	/** CSP設定が有効な場合でも除外するコンテンツタイプリスト。値は小文字で保持します。 */
+	private Set<String> contentSecurityPolicyExcludedContentTypes;
 
 	public Map<String, MdcValueResolver> getMdc() {
 		return mdc;
@@ -435,6 +450,21 @@ public class WebFrontendService implements Service {
 				}
 			}
 		}
+
+		// StreamResult における CSP 設定を判断する為の設定値
+		enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", boolean.class, true);
+		streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class,
+				SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
+		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
+				List.of());
+		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
+				.map(v -> v.toLowerCase())
+				.collect(Collectors.toSet());
+		// 設定値の検査
+		if (enableStreamResultSecurityHeaders) {
+			SecurityHeaderUtil.checkContentSecurityPolicy(streamResultContentSecurityPolicy, WebFrontendService.class,
+					"streamResultContentSecurityPolicy");
+		}
 	}
 
 	private RequestRestriction createDefaultRequestRestriction(Config config) {
@@ -570,5 +600,33 @@ public class WebFrontendService implements Service {
 	 */
 	public long getMaxMultipartParameterCount() {
 		return maxMultipartParameterCount;
+	}
+
+	/**
+	 * 規定のセキュリティヘッダーを付与します。
+	 * <p>
+	 * 本メソッドは、{@link org.iplass.mtp.impl.web.actionmapping.StreamResult} から利用されることを想定しています。<br>
+	 * 本サービスのプロパティenableStreamResultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。
+	 * X-Content-Type-Optionsヘッダーは無条件で設定されます。<br>
+	 * Content-Security-Policyヘッダーは、既定のCSPを利用しないもしくはContent-Typeが除外対象ではない場合に、設定します。<br>
+	 * Content-Security-Policyヘッダーに設定する値はServiceConfig設定によって変更可能です。デフォルトの値は {@link SecurityHeaderUtil#DEFAULT_CONTENT_SECURITY_POLICY} です。
+	 * </p>
+	 * @param contentType 当該StreamのContent-Type
+	 * @param useCustomContentSecurityPolicy 無条件で既定のCSPを設定しません
+	 * @param response レスポンスインスタンス
+	 */
+	public void setSecurityHeaderInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
+		if (!enableStreamResultSecurityHeaders) {
+			return;
+		}
+
+		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
+				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase())));
+
+		var headerValue = new SecurityHeaderValue()
+				.useContentSecurityPolicy(useContentSecurityPolicy)
+				.contentSecurityPolicy(streamResultContentSecurityPolicy);
+
+		SecurityHeaderUtil.setSecurityHeader(headerValue, response::setHeader);
 	}
 }

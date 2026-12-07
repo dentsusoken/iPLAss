@@ -218,6 +218,7 @@ LocaleInfo.ui_metadata_action_RestrictionRequestAttributePane_maxFileSize = "Spe
 LocaleInfo.ui_metadata_action_ResultGridPane_statusComment1 = "<li>If the status was [*],  will apply to the status of all.</li>";
 LocaleInfo.ui_metadata_action_ResultGridPane_showChoiceTemplateMetaDataEdit = "Show the MetaData edit screen of choice Template.";
 LocaleInfo.ui_metadata_action_StreamResultEditPane_acceptRangesTooltip = "Set whether to use the Range header .<br/>If you use , allows you to download the resume.";
+LocaleInfo.ui_metadata_action_StreamResultEditPane_useCustomContentSecurityPolicyFieldTooltip = "Determines which Content-Security-Policy (CSP) header is applied to the response.<br>When selected, the default CSP is not applied, so any CSP header set by the Action command is preserved.<br>When cleared, the default CSP configured by `WebFrontendService.streamResultContentSecurityPolicy` is applied.";
 LocaleInfo.ui_metadata_action_cache_CachableResultEditDialog_allStatus = "<font color='red'>The case of [*], all status</font>";
 LocaleInfo.ui_metadata_action_cache_ScriptingCacheCriteriaEditPane_displayDialogEditScript = "Display a dialog to edit the script.";
 LocaleInfo.ui_metadata_action_cache_ScriptingCacheCriteriaEditPane_scriptHint = "<ul><li>request: RequestContext</li><li>user : UserBinding</li><li>auth : AuthContext</li></ul>";
@@ -1257,6 +1258,7 @@ LocaleInfo.ui_metadata_webapi_RestXmlParamPane_acceptableContentTypes_tooltip = 
 LocaleInfo.ui_metadata_webapi_RestJsonParamPane_parameterName = "Parameter name";
 LocaleInfo.ui_metadata_webapi_RestJsonParamPane_parameterType = "Parameter type";
 LocaleInfo.ui_metadata_webapi_RestXmlParamPane_parameterName = "Parameter name";
+LocaleInfo.ui_metadata_webapi_ResponseOptionPane_useCustomContentSecurityPolicyFieldTooltip = "Determines which Content-Security-Policy (CSP) header is applied to the response.<br>When selected, the default CSP is not applied, so any CSP header set by the WebApi command is preserved.<br>When cleared, the default CSP configured by `WebApiService.defaultContentSecurityPolicy` is applied.";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_setReturnValue = "Setting the return value";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_returnValueName = "Name of the return value";
 LocaleInfo.ui_metadata_webapi_ResultEditDialog_valueFieldRequired = "Value of the field is required.";

@@ -42,6 +42,8 @@ public class StreamResultDefinition extends ResultDefinition {
 	private String fileNameAttributeName = "fileName";
 	/** rangeヘッダ対応するか否か */
 	private boolean acceptRanges;
+	/** カスタマイズされたCSPヘッダーを利用するか否か */
+	private boolean useCustomContentSecurityPolicy;
 
 	/**
 	 *
@@ -145,6 +147,26 @@ public class StreamResultDefinition extends ResultDefinition {
 	 */
 	public void setFileNameAttributeName(String fileNameAttributeName) {
 		this.fileNameAttributeName = fileNameAttributeName;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
+	 * <p>
+	 * true が設定されている場合、Actionのコマンドが設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * </p>
+	 * @return カスタマイズされたセキュリティヘッダーを利用するか否か
+	 */
+	public boolean isUseCustomContentSecurityPolicy() {
+		return useCustomContentSecurityPolicy;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
+		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
 	}
 
 	@Override

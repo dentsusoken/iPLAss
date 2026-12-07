@@ -31,10 +31,12 @@ import org.iplass.mtp.impl.lob.Lob;
 import org.iplass.mtp.impl.lob.LobHandler;
 import org.iplass.mtp.impl.properties.extend.BinaryType;
 import org.iplass.mtp.impl.web.RangeHeader;
+import org.iplass.mtp.impl.web.WebFrontendService;
 import org.iplass.mtp.impl.web.WebProcessRuntimeException;
 import org.iplass.mtp.impl.web.WebRequestContext;
 import org.iplass.mtp.impl.web.WebRequestStack;
 import org.iplass.mtp.impl.web.WebUtil;
+import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.web.ResultStreamWriter;
 import org.iplass.mtp.web.WebRequestConstants;
@@ -59,6 +61,7 @@ public class StreamResult extends Result {
 	private ContentDispositionType contentDispositionType;
 	private String fileNameAttributeName = "fileName";
 	private boolean acceptRanges;
+	private boolean useCustomContentSecurityPolicy;
 
 	public StreamResult() {
 	}
@@ -124,6 +127,26 @@ public class StreamResult extends Result {
 		this.fileNameAttributeName = fileNameAttributeName;
 	}
 
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
+	 * <p>
+	 * true が設定されている場合、Actionのコマンドが設定したCSPヘッダーを利用します。<br>
+	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * </p>
+	 * @return カスタマイズされたCSPを利用するか否か
+	 */
+	public boolean isUseCustomContentSecurityPolicy() {
+		return useCustomContentSecurityPolicy;
+	}
+
+	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
+	 */
+	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
+		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
+	}
+
 	@Override
 	public ResultRuntime createRuntime() {
 		return new StreamResultRuntime();
@@ -140,6 +163,7 @@ public class StreamResult extends Result {
 		contentDispositionType = def.getContentDispositionType();
 		fileNameAttributeName = def.getFileNameAttributeName();
 		acceptRanges = def.isAcceptRanges();
+		useCustomContentSecurityPolicy = def.isUseCustomContentSecurityPolicy();
 	}
 
 	@Override
@@ -153,6 +177,7 @@ public class StreamResult extends Result {
 		definition.setContentDispositionType(contentDispositionType);
 		definition.setFileNameAttributeName(fileNameAttributeName);
 		definition.setAcceptRanges(acceptRanges);
+		definition.setUseCustomContentSecurityPolicy(useCustomContentSecurityPolicy);
 		return definition;
 	}
 
@@ -181,6 +206,8 @@ public class StreamResult extends Result {
 		public void handle(WebRequestStack requestContext)
 				throws ServletException, IOException {
 
+			var webFrontendService = ServiceRegistry.getRegistry()
+					.getService(WebFrontendService.class);
 			RequestContext cmdRequestContext = requestContext.getRequestContext();
 			Object bin = cmdRequestContext.getAttribute(inputStreamAttributeName);
 
@@ -253,6 +280,8 @@ public class StreamResult extends Result {
 				if (logger.isDebugEnabled()) {
 					start = System.currentTimeMillis();
 				}
+
+				webFrontendService.setSecurityHeaderInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
 
 				OutputStream os = requestContext.getResponse()
 						.getOutputStream();
