@@ -26,7 +26,6 @@
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.DeregistrationCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyNameUpdateCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyListCommand"%>
-<%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnKeyNameValidator"%>
 <%@page import="org.iplass.gem.command.auth.GenerateAuthTokenCommand"%>
 <%@page import="org.iplass.gem.command.auth.RevokeApplicationCommand"%>
 <%@page import="org.iplass.mtp.tenant.TenantAuthInfo"%>
@@ -46,7 +45,7 @@ if (isWebAuthnEnabled) {
 %>
 
 
-<c:set var="keyNameMaxLength" value="<%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>" />
+<c:set var="keyNameMaxLength" value="<%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>" />
 <h3 class="hgroup-02 hgroup-02-01">${m:rs("mtp-gem-messages", "auth.webAuthnManage.passkeyManage")}</h3>
 <p id="noWebAuthnRegister" class="mb30"><span class="success">${m:rs("mtp-gem-messages", "auth.webAuthnManage.noPasskeySupport")}</span></p>
 
@@ -66,7 +65,7 @@ if (isWebAuthnEnabled) {
 <label for="webAuthnKeyName">
 	<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}" />
 </label>
-<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" maxlength="<%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>" />
+<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" maxlength="<%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>" />
 </div>
 <div id="webAuthnKeyNameError" class="error" style="display:none;"></div>
 </fieldset>
@@ -75,7 +74,6 @@ if (isWebAuthnEnabled) {
 $(function() {
 
 	// 改名ダイアログ（登録済みパスキーのキー名のみを更新する）
-	const keyNameToken = "${m:escJs(m:fixToken())}";
 	const keyNameEditLabel = "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit'))}";
 	let keyNameTargetKey = null;
 	$('#webAuthnKeyNameDialog').dialog({
@@ -126,28 +124,24 @@ $(function() {
 	}
 
 	function submitKeyName() {
-		// サーバ側（WebAuthnKeyNameValidator）と同じ基準で事前チェックを行う
+		// サーバ側（KeyNameUpdateCommand）と同じ基準で事前チェックを行う
 		const v = $('#webAuthnKeyName').val();
 		// Java 21 の String.strip() が除去する空白に合わせる。
 		// JS の trim() は NBSP 等も除去するため、サーバ側と判定がずれる。
 		const normalizedName = v.replace(/^[\u0009-\u000D\u001C-\u0020\u1680\u2000-\u2006\u2008-\u200A\u2028\u2029\u205F\u3000]+|[\u0009-\u000D\u001C-\u0020\u1680\u2000-\u2006\u2008-\u200A\u2028\u2029\u205F\u3000]+$/g, '');
-		if (Array.from(normalizedName).length > <%= WebAuthnKeyNameValidator.getMaxKeyNameLength() %>) {
+		if (Array.from(normalizedName).length > <%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>) {
 			$('#webAuthnKeyNameError').text("${m:escJs(m:rsp('mtp-gem-messages', 'auth.webAuthnManage.keyNameErrorMaxLength', keyNameMaxLength))}").show();
 			return;
 		}
 		$('#webAuthnKeyNameError').text('').hide();
 		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
 		$('#webAuthnKeyNameDialog').dialog('widget').find('.ui-dialog-buttonset button').prop('disabled', true);
-		// 状態変更 API のため CSRF トークンを付与する（security.instructions.md §5）。
-		// REST_JSON では body の JSON が paramMap を置き換えるため、_t は query ではなく body に含める
-		// （application.jsp の RevokeApplicationCommand と同じ扱い）。
 		webapiJson("<%=KeyNameUpdateCommand.WEBAPI_NAME%>", {
 			type: "POST",
 			cache: false,
 			data: JSON.stringify({
 				keyId: keyNameTargetKey,
-				keyName: v,
-				_t: keyNameToken
+				keyName: v
 			}),
 			success: function(response) {
 				$('#webAuthnKeyNameDialog').dialog('close');
