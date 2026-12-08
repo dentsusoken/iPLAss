@@ -61,7 +61,7 @@ if (isWebAuthnEnabled) {
 </div>
 <div id="webAuthnKeyNameDialog" class="mtp-jq-dialog" title="<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameDialogTitleRename')}" />" style="display:none;">
 <fieldset>
-<div class="webAuthn-key-name-field">
+<div>
 <label for="webAuthnKeyName">
 	<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}" />
 </label>
