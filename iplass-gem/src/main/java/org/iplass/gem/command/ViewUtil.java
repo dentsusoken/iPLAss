@@ -78,6 +78,8 @@ public class ViewUtil {
 
 	/**
 	 * 「検索結果をまとめる」を、修正前の判定（列ごとに、値が連続して同じなら結合）にするか（下位互換対応）。
+	 * <p>
+	 * 4.2 以降で削除する。
 	 */
 	@Deprecated(since = "4.0.27", forRemoval = true)
 	private static final boolean LEGACY_GROUPING_DATA = Boolean
