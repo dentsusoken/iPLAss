@@ -25,11 +25,9 @@ import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
-import org.iplass.mtp.command.annotation.webapi.WebApiTokenCheck;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthToken;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenService;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnApplicationException;
-import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnKeyNameNormalizer;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnRuntimeException;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.store.CredentialRecordHandler;
 import org.iplass.mtp.impl.core.ExecuteContext;
@@ -56,16 +54,18 @@ import jakarta.ws.rs.core.MediaType;
 		methods = MethodType.POST,
 		restJson = @RestJson(parameterName = "param"),
 		cacheControlType = CacheControlType.NO_CACHE,
-		synchronizeOnSession = true,
-		tokenCheck = @WebApiTokenCheck(useFixedToken = true),
 		responseType = MediaType.APPLICATION_JSON
 )
 @CommandClass(name = "mtp/webauthn/KeyNameUpdateCommand", displayName = "WebAuthn Key Name Update")
 public class KeyNameUpdateCommand implements Command {
 
 	public static final String WEBAPI_NAME = "webauthn/key/update";
-	public static final String PARAM_KEY_ID = "keyId";
-	public static final String PARAM_KEY_NAME = "keyName";
+
+	/** キー名の最大文字数（コードポイント）。GEM 画面の入力チェックと上限を共有する。 */
+	public static final int MAX_KEY_NAME_LENGTH = 50;
+
+	private static final String PARAM_KEY_ID = "keyId";
+	private static final String PARAM_KEY_NAME = "keyName";
 
 	static final String STAT_SUCCESS = "ok";
 
@@ -94,7 +94,7 @@ public class KeyNameUpdateCommand implements Command {
 			throw new WebAuthnApplicationException("keyId is required.");
 		}
 
-		String keyName = WebAuthnKeyNameNormalizer.normalize(request.getParam(PARAM_KEY_NAME));
+		String keyName = normalizeKeyName(request.getParam(PARAM_KEY_NAME));
 
 		int tenantId = ExecuteContext.getCurrentContext()
 				.getClientTenantId();
@@ -111,5 +111,28 @@ public class KeyNameUpdateCommand implements Command {
 		logger.debug("WebAuthn key name updated. user:{}, tenantId:{}", userOid, tenantId);
 
 		return STAT_SUCCESS;
+	}
+
+	/**
+	 * キー名を正規化します。
+	 * 
+	 * <p>前後の空白を除去し、文字種別は制限しません。未指定・空の場合は null を返します。</p>
+	 * 
+	 * @param keyName 正規化対象のキー名
+	 * @return 正規化後のキー名（未指定・空の場合は null）
+	 * @throws WebAuthnApplicationException 最大長を超えた場合
+	 */
+	private static String normalizeKeyName(String keyName) {
+		String normalized = StringUtil.stripToNull(keyName);
+		if (normalized == null) {
+			return null;
+		}
+
+		int length = normalized.codePointCount(0, normalized.length());
+		if (length > MAX_KEY_NAME_LENGTH) {
+			throw new WebAuthnApplicationException("keyName must be " + MAX_KEY_NAME_LENGTH + " characters or less.");
+		}
+
+		return normalized;
 	}
 }
