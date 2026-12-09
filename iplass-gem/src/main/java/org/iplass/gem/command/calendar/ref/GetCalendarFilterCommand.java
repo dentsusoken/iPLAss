@@ -127,7 +127,7 @@ public final class GetCalendarFilterCommand implements Command {
 		SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
 
 		if (view == null) {
-			logger.warn("SearchView [" + viewName + "] is not defined for Entity [" + defName + "], skip calendar condition.");
+			logger.warn("SearchView [{}] is not defined for Entity [{}], skip calendar condition.", viewName, defName);
 			return Optional.empty();
 		}
 
