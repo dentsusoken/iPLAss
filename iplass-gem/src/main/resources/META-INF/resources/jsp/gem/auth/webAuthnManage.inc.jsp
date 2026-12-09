@@ -123,8 +123,8 @@ $(function() {
 			type: "POST",
 			cache: false,
 			data: JSON.stringify({
-				keyId: keyNameTargetKey,
-				keyName: $keyNameInput.val()
+				<%=KeyNameUpdateCommand.PARAM_KEY_ID%>: keyNameTargetKey,
+				<%=KeyNameUpdateCommand.PARAM_KEY_NAME%>: $keyNameInput.val()
 			}),
 			success: function(response) {
 				$keyNameDialog.dialog('close');
@@ -260,7 +260,7 @@ $(function() {
 
 	$('#webAuthnListSection')
 			.on('click', '.deregister-wa', function() {
-				deregister({ keyId: $(this).attr('data-token-key') });
+				deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(this).attr('data-token-key') });
 			})
 			.on('click', '.rename-wa', function() {
 				openKeyNameDialog($(this).attr('data-token-key'), $(this).attr('data-current-key-name'));

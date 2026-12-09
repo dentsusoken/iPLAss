@@ -64,8 +64,8 @@ public class KeyNameUpdateCommand implements Command {
 	/** キー名の最大文字数（コードポイント）。GEM 画面の入力チェックと上限を共有する。 */
 	public static final int MAX_KEY_NAME_LENGTH = 50;
 
-	private static final String PARAM_KEY_ID = "keyId";
-	private static final String PARAM_KEY_NAME = "keyName";
+	public static final String PARAM_KEY_ID = "keyId";
+	public static final String PARAM_KEY_NAME = "keyName";
 
 	static final String STAT_SUCCESS = "ok";
 
