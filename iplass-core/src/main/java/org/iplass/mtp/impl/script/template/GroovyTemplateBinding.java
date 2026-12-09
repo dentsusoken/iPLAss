@@ -1,19 +1,19 @@
 /*
  * Copyright (C) 2011 DENTSU SOKEN INC. All Rights Reserved.
- * 
+ *
  * Unless you have purchased a commercial license,
  * the following license terms apply:
- * 
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
  * published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
@@ -27,7 +27,6 @@ import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.definition.EntityDefinitionManager;
-import org.iplass.mtp.impl.core.ExecuteContext;
 
 import groovy.lang.Binding;
 
@@ -35,10 +34,10 @@ import groovy.lang.Binding;
  * GroovyTemplate用のBinding。
  * デフォルトのバインディングとして以下のものを持つ。<br>
  * out : {@link java.io.Writer}<br>
- * em : {@link org.iplass.mtp.entity.EntityManager}<br>
- * edm : {@link org.iplass.mtp.entity.definition.EntityDefinitionManager}<br>
- * auth : {@link org.iplass.mtp.auth.AuthContext}<br>
- * rc: {@link org.iplass.mtp.runtime.RuntimeContext}
+ * em : {@link EntityManager}<br>
+ * edm : {@link EntityDefinitionManager}<br>
+ * auth : {@link AuthContext}<br>
+ * eci: {@link org.iplass.mtp.util.ExecuteContextInfo}<br>
  *
  * @author K.Higuchi
  *
@@ -51,7 +50,7 @@ public class GroovyTemplateBinding extends Binding {
 		setVariable("em", sl.getManager(EntityManager.class));
 		setVariable("edm", sl.getManager(EntityDefinitionManager.class));
 		setVariable("auth", AuthContext.getCurrentContext());
-		setVariable("rc", new GroovyTemplateRuntimeContext(ExecuteContext.getCurrentContext()));
+		setVariable("eci", GroovyTemplateExecuteContextInfo.INSTANCE);
 	}
 
 	public GroovyTemplateBinding(Writer out, Map<String, Object> bindings) {
