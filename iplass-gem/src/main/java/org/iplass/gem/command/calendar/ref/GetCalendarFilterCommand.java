@@ -46,6 +46,7 @@ import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.FormViewUtil;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.editor.BinaryPropertyEditor;
+import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
@@ -171,9 +172,12 @@ public final class GetCalendarFilterCommand implements Command {
 	private Stream<CalendarFilterPropertyItem> createFilterItems(String propertyPath, PropertyEditor editor, PropertyDefinition pd,
 			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)
-				|| rpe.getNestProperties()
-						.isEmpty()) {
+		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)) {
+			return Stream.of(selfItem.get());
+		}
+
+		List<NestProperty> nestProps = rpe.getNestProperties();
+		if (nestProps.isEmpty()) {
 			return Stream.of(selfItem.get());
 		}
 
@@ -181,12 +185,11 @@ public final class GetCalendarFilterCommand implements Command {
 
 		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
 
-		Stream<CalendarFilterPropertyItem> nests = rpe.getNestProperties()
-				.stream()
+		Stream<CalendarFilterPropertyItem> nests = nestProps.stream()
 				.flatMap(np -> {
-					String npName = propertyPath + "." + np.getPropertyName();
+					String nestPropPath = propertyPath + "." + np.getPropertyName();
 					PropertyDefinition npd = ed.getProperty(np.getPropertyName());
-					return createFilterItems(npName, np.getEditor(), npd, () -> CalendarFilterPropertyItem.of(npName, np, npd));
+					return createFilterItems(nestPropPath, np.getEditor(), npd, () -> CalendarFilterPropertyItem.of(nestPropPath, np, npd));
 				});
 
 		return Stream.concat(self, nests);
