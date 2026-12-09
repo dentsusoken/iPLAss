@@ -72,6 +72,7 @@ if (isWebAuthnEnabled) {
 $(function() {
 
 	let keyNameTargetKey = null;
+	let keyNameSubmitting = false;
 	const $keyNameInput = $('#webAuthnKeyName');
 	const $keyNameDialog = $('#webAuthnKeyNameDialog').dialog({
 		autoOpen: false,
@@ -113,6 +114,11 @@ $(function() {
 	}
 
 	function submitKeyName() {
+		// Enter キーはボタンの disabled を経由しないため、リクエスト中の再送はここで止める
+		if (keyNameSubmitting) {
+			return;
+		}
+		keyNameSubmitting = true;
 		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
 		$dialogButtons.prop('disabled', true);
 		webapiJson("<%=KeyNameUpdateCommand.WEBAPI_NAME%>", {
@@ -128,7 +134,10 @@ $(function() {
 			},
 			// サーバ側の英語メッセージを表示せず、GEM のローカライズ済みエラー通知を利用する。
 			error: alertErrMessage,
-			complete: () => $dialogButtons.prop('disabled', false)
+			complete: () => {
+				keyNameSubmitting = false;
+				$dialogButtons.prop('disabled', false);
+			}
 		});
 	}
 
