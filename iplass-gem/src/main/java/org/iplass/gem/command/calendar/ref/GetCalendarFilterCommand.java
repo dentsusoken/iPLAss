@@ -135,7 +135,6 @@ public final class GetCalendarFilterCommand implements Command {
 			return Optional.empty();
 		}
 
-		// フィルター項目となるPopertyItemの一覧を作成する
 		Stream<PropertyItem> properties = view.getCondSection()
 				.getElements()
 				.stream()
@@ -172,14 +171,12 @@ public final class GetCalendarFilterCommand implements Command {
 	private Stream<CalendarFilterPropertyItem> createFilterItems(String propertyPath, PropertyEditor editor, PropertyDefinition pd,
 			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		// ネスト項目を持つ参照項目以外は、自分自身のみ
 		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)
 				|| rpe.getNestProperties()
 						.isEmpty()) {
 			return Stream.of(selfItem.get());
 		}
 
-		// プロパティと一緒にネスト項目を条件設定の場合は自分自身を含める
 		Stream<CalendarFilterPropertyItem> self = rpe.isUseNestConditionWithProperty() ? Stream.of(selfItem.get()) : Stream.empty();
 
 		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
