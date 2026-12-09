@@ -82,25 +82,21 @@ $(function() {
 		buttons: [{
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameOk'))}",
 			class: "dialog-csvdl-btn",
-			click: function() {
-				submitKeyName();
-			}
+			click: submitKeyName
 		}, {
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameCancel'))}",
-			click: function() {
-				$keyNameDialog.dialog('close');
-			}
+			click: () => $keyNameDialog.dialog('close')
 		}],
-		close: function() {
+		close: () => {
 			keyNameTargetKey = null;
 		}
-	}).on('dialogopen', function() {
+	}).on('dialogopen', () => {
 		adjustDialogLayer($('.ui-widget-overlay'));
 		$keyNameInput.trigger('focus');
 	});
 	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
 
-	$keyNameInput.on('keydown', function(e) {
+	$keyNameInput.on('keydown', e => {
 		// IME 変換確定の Enter では送信しない。jQuery のイベントは isComposing を持たないため originalEvent を参照する。
 		// Safari は確定の Enter で isComposing が false になるため keyCode も判定する。
 		if (e.key !== 'Enter' || e.originalEvent.isComposing || e.keyCode === 229) {
@@ -126,17 +122,13 @@ $(function() {
 				<%=KeyNameUpdateCommand.PARAM_KEY_ID%>: keyNameTargetKey,
 				<%=KeyNameUpdateCommand.PARAM_KEY_NAME%>: $keyNameInput.val()
 			}),
-			success: function(response) {
+			success: () => {
 				$keyNameDialog.dialog('close');
 				keyList();
 			},
-			error: function(XMLHttpRequest) {
-				// サーバ側の英語メッセージを表示せず、GEM のローカライズ済みエラー通知を利用する。
-				alertErrMessage(XMLHttpRequest);
-			},
-			complete: function() {
-				$dialogButtons.prop('disabled', false);
-			}
+			// サーバ側の英語メッセージを表示せず、GEM のローカライズ済みエラー通知を利用する。
+			error: alertErrMessage,
+			complete: () => $dialogButtons.prop('disabled', false)
 		});
 	}
 
@@ -215,7 +207,7 @@ $(function() {
 			success: function(response) {
 				if (response.list.length > 0) {
 					const datetimeFormat = dateUtil.getOutputDatetimeFormat();
-					const rows = response.list.map(function(item) {
+					const rows = response.list.map(item => {
 						let passkeyRow = `<tr><td class="section-data col1"><span class="wa-key-name"></span><br>
 							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, datetimeFormat)}`;
 						if (item.lastLoginDate) {
