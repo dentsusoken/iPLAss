@@ -62,7 +62,7 @@ public class CalendarFilterPropertyItem {
 	 * @param pd 項目の定義
 	 * @return 条件項目
 	 */
-	public static CalendarFilterPropertyItem of(PropertyItem pi, PropertyDefinition pd) {
+	static CalendarFilterPropertyItem of(PropertyItem pi, PropertyDefinition pd) {
 		return of(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd);
 	}
 
@@ -74,7 +74,7 @@ public class CalendarFilterPropertyItem {
 	 * @param pd 項目の定義
 	 * @return 条件項目
 	 */
-	public static CalendarFilterPropertyItem of(String propertyName, NestProperty np, PropertyDefinition pd) {
+	static CalendarFilterPropertyItem of(String propertyName, NestProperty np, PropertyDefinition pd) {
 		return of(propertyName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd);
 	}
 

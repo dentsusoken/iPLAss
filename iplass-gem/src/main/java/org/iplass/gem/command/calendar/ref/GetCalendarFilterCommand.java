@@ -46,7 +46,6 @@ import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.FormViewUtil;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.editor.BinaryPropertyEditor;
-import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
@@ -121,36 +120,32 @@ public final class GetCalendarFilterCommand implements Command {
 	private Optional<CalendarFilterData> createCalendarFilterData(EntityCalendarItem item) {
 		String defName = item.getDefinitionName();
 
-		CalendarFilterData cfd = new CalendarFilterData();
-
 		EntityDefinition ed = edm.get(defName);
-		cfd.setEntityDefinition(ed);
-
 		EntityView entityView = evm.get(defName);
 
 		String viewName = item.getViewName();
 		SearchFormView view = FormViewUtil.getSearchFormView(ed, entityView, viewName);
 
 		if (view == null) {
-			logger.warn("Entity [" + defName + "] is not defined SearchView [" + viewName + "], skip calendar condition.");
+			logger.warn("SearchView [" + viewName + "] is not defined for Entity [" + defName + "], skip calendar condition.");
 			return Optional.empty();
 		}
 
-		Stream<PropertyItem> properties = view.getCondSection()
+		List<CalendarFilterPropertyItem> piList = view.getCondSection()
 				.getElements()
 				.stream()
 				.filter(PropertyItem.class::isInstance)
-				.map(e -> (PropertyItem) e)
+				.map(PropertyItem.class::cast)
 				.filter(pi -> !pi.isHideDetail())
-				.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor));
-
-		List<CalendarFilterPropertyItem> piList = properties
+				.filter(pi -> !(pi.getEditor() instanceof BinaryPropertyEditor))
 				.flatMap(pi -> {
 					PropertyDefinition pd = ed.getProperty(pi.getPropertyName());
 					return createFilterItems(pi.getPropertyName(), pi.getEditor(), pd, () -> CalendarFilterPropertyItem.of(pi, pd));
 				})
 				.toList();
 
+		CalendarFilterData cfd = new CalendarFilterData();
+		cfd.setEntityDefinition(ed);
 		cfd.setCalendarFilterPropertyItemList(piList);
 
 		EntityFilter ef = efm.get(defName);
@@ -172,12 +167,9 @@ public final class GetCalendarFilterCommand implements Command {
 	private Stream<CalendarFilterPropertyItem> createFilterItems(String propertyPath, PropertyEditor editor, PropertyDefinition pd,
 			Supplier<CalendarFilterPropertyItem> selfItem) {
 
-		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)) {
-			return Stream.of(selfItem.get());
-		}
-
-		List<NestProperty> nestProps = rpe.getNestProperties();
-		if (nestProps.isEmpty()) {
+		if (!(editor instanceof ReferencePropertyEditor rpe && pd instanceof ReferenceProperty refPd)
+				|| rpe.getNestProperties()
+						.isEmpty()) {
 			return Stream.of(selfItem.get());
 		}
 
@@ -185,7 +177,8 @@ public final class GetCalendarFilterCommand implements Command {
 
 		EntityDefinition ed = edm.get(refPd.getObjectDefinitionName());
 
-		Stream<CalendarFilterPropertyItem> nests = nestProps.stream()
+		Stream<CalendarFilterPropertyItem> nests = rpe.getNestProperties()
+				.stream()
 				.flatMap(np -> {
 					String nestPropPath = propertyPath + "." + np.getPropertyName();
 					PropertyDefinition npd = ed.getProperty(np.getPropertyName());
