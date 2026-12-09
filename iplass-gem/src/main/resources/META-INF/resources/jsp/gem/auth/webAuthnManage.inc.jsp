@@ -71,9 +71,9 @@ if (isWebAuthnEnabled) {
 <script>
 $(function() {
 
-	// 改名ダイアログ
 	let keyNameTargetKey = null;
-	$('#webAuthnKeyNameDialog').dialog({
+	const $keyNameInput = $('#webAuthnKeyName');
+	const $keyNameDialog = $('#webAuthnKeyNameDialog').dialog({
 		autoOpen: false,
 		modal: true,
 		resizable: false,
@@ -88,19 +88,19 @@ $(function() {
 		}, {
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameCancel'))}",
 			click: function() {
-				$('#webAuthnKeyNameDialog').dialog('close');
+				$keyNameDialog.dialog('close');
 			}
 		}],
 		close: function() {
 			keyNameTargetKey = null;
 		}
-	});
-	$('#webAuthnKeyNameDialog').on('dialogopen', function() {
+	}).on('dialogopen', function() {
 		adjustDialogLayer($('.ui-widget-overlay'));
-		$('#webAuthnKeyName').trigger('focus');
+		$keyNameInput.trigger('focus');
 	});
+	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
 
-	$('#webAuthnKeyName').on('keydown', function(e) {
+	$keyNameInput.on('keydown', function(e) {
 		// IME 変換確定の Enter では送信しない。jQuery のイベントは isComposing を持たないため originalEvent を参照する。
 		// Safari は確定の Enter で isComposing が false になるため keyCode も判定する。
 		if (e.key !== 'Enter' || e.originalEvent.isComposing || e.keyCode === 229) {
@@ -112,24 +112,22 @@ $(function() {
 
 	function openKeyNameDialog(key, currentName) {
 		keyNameTargetKey = key;
-		$('#webAuthnKeyName').val(currentName);
-		$('#webAuthnKeyNameDialog').dialog('open');
+		$keyNameInput.val(currentName);
+		$keyNameDialog.dialog('open');
 	}
 
 	function submitKeyName() {
-		const $dialog = $('#webAuthnKeyNameDialog');
-		const $buttons = $dialog.dialog('widget').find('.ui-dialog-buttonset button');
 		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
-		$buttons.prop('disabled', true);
+		$dialogButtons.prop('disabled', true);
 		webapiJson("<%=KeyNameUpdateCommand.WEBAPI_NAME%>", {
 			type: "POST",
 			cache: false,
 			data: JSON.stringify({
 				keyId: keyNameTargetKey,
-				keyName: $('#webAuthnKeyName').val()
+				keyName: $keyNameInput.val()
 			}),
 			success: function(response) {
-				$dialog.dialog('close');
+				$keyNameDialog.dialog('close');
 				keyList();
 			},
 			error: function(XMLHttpRequest) {
@@ -137,7 +135,7 @@ $(function() {
 				alertErrMessage(XMLHttpRequest);
 			},
 			complete: function() {
-				$buttons.prop('disabled', false);
+				$dialogButtons.prop('disabled', false);
 			}
 		});
 	}
@@ -216,14 +214,12 @@ $(function() {
 			cache: false,
 			success: function(response) {
 				if (response.list.length > 0) {
-					const webAuthnList = $('#webAuthnListSection table tbody');
-					webAuthnList.empty();
-					webAuthnList.append(`<tr><th class="section-data col1" rowspan="\${response.list.length + 1}">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.availablePasskey')}<br>(${m:rs('mtp-gem-messages', 'auth.webAuthnManage.maxCount')}:&nbsp;\${response.registrationLimit})</th></tr>`);
-					$.each(response.list, function(index, item) {
+					const datetimeFormat = dateUtil.getOutputDatetimeFormat();
+					const rows = response.list.map(function(item) {
 						let passkeyRow = `<tr><td class="section-data col1"><span class="wa-key-name"></span><br>
-							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, dateUtil.getOutputDatetimeFormat())}`;
+							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, datetimeFormat)}`;
 						if (item.lastLoginDate) {
-							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, dateUtil.getOutputDatetimeFormat())}`;
+							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, datetimeFormat)}`;
 						}
 						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
 						const passkeyRowEl = $(passkeyRow);
@@ -233,20 +229,12 @@ $(function() {
 						passkeyRowEl.find('.rename-wa')
 								.attr('data-token-key', item.key)
 								.attr('data-current-key-name', item.keyName);
-						webAuthnList.append(passkeyRowEl);
+						return passkeyRowEl;
 					});
-					
-					$("#webAuthnListSection .deregister-wa").on("click", function() {
-						const params = {
-							keyId: $(this).attr("data-token-key")
-						};
-						deregister(params);
-					});
-
-					$("#webAuthnListSection .rename-wa").on("click", function() {
-						openKeyNameDialog($(this).attr("data-token-key"), $(this).attr("data-current-key-name"));
-					});
-					
+					$('#webAuthnListSection table tbody')
+							.empty()
+							.append(`<tr><th class="section-data col1" rowspan="\${response.list.length + 1}">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.availablePasskey')}<br>(${m:rs('mtp-gem-messages', 'auth.webAuthnManage.maxCount')}:&nbsp;\${response.registrationLimit})</th></tr>`)
+							.append(rows);
 					$('#noWebAuthnList').hide();
 					$('#webAuthnListSection').show();
 					$(".fixHeight").fixHeight();
@@ -269,6 +257,14 @@ $(function() {
 	$("#webAuthnRegisterSection input.register-wa").on("click", function() {
 		register();
 	});
+
+	$('#webAuthnListSection')
+			.on('click', '.deregister-wa', function() {
+				deregister({ keyId: $(this).attr('data-token-key') });
+			})
+			.on('click', '.rename-wa', function() {
+				openKeyNameDialog($(this).attr('data-token-key'), $(this).attr('data-current-key-name'));
+			});
 	
 	if (window.PublicKeyCredential) {
 		$('#noWebAuthnRegister').hide();
