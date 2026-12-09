@@ -4901,6 +4901,30 @@ function adjustDialogLayer($layer) {
 	$layer.width(width);
 }
 
+(function($) {
+	/** IME 変換中のキー入力で keydown に渡される keyCode（Safari は確定の Enter でも isComposing が false になる） */
+	const IME_PROCESS_KEY_CODE = 229;
+	/**
+	 * ダイアログ内のテキスト入力で Enter キーが押されたら、先頭のボタン（主となる操作）をクリックします。
+	 * 対象は input[type=text] のみ（textarea の Enter は改行、password などの type は対象外）。
+	 * IME 変換を確定する Enter は無視します。
+	 * 無効化されたボタンは、ネイティブの click() では反応しないため、送信中の二重送信も防げます。
+	 *
+	 * @returns jQuery UI の dialog を適用した要素（メソッドチェーン用）
+	 */
+	$.fn.bindDialogEnterKey = function() {
+		return this.on('keydown', 'input[type=text]', e => {
+			if (e.key !== 'Enter' || e.originalEvent.isComposing || e.keyCode === IME_PROCESS_KEY_CODE) {
+				return;
+			}
+			e.preventDefault();
+			const primaryButton = $(e.delegateTarget).dialog('widget').find('.ui-dialog-buttonset button').get(0);
+			if (primaryButton) {
+				primaryButton.click();
+			}
+		});
+	};
+})(jQuery);
 
 /**
  * TemplateUtil#getResourceContentPathのjs版
