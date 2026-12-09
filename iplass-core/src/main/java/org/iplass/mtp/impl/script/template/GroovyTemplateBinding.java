@@ -37,7 +37,7 @@ import groovy.lang.Binding;
  * em : {@link EntityManager}<br>
  * edm : {@link EntityDefinitionManager}<br>
  * auth : {@link AuthContext}<br>
- * eci: {@link org.iplass.mtp.util.ExecuteContextInfo}<br>
+ * eci : {@link org.iplass.mtp.util.ExecuteContextInfo}<br>
  *
  * @author K.Higuchi
  *
