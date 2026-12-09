@@ -81,6 +81,7 @@ $(function() {
 		width: 360,
 		buttons: [{
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameOk'))}",
+			class: "dialog-csvdl-btn",
 			click: function() {
 				submitKeyName();
 			}
