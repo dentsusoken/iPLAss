@@ -72,7 +72,6 @@ if (isWebAuthnEnabled) {
 $(function() {
 
 	let keyNameTargetKey = null;
-	let keyNameSubmitting = false;
 	const $keyNameInput = $('#webAuthnKeyName');
 	const $keyNameDialog = $('#webAuthnKeyNameDialog').dialog({
 		autoOpen: false,
@@ -94,18 +93,8 @@ $(function() {
 	}).on('dialogopen', () => {
 		adjustDialogLayer($('.ui-widget-overlay'));
 		$keyNameInput.trigger('focus');
-	});
+	}).bindDialogEnterKey();
 	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
-
-	$keyNameInput.on('keydown', e => {
-		// IME 変換確定の Enter では送信しない。jQuery のイベントは isComposing を持たないため originalEvent を参照する。
-		// Safari は確定の Enter で isComposing が false になるため keyCode も判定する。
-		if (e.key !== 'Enter' || e.originalEvent.isComposing || e.keyCode === 229) {
-			return;
-		}
-		e.preventDefault();
-		submitKeyName();
-	});
 
 	function openKeyNameDialog(key, currentName) {
 		keyNameTargetKey = key;
@@ -114,11 +103,6 @@ $(function() {
 	}
 
 	function submitKeyName() {
-		// Enter キーはボタンの disabled を経由しないため、リクエスト中の再送はここで止める
-		if (keyNameSubmitting) {
-			return;
-		}
-		keyNameSubmitting = true;
 		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
 		$dialogButtons.prop('disabled', true);
 		webapiJson("<%=KeyNameUpdateCommand.WEBAPI_NAME%>", {
@@ -132,12 +116,7 @@ $(function() {
 				$keyNameDialog.dialog('close');
 				keyList();
 			},
-			// サーバ側の英語メッセージを表示せず、GEM のローカライズ済みエラー通知を利用する。
-			error: alertErrMessage,
-			complete: () => {
-				keyNameSubmitting = false;
-				$dialogButtons.prop('disabled', false);
-			}
+			complete: () => $dialogButtons.prop('disabled', false)
 		});
 	}
 
