@@ -1213,12 +1213,9 @@ public class GRdbEntityStoreStrategy implements EntityStoreStrategy {
 			public Integer logic() throws SQLException {
 				String sql = recycleBinSql.searchRB(context.getTenantId(handler), handler, null, from, to, rdb);
 				sql = recycleBinSql.count(sql);
-				ResultSet rs = getStatement().executeQuery(sql);
-				try {
+				try (ResultSet rs = getStatement().executeQuery(sql)) {
 					rs.next();
 					return rs.getInt(1);
-				} finally {
-					rs.close();
 				}
 			}
 		};
