@@ -327,7 +327,8 @@ public class RecycleBinListPane extends VLayout {
 		if (to == null) {
 			return null;
 		}
-		return new Timestamp(SmartGWTUtil.getDateTimeValue(to, to, false, "23:59", "59", "999").getTime());
+		return new Timestamp(SmartGWTUtil.getDateTimeValue(to, to, false, "23:59", "59", "999")
+				.getTime());
 	}
 
 	private boolean isPurgeTargetRangeValid(Timestamp from, Timestamp to) {
