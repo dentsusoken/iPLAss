@@ -24,13 +24,14 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.iplass.mtp.impl.util.SecurityHeaderUtil;
-import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderValue;
+import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderConfig;
 import org.iplass.mtp.impl.web.RequestPath.PathType;
 import org.iplass.mtp.impl.web.fileupload.DefaultFileTypeDetector;
 import org.iplass.mtp.impl.web.fileupload.FileScanner;
@@ -45,13 +46,13 @@ import org.iplass.mtp.impl.web.mdc.UuidMdcValueResolver;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
 import org.iplass.mtp.spi.ServiceConfigrationException;
-import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.web.actionmapping.definition.ClientCacheType;
 import org.iplass.mtp.webapi.definition.CacheControlType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.core.MediaType;
 
 /**
  * Webアプリケーション全般の動作を管理するサービス
@@ -458,7 +459,7 @@ public class WebFrontendService implements Service {
 		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
 				List.of());
 		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
-				.map(v -> v.toLowerCase())
+				.map(v -> v.toLowerCase(Locale.ROOT))
 				.collect(Collectors.toSet());
 		// 設定値の検査
 		if (enableStreamResultSecurityHeaders) {
@@ -603,16 +604,16 @@ public class WebFrontendService implements Service {
 	}
 
 	/**
-	 * 規定のセキュリティヘッダーを付与します。
+	 * 既定のセキュリティヘッダーを付与します。
 	 * <p>
 	 * 本メソッドは、{@link org.iplass.mtp.impl.web.actionmapping.StreamResult} から利用されることを想定しています。<br>
-	 * 本サービスのプロパティenableStreamResultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。
+	 * 本サービスのプロパティenableStreamResultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
 	 * X-Content-Type-Optionsヘッダーは無条件で設定されます。<br>
-	 * Content-Security-Policyヘッダーは、既定のCSPを利用しないもしくはContent-Typeが除外対象ではない場合に、設定します。<br>
+	 * Content-Security-Policyヘッダーは、既定 CSP が有効で、Content-Type が除外対象でない場合に追加します。<br>
 	 * Content-Security-Policyヘッダーに設定する値はServiceConfig設定によって変更可能です。デフォルトの値は {@link SecurityHeaderUtil#DEFAULT_CONTENT_SECURITY_POLICY} です。
 	 * </p>
 	 * @param contentType 当該StreamのContent-Type
-	 * @param useCustomContentSecurityPolicy 無条件で既定のCSPを設定しません
+	 * @param forceIgnoreDefaultCSP 無条件で既定のCSPを設定しません
 	 * @param response レスポンスインスタンス
 	 */
 	public void setSecurityHeaderInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
@@ -620,13 +621,28 @@ public class WebFrontendService implements Service {
 			return;
 		}
 
-		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
-				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase())));
+		// TODO MediaType.valueOf で 例外が発生することがあるかチェックする
+		var mediaType = contentType != null ? MediaType.valueOf(contentType) : null;
+		var contentTypeString = mediaType != null ? mediaType.getType() + "/" + mediaType.getSubtype() : null;
 
-		var headerValue = new SecurityHeaderValue()
+		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
+				|| (contentTypeString != null && contentSecurityPolicyExcludedContentTypes.contains(contentTypeString.toLowerCase(Locale.ROOT))));
+
+		var headerValue = new SecurityHeaderConfig()
 				.useContentSecurityPolicy(useContentSecurityPolicy)
 				.contentSecurityPolicy(streamResultContentSecurityPolicy);
 
-		SecurityHeaderUtil.setSecurityHeader(headerValue, response::setHeader);
+		SecurityHeaderUtil.setSecurityHeader(headerValue, (key, value) -> {
+			var headerKey = response.getHeaderNames()
+					.stream()
+					.filter(h -> h.equalsIgnoreCase(key))
+					.findFirst();
+
+			if (headerKey.isEmpty()) {
+				response.setHeader(key, value);
+			} else {
+				response.setHeader(headerKey.get(), value);
+			}
+		}, response::addHeader);
 	}
 }

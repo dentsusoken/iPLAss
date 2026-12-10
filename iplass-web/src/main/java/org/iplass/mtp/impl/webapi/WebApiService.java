@@ -22,6 +22,7 @@ package org.iplass.mtp.impl.webapi;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -35,7 +36,7 @@ import org.iplass.mtp.impl.definition.DefinitionMetaDataTypeMap;
 import org.iplass.mtp.impl.definition.DefinitionNameChecker;
 import org.iplass.mtp.impl.metadata.MetaDataContext;
 import org.iplass.mtp.impl.util.SecurityHeaderUtil;
-import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderValue;
+import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderConfig;
 import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
@@ -138,7 +139,7 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
 				List.of());
 		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
-				.map(v -> v.toLowerCase())
+				.map(v -> v.toLowerCase(Locale.ROOT))
 				.collect(Collectors.toSet());
 		// 設定値の検査
 		if (enableDefaultSecurityHeaders) {
@@ -250,17 +251,18 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		return 500;
 	}
 
-	public void setSecurityHeader(String contentType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod) {
+	public void setSecurityHeader(String contentType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod,
+			BiConsumer<String, String> addHeaderMethod) {
 		if (!enableDefaultSecurityHeaders) {
 			return;
 		}
 
 		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
-				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase())));
+				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase(Locale.ROOT))));
 
-		var headerValue = new SecurityHeaderValue()
+		var headerValue = new SecurityHeaderConfig()
 				.useContentSecurityPolicy(useContentSecurityPolicy)
 				.contentSecurityPolicy(defaultContentSecurityPolicy);
-		SecurityHeaderUtil.setSecurityHeader(headerValue, setHeaderMethod);
+		SecurityHeaderUtil.setSecurityHeader(headerValue, setHeaderMethod, addHeaderMethod);
 	}
 }

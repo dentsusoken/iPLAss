@@ -27,7 +27,6 @@ import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
 import org.iplass.mtp.util.StringUtil;
-import org.iplass.mtp.web.HttpHeaders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -40,6 +39,11 @@ public class SecurityHeaderUtil {
 	/** X-Content-Type-Options ヘッダーデフォルト値 */
 	public static final String DEFAULT_X_CONTENT_TYPE_OPTIONS = "nosniff";
 
+	/** Content-Security-Policy ヘッダー名 */
+	private static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
+	/** X-Content-Type-Options ヘッダー名 */
+	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
+
 	/** ロガー */
 	private static final Logger LOG = LoggerFactory.getLogger(SecurityHeaderUtil.class);
 
@@ -47,18 +51,16 @@ public class SecurityHeaderUtil {
 	private static final Pattern CSP_DIRECTIVE_SPLIT_PATTERN = Pattern.compile("( |\\t)+");
 
 	/**
-	 * セキュリティヘッダー値
+	 * セキュリティヘッダー設定
 	 * <p>
 	 * セキュリティヘッダーに設定する値を管理する。
 	 * </p>
 	 */
-	public static final class SecurityHeaderValue {
+	public static final class SecurityHeaderConfig {
 		/** Content-Security-Policyヘッダーを利用するか */
 		private boolean useContentSecurityPolicy;
 		/** Content-Security-Policy */
 		private String contentSecurityPolicy;
-		/** X-Content-Type-Options */
-		private String xContentTypeOptions = DEFAULT_X_CONTENT_TYPE_OPTIONS;
 
 		/**
 		 * Content-Security-Policy を利用するかを取得する
@@ -71,18 +73,10 @@ public class SecurityHeaderUtil {
 		/**
 		 * Content-Security-Policy を利用するかを設定する
 		 * @param useContentSecurityPolicy Content-Security-Policy を利用する場合は true、利用しない場合は false
-		 */
-		public void setUseContentSecurityPolicy(boolean useContentSecurityPolicy) {
-			this.useContentSecurityPolicy = useContentSecurityPolicy;
-		}
-
-		/**
-		 * Content-Security-Policy を利用するかを設定する
-		 * @param useContentSecurityPolicy Content-Security-Policy を利用する場合は true、利用しない場合は false
 		 * @return 自インスタンス
 		 */
-		public SecurityHeaderValue useContentSecurityPolicy(boolean useContentSecurityPolicy) {
-			setUseContentSecurityPolicy(useContentSecurityPolicy);
+		public SecurityHeaderConfig useContentSecurityPolicy(boolean useContentSecurityPolicy) {
+			this.useContentSecurityPolicy = useContentSecurityPolicy;
 			return this;
 		}
 
@@ -97,53 +91,15 @@ public class SecurityHeaderUtil {
 		/**
 		 * Content-Security-Policy を設定する
 		 * @param contentSecurityPolicy Content-Security-Policy
+		 * @return 自インスタンス
 		 */
-		public void setContentSecurityPolicy(String contentSecurityPolicy) {
+		public SecurityHeaderConfig contentSecurityPolicy(String contentSecurityPolicy) {
 			this.contentSecurityPolicy = contentSecurityPolicy;
-		}
-
-		/**
-		 * Content-Security-Policy を設定する
-		 * @param contentSecurityPolicy Content-Security-Policy
-		 * @return 自インスタンス
-		 */
-		public SecurityHeaderValue contentSecurityPolicy(String contentSecurityPolicy) {
-			setContentSecurityPolicy(contentSecurityPolicy);
-			return this;
-		}
-
-		/**
-		 * X-Content-Type-Options を取得する
-		 * @return X-Content-Type-Options
-		 */
-		public String getXContentTypeOptions() {
-			return xContentTypeOptions;
-		}
-
-		/**
-		 * X-Content-Type-Options を設定する
-		 * @param xContentTypeOptions X-Content-Type-Options
-		 */
-		public void setXContentTypeOptions(String xContentTypeOptions) {
-			this.xContentTypeOptions = xContentTypeOptions;
-		}
-
-		/**
-		 * X-Content-Type-Options を設定する
-		 * @param setXContentTypeOptions X-Content-Type-Options
-		 * @return 自インスタンス
-		 */
-		public SecurityHeaderValue xContentTypeOptions(String setXContentTypeOptions) {
-			setXContentTypeOptions(setXContentTypeOptions);
 			return this;
 		}
 	}
 
-	/**
-	 * プライベートコンストラクタ
-	 */
 	private SecurityHeaderUtil() {
-		// インスタンス化禁止
 	}
 
 	/**
@@ -170,7 +126,7 @@ public class SecurityHeaderUtil {
 	/**
 	 * セキュリティヘッダーを設定する
 	 *
-	 * <h3>設定するヘッダー値は以下の通り。<h3>
+	 * <h3>設定するヘッダー値は以下の通り。</h3>
 	 * <ul>
 	 * <li>Content-Security-Policy： 設定が有効な場合のみ</li>
 	 * <li>X-Content-Type-Options： 無条件設定</li>
@@ -178,12 +134,14 @@ public class SecurityHeaderUtil {
 	 *
 	 * @param value セキュリティヘッダー値
 	 * @param setHeaderMethod ヘッダー設定メソッド
+	 * @param addHeaderMethod ヘッダー追加メソッド
 	 */
-	public static void setSecurityHeader(SecurityHeaderValue value, BiConsumer<String, String> setHeaderMethod) {
+	public static void setSecurityHeader(SecurityHeaderConfig value, BiConsumer<String, String> setHeaderMethod,
+			BiConsumer<String, String> addHeaderMethod) {
 		if (value.isUseContentSecurityPolicy()) {
-			setHeaderMethod.accept(HttpHeaders.CONTENT_SECURITY_POLICY, value.getContentSecurityPolicy());
+			addHeaderMethod.accept(CONTENT_SECURITY_POLICY, value.getContentSecurityPolicy());
 		}
-		setHeaderMethod.accept(HttpHeaders.X_CONTENT_TYPE_OPTIONS, value.getXContentTypeOptions());
+		setHeaderMethod.accept(X_CONTENT_TYPE_OPTIONS, DEFAULT_X_CONTENT_TYPE_OPTIONS);
 	}
 
 	/**
@@ -192,9 +150,8 @@ public class SecurityHeaderUtil {
 	 * CSPヘッダー値を分割し、ディレクティブ名を抽出してリストで返却します。<br>
 	 * ディレクティブ名は小文字に変換されます。<br>
 	 * </p>
-	 * @param headerValue ヘッダー値
-	 * @param delimiter デリミタ
-	 * @return 分割後のヘッダー値リスト
+	 * @param headerValue CSPヘッダー値
+	 * @return ヘッダー値を分割して抽出したディレクティブ名のリスト
 	 */
 	private static List<String> extractCspHeaderDirective(String headerValue) {
 		if (StringUtil.isBlank(headerValue)) {

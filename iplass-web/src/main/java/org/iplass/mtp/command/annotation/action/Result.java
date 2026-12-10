@@ -134,9 +134,9 @@ public @interface Result {
 
 	/**
 	 * type=STREAMの場合のみ有効です。<br>
-	 * true が設定されている場合、Actionのコマンドで設定したCSPヘッダーを利用します。<br>
-	 * false が設定されている場合、既定のCSPヘッダーを利用します。<br>
-	 * デフォルトはfalseです。
+	 * <p>
+	 * 設定値の動作は {@link org.iplass.mtp.web.actionmapping.definition.result.StreamResultDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
+	 * </p>
 	 */
 	boolean useCustomContentSecurityPolicy() default false;
 

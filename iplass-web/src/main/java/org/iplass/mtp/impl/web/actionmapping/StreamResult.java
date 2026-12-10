@@ -130,8 +130,7 @@ public class StreamResult extends Result {
 	/**
 	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
 	 * <p>
-	 * true が設定されている場合、Actionのコマンドが設定したCSPヘッダーを利用します。<br>
-	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * 設定値の動作は {@link StreamResultDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
 	 * </p>
 	 * @return カスタマイズされたCSPを利用するか否か
 	 */
@@ -141,6 +140,9 @@ public class StreamResult extends Result {
 
 	/**
 	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * <p>
+	 * 設定値の動作は {@link StreamResultDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
+	 * </p>
 	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
 	 */
 	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {

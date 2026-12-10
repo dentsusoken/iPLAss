@@ -30,14 +30,13 @@ import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.HttpHeaders;
-import jakarta.ws.rs.core.MediaType;
 
 /**
  * コンテナレスポンスフィルター
  * <p>
  * 本クラスでは、WebApiレスポンスに対してセキュリティヘッダーを設定します。<br>
- * 設定する範囲は無条件で、
+ * 設定する範囲は無条件で、WebApiレスポンスに対して設定されます。<br>
+ * 例外やプリフライトリクエストに対しても設定されます。<br>
  * </p>
  */
 public class MtpContainerResponseFilter implements ContainerResponseFilter {
@@ -63,12 +62,16 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 		var ignoreDefaultCSP = runtime != null && runtime.getMetaData()
 				.isUseCustomContentSecurityPolicy();
 
-		Object contentTypeHeader = headers.getFirst(HttpHeaders.CONTENT_TYPE);
-		String contentTypeString = contentTypeHeader instanceof String ? (String) contentTypeHeader
-				: contentTypeHeader instanceof MediaType ? contentTypeHeader.toString()
-						: contentTypeHeader != null ? contentTypeHeader.toString() : null;
+		var mediaType = responseContext.getMediaType();
+		var contentTypeString = mediaType != null ? mediaType.getType() + "/" + mediaType.getSubtype() : null;
 
-		webApiService.setSecurityHeader(contentTypeString, ignoreDefaultCSP, headers::putSingle);
-
+		webApiService.setSecurityHeader(contentTypeString, ignoreDefaultCSP, (key, value) -> {
+			var keyHeader = headers.keySet()
+					.stream()
+					.filter(k -> k.equalsIgnoreCase(key))
+					.findFirst();
+			keyHeader.ifPresent(k -> headers.remove(k));
+			headers.add(key, value);
+		}, headers::add);
 	}
 }

@@ -150,20 +150,53 @@ public class StreamResultDefinition extends ResultDefinition {
 	}
 
 	/**
+	 * <% if (doclang == "ja") {%>
 	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
 	 * <p>
-	 * true が設定されている場合、Actionのコマンドが設定したCSPヘッダーを利用します。<br>
-	 * false が設定されている場合、既定のCSPヘッダーを設定します。
+	 * 設定値の動作は {@link #setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
 	 * </p>
-	 * @return カスタマイズされたセキュリティヘッダーを利用するか否か
+	 * <% } else { %>
+	 * Get whether to use a customized CSP header or not.
+	 * <p>
+	 * See the description of {@link #setUseCustomContentSecurityPolicy(boolean)} for the behavior of the setting value.
+	 * </p>
+	 * <% } %>
+	 * @return <% if (doclang == "ja") {%>カスタマイズされたセキュリティヘッダーを利用するか否か<% } else { %>Whether to use a customized security header or not<% } %>
 	 */
 	public boolean isUseCustomContentSecurityPolicy() {
 		return useCustomContentSecurityPolicy;
 	}
 
 	/**
+	 * <% if (doclang == "ja") {%>
 	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
-	 * @param useCustomContentSecurityPolicy カスタマイズされたCSPヘッダーを利用するか否か
+	 * <p>
+	 * true の場合、フレームワークは既定の Content-Security-Policy ヘッダーを付与しません。<br>
+	 * コマンドが CSP ヘッダーを設定している場合は、そのポリシーが適用されます。<br>
+	 * false の場合、既定CSPヘッダーの付与対象となります。実際に付与されるかは、実行時の設定およびレスポンスのContent-Typeに依存します。<br>
+	 * コマンドが独自の CSP ヘッダーを設定している場合、既定 CSP はそのヘッダーを置き換えずに追加され、両方のポリシーが適用されます。<br>
+	 * 既定値は false です。
+	 * </p>
+	 * <p>
+	 * true の場合、コマンドが CSP を設定しなければ、フレームワークによる CSP の付与はありません。<br>
+	 * アップロードファイルなど信頼できない内容を返す場合は、コマンドで適切な CSP（sandbox など）を設定してください。
+	 * </p>
+	 * <% } else { %>
+	 * Set whether to use a customized CSP header or not.
+	 * <p>
+	 * If true, the framework will not add the default Content-Security-Policy header.<
+	 * br>
+	 * If the command has set a CSP header, that policy will be applied.<br>
+	 * If false, it will be subject to the default CSP header. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
+	 * If the command has set its own CSP header, the default CSP will be added without replacing that header, and both policies will be applied.<br>
+	 * The default value is false.
+	 * </p>
+	 * <p>
+	 * If true, if the command does not set a CSP, the framework will not add a CSP. If you are returning untrusted content such as uploaded files, please set an appropriate CSP (such as sandbox) in the command.
+	 * </p>
+	 * <% } %>
+	 *
+	 * @param useCustomContentSecurityPolicy <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用する場合は true を設定する<% } else { %>Set true to use a customized CSP header<% } %>
 	 */
 	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
 		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
