@@ -4904,6 +4904,7 @@ function adjustDialogLayer($layer) {
 (function($) {
 	/** IME 変換中のキー入力で keydown に渡される keyCode（Safari は確定の Enter でも isComposing が false になる） */
 	const IME_PROCESS_KEY_CODE = 229;
+
 	/**
 	 * ダイアログ内のテキスト入力で Enter キーが押されたら、先頭のボタン（主となる操作）をクリックします。
 	 * 対象は input[type=text] のみ（textarea の Enter は改行、password などの type は対象外）。
