@@ -131,15 +131,16 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				? Pattern.compile(acceptMimeTypesPatternInBinaryApi)
 				: null;
 
+		// WebApi における CSP 設定を判断する為の設定値
 		this.enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", boolean.class, true);
-		this.defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
-				SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
+		this.defaultContentSecurityPolicy = config.getValueWithSupplier("defaultContentSecurityPolicy", String.class,
+				() -> config.getNames()
+						.contains("defaultContentSecurityPolicy") ? "" : SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
 		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
 				List.of());
 		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
 				.map(v -> v.toLowerCase())
 				.collect(Collectors.toSet());
-
 		// 設定値の検査
 		if (enableDefaultSecurityHeaders) {
 			SecurityHeaderUtil.checkContentSecurityPolicy(defaultContentSecurityPolicy, WebApiService.class, "defaultContentSecurityPolicy");
