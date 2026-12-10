@@ -350,7 +350,8 @@ public class RecycleBinListPane extends VLayout {
 	private boolean isPurgeTargetDateInputValid(DateTimeItem item) {
 		item.clearErrors();
 		String enteredValue = item.getEnteredValue();
-		return enteredValue == null || enteredValue.trim().isEmpty()
+		return enteredValue == null || enteredValue.trim()
+				.isEmpty()
 				|| (item.validate() && item.getValueAsDate() != null);
 	}
 
