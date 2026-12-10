@@ -452,10 +452,9 @@ public class WebFrontendService implements Service {
 		}
 
 		// StreamResult における CSP 設定を判断する為の設定値
-		enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", boolean.class, true);
-		streamResultContentSecurityPolicy = config.getValueWithSupplier("streamResultContentSecurityPolicy", String.class,
-				() -> config.getNames()
-						.contains("streamResultContentSecurityPolicy") ? "" : SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
+		enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", Boolean.class, true);
+		streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class,
+				SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
 		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
 				List.of());
 		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
