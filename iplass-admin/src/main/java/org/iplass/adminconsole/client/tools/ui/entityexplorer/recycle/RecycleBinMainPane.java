@@ -1,6 +1,6 @@
 package org.iplass.adminconsole.client.tools.ui.entityexplorer.recycle;
 
-import java.util.Date;
+import java.sql.Timestamp;
 
 import org.iplass.adminconsole.client.tools.ui.entityexplorer.EntityExplorerMainPane;
 
@@ -36,13 +36,13 @@ public class RecycleBinMainPane extends VLayout {
 		}
 	}
 
-	public void showDataListPane(String entityName, Date purgeTargetDate) {
+	public void showDataListPane(String entityName, Timestamp from, Timestamp to) {
 		if (recycleBinDataListPane != null) {
 			recycleBinDataListPane.hide();
 			recycleBinDataListPane.destroy();
 		}
 
-		recycleBinDataListPane = new RecycleBinDataListPane(this, entityName, purgeTargetDate);
+		recycleBinDataListPane = new RecycleBinDataListPane(this, entityName, from, to);
 		addMember(recycleBinDataListPane);
 		recycleBinDataListPane.show();
 		recycleBinListPane.hide();

@@ -1218,7 +1218,8 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 	}
 
 	@Override
-	public List<RecycleBinEntityInfo> getRecycleBinInfoList(int tenantId, Timestamp ts, boolean isGetCount) {
+	public List<RecycleBinEntityInfo> getRecycleBinInfoList(int tenantId, Timestamp from, Timestamp to, boolean isGetCount) {
+		validateRecycleBinRange(from, to);
 
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<RecycleBinEntityInfo>>() {
@@ -1248,7 +1249,7 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 
 								// 件数取得
 								if (isGetCount) {
-									totalCount = handler.countRecycleBin(ts);
+									totalCount = handler.countRecycleBin(from, to);
 								}
 							} catch (Exception e) {
 								logger.error("Error getting the recycle bin list.", e);
@@ -1281,7 +1282,8 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 	}
 
 	@Override
-	public List<String> cleanRecycleBin(int tenantId, String defName, Timestamp ts) {
+	public List<String> cleanRecycleBin(int tenantId, String defName, Timestamp from, Timestamp to) {
+		validateRecycleBinRange(from, to);
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<String>>() {
 					@Override
@@ -1294,7 +1296,7 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 							asyncService.execute(new Callable<Void>() {
 								@Override
 								public Void call() throws Exception {
-									doCleanRecycleBinInfoList(defName, ts);
+									doCleanRecycleBinInfoList(defName, from, to);
 									return null;
 								}
 							});
@@ -1309,7 +1311,8 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 	}
 
 	@Override
-	public List<RecycleBinDataInfo> getRecycleBinDataList(int tenantId, String defName, Timestamp ts) {
+	public List<RecycleBinDataInfo> getRecycleBinDataList(int tenantId, String defName, Timestamp from, Timestamp to) {
+		validateRecycleBinRange(from, to);
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<RecycleBinDataInfo>>() {
 
@@ -1318,7 +1321,9 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 						List<RecycleBinDataInfo> dataList = new ArrayList<>();
 						em.getRecycleBin(defName, entity -> {
 							Timestamp recycleDate = entity.getUpdateDate();
-							if (recycleDate != null && (ts == null || recycleDate.before(ts))) {
+							if (recycleDate != null
+									&& (from == null || !recycleDate.before(from))
+									&& !recycleDate.after(to)) {
 								RecycleBinDataInfo info = new RecycleBinDataInfo();
 								info.setRecycleBinId(entity.getRecycleBinId());
 								info.setName(entity.getName());
@@ -1405,10 +1410,19 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 		return AuthUtil.authCheckAndInvoke(getServletContext(), this.getThreadLocalRequest(), this.getThreadLocalResponse(), tenantId, callback);
 	}
 
-	private void doCleanRecycleBinInfoList(String defName, Timestamp ts) {
+	private void doCleanRecycleBinInfoList(String defName, Timestamp from, Timestamp to) {
 		RecycleBinCleanService rbcs = ServiceRegistry.getRegistry()
 				.getService(RecycleBinCleanService.class);
-		rbcs.clean(ts, new String[] { defName });
+		rbcs.clean(from, to, new String[] { defName });
+	}
+
+	private static void validateRecycleBinRange(Timestamp from, Timestamp to) {
+		if (to == null) {
+			throw new IllegalArgumentException("Purge target To date must not be null.");
+		}
+		if (from != null && from.after(to)) {
+			throw new IllegalArgumentException("Purge target From date must not be after To date.");
+		}
 	}
 
 	private static String resourceString(String suffix, Object... arguments) {

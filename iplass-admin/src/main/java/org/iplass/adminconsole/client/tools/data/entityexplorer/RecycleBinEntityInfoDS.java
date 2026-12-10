@@ -33,16 +33,18 @@ public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 		ERROR_MESSAGE,
 	}
 
-	public static RecycleBinEntityInfoDS getInstance(Timestamp purgeTargetDate, boolean isGetDataCount) {
-		return new RecycleBinEntityInfoDS(purgeTargetDate, isGetDataCount);
+	public static RecycleBinEntityInfoDS getInstance(Timestamp from, Timestamp to, boolean isGetDataCount) {
+		return new RecycleBinEntityInfoDS(from, to, isGetDataCount);
 	}
 
 	/** 件数取得制御フラグ */
 	private boolean isGetDataCount = false;
-	private Timestamp purgeTargetDate;
+	private Timestamp from;
+	private Timestamp to;
 
-	private RecycleBinEntityInfoDS(Timestamp purgeTargetDate, boolean isGetDataCount) {
-		this.purgeTargetDate = purgeTargetDate;
+	private RecycleBinEntityInfoDS(Timestamp from, Timestamp to, boolean isGetDataCount) {
+		this.from = from;
+		this.to = to;
 		this.isGetDataCount = isGetDataCount;
 
 		DataSourceField nameField = new DataSourceTextField(FIELD_NAME.NAME.name());
@@ -57,7 +59,7 @@ public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 	protected void executeFetch(final String requestId, final DSRequest request, final DSResponse response) {
 
 		EntityExplorerServiceAsync service = EntityExplorerServiceFactory.get();
-		service.getRecycleBinInfoList(TenantInfoHolder.getId(), purgeTargetDate, isGetDataCount, new AsyncCallback<List<RecycleBinEntityInfo>>() {
+		service.getRecycleBinInfoList(TenantInfoHolder.getId(), from, to, isGetDataCount, new AsyncCallback<List<RecycleBinEntityInfo>>() {
 
 			@Override
 			public void onSuccess(List<RecycleBinEntityInfo> entities) {

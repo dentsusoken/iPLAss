@@ -82,4 +82,54 @@ public class RecycleBinCleanService implements Service {
 			}
 		});
 	}
+
+	/**
+	 * ごみ箱内のデータを削除します。
+	 * 指定された期間内の削除日を持つごみ箱内のデータを削除します。From、Toともに境界を含みます。
+	 *
+	 * @param from クリーナー対象期間の開始日時（省略可）
+	 * @param to クリーナー対象期間の終了日時
+	 * @param entityDefinitionNames クリーナー対象エンティティ
+	 */
+	public void clean(final Timestamp from, final Timestamp to, final String[] entityDefinitionNames) {
+		Transaction.required(new Consumer<Transaction>() {
+
+			@Override
+			public void accept(Transaction t) {
+				if (to == null) {
+					logger.error("Purge target To date is null.");
+					throw new EntityDataPortingRuntimeException("Purge target To date can not be null.");
+				}
+				if (from != null && from.after(to)) {
+					throw new EntityDataPortingRuntimeException("Purge target From date must not be after To date.");
+				}
+
+				String[] definitionNames = entityDefinitionNames;
+				if (definitionNames == null) {
+					definitionNames = edm.definitionList()
+							.toArray(new String[] {});
+				}
+
+				for (final String definitionName : definitionNames) {
+					em.getRecycleBin(definitionName, new Predicate<Entity>() {
+
+						@Override
+						public boolean test(Entity dataModel) {
+							Timestamp recycleDate = dataModel.getUpdateDate();
+							if (recycleDate != null
+									&& (from == null || !recycleDate.before(from))
+									&& !recycleDate.after(to)) {
+								if (logger.isDebugEnabled()) {
+									logger.debug("purge " + definitionName + " data. from=" + from + ", to=" + to);
+								}
+
+								em.purge(dataModel.getRecycleBinId(), definitionName);
+							}
+							return true;
+						}
+					});
+				}
+			}
+		});
+	}
 }

@@ -38,11 +38,13 @@ public class RecycleBinDataInfoDS extends AbstractAdminDataSource {
 	}
 
 	private final String entityName;
-	private final Timestamp purgeTargetDate;
+	private final Timestamp from;
+	private final Timestamp to;
 
-	public RecycleBinDataInfoDS(String entityName, Timestamp purgeTargetDate) {
+	public RecycleBinDataInfoDS(String entityName, Timestamp from, Timestamp to) {
 		this.entityName = entityName;
-		this.purgeTargetDate = purgeTargetDate;
+		this.from = from;
+		this.to = to;
 
 		setFields(new DataSourceTextField(FIELD_NAME.RECYCLE_BIN_ID.name()).setPrimaryKey(true),
 				new DataSourceTextField(FIELD_NAME.NAME.name()),
@@ -51,7 +53,7 @@ public class RecycleBinDataInfoDS extends AbstractAdminDataSource {
 
 	@Override
 	protected void executeFetch(final String requestId, final DSRequest request, final DSResponse response) {
-		service.getRecycleBinDataList(TenantInfoHolder.getId(), entityName, purgeTargetDate, new AsyncCallback<List<RecycleBinDataInfo>>() {
+		service.getRecycleBinDataList(TenantInfoHolder.getId(), entityName, from, to, new AsyncCallback<List<RecycleBinDataInfo>>() {
 
 			@Override
 			public void onSuccess(List<RecycleBinDataInfo> dataList) {
