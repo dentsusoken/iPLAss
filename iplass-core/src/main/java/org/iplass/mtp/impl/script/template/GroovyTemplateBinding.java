@@ -33,7 +33,7 @@ import groovy.lang.Binding;
 /**
  * GroovyTemplate用のBinding。
  * デフォルトのバインディングとして以下のものを持つ。<br>
- * out : {@link java.io.Writer}<br>
+ * out : {@link Writer}<br>
  * em : {@link EntityManager}<br>
  * edm : {@link EntityDefinitionManager}<br>
  * auth : {@link AuthContext}<br>

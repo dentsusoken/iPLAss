@@ -55,8 +55,8 @@ public interface ExecuteContextInfo {
 	 * Gets the current local date.
 	 * <% } %>
 	 *
-	 * @see {@link DateUtil#getCurrentDate()}
 	 * @return <% if (doclang == "ja") {%>現在日付<% } else { %>the current local date<% } %>
+	 * @see DateUtil#getCurrentDate()
 	 */
 	Date getCurrentLocalDate();
 
@@ -67,8 +67,8 @@ public interface ExecuteContextInfo {
 	 * Gets the current local time.
 	 * <% } %>
 	 *
-	 * @see {@link DateUtil#getCurrentTime()}
 	 * @return <% if (doclang == "ja") {%>現在時刻<% } else { %>the current local time<% } %>
+	 * @see DateUtil#getCurrentTime()
 	 */
 	Time getCurrentLocalTime();
 
@@ -79,8 +79,8 @@ public interface ExecuteContextInfo {
 	 * Gets the current timestamp.
 	 * <% } %>
 	 *
-	 * @see {@link DateUtil#getCurrentTimestamp()}
 	 * @return <% if (doclang == "ja") {%>現在日時<% } else { %>the current timestamp<% } %>
+	 * @see DateUtil#getCurrentTimestamp()
 	 */
 	Timestamp getCurrentTimestamp();
 }

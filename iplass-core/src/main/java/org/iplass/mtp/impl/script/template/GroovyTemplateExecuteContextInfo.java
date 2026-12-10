@@ -30,8 +30,10 @@ import org.iplass.mtp.util.ExecuteContextInfo;
  * GroovyTemplate用実行情報クラス
  */
 class GroovyTemplateExecuteContextInfo implements ExecuteContextInfo {
-	/** シングルトンインスタンス */
 	static final GroovyTemplateExecuteContextInfo INSTANCE = new GroovyTemplateExecuteContextInfo();
+
+	private GroovyTemplateExecuteContextInfo() {
+	}
 
 	@Override
 	public String getLanguage() {
