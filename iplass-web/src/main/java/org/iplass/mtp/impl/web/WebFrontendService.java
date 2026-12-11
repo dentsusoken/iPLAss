@@ -608,17 +608,6 @@ public class WebFrontendService implements Service {
 	 * @param response レスポンスインスタンス
 	 */
 	public void setSecurityHeadersInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
-		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, forceIgnoreDefaultCSP, (key, value) -> {
-			var headerKey = response.getHeaderNames()
-					.stream()
-					.filter(h -> h.equalsIgnoreCase(key))
-					.findFirst();
-
-			if (headerKey.isEmpty()) {
-				response.setHeader(key, value);
-			} else {
-				response.setHeader(headerKey.get(), value);
-			}
-		}, response::addHeader);
+		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, forceIgnoreDefaultCSP, response::setHeader, response::addHeader);
 	}
 }
