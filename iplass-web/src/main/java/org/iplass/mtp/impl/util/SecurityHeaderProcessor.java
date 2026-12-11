@@ -57,6 +57,7 @@ public class SecurityHeaderProcessor {
 
 	/** ロガー */
 	private static final Logger LOG = LoggerFactory.getLogger(SecurityHeaderProcessor.class);
+
 	/** 設定値 */
 	private final Config config;
 
@@ -78,12 +79,19 @@ public class SecurityHeaderProcessor {
 	 */
 	public void setSecurityHeaders(String contentType, boolean skipDefaultCsp, BiConsumer<String, String> setHeader,
 			BiConsumer<String, String> addHeader) {
-		if (!config.enableSecurityHeaders) {
+		if (!config.isEnableSecurityHeaders()) {
 			return;
 		}
 
-		// TODO MediaType.valueOf で 例外が発生することがあるかチェックする
-		var mediaType = contentType != null ? MediaType.valueOf(contentType) : null;
+		MediaType mediaType = null;
+		if (contentType != null) {
+			try {
+				mediaType = MediaType.valueOf(contentType);
+			} catch (IllegalArgumentException e) {
+				LOG.warn("Failed to parse contentType: '{}'. Security headers will be set without considering the content type.", contentType, e);
+				mediaType = null;
+			}
+		}
 
 		setSecurityHeaders(mediaType, skipDefaultCsp, setHeader, addHeader);
 	}
@@ -98,39 +106,17 @@ public class SecurityHeaderProcessor {
 	 */
 	public void setSecurityHeaders(MediaType mediaType, boolean skipDefaultCsp, BiConsumer<String, String> setHeader,
 			BiConsumer<String, String> addHeader) {
-		if (!config.enableSecurityHeaders) {
+		if (!config.isEnableSecurityHeaders()) {
 			return;
 		}
 
 		var contentTypeString = mediaType != null ? mediaType.getType() + "/" + mediaType.getSubtype() : null;
 
 		var useContentSecurityPolicy = !(skipDefaultCsp
-				|| (contentTypeString != null && config.excludedContentTypes.contains(contentTypeString.toLowerCase(Locale.ROOT))));
+				|| (contentTypeString != null && config.getExcludedContentTypes()
+						.contains(contentTypeString.toLowerCase(Locale.ROOT))));
 
-		setSecurityHeader(config, setHeader, addHeader, useContentSecurityPolicy);
-	}
-
-	/**
-	 * セキュリティヘッダーを設定する
-	 *
-	 * <h3>設定するヘッダー値は以下の通り。</h3>
-	 * <ul>
-	 * <li>Content-Security-Policy： 設定が有効な場合のみ</li>
-	 * <li>X-Content-Type-Options： 無条件設定</li>
-	 * </ul>
-	 *
-	 * @param config 設定値
-	 * @param setHeader ヘッダーを設定する BiConsumer
-	 * @param addHeader ヘッダーを追加する BiConsumer
-	 * @param useContentSecurityPolicy Content-Security-Policy ヘッダーを設定するかどうか
-	 */
-	private void setSecurityHeader(Config config, BiConsumer<String, String> setHeader, BiConsumer<String, String> addHeader,
-			boolean useContentSecurityPolicy) {
-
-		if (useContentSecurityPolicy) {
-			addHeader.accept(CONTENT_SECURITY_POLICY, config.defaultContentSecurityPolicy);
-		}
-		setHeader.accept(X_CONTENT_TYPE_OPTIONS, DEFAULT_X_CONTENT_TYPE_OPTIONS);
+		setSecurityHeader(setHeader, addHeader, useContentSecurityPolicy);
 	}
 
 	/**
@@ -143,18 +129,38 @@ public class SecurityHeaderProcessor {
 	 * @param propertyName Serviceで設定を行っているプロパティ名
 	 */
 	public void checkContentSecurityPolicy(Class<?> clazz, String propertyName) {
-		if (!config.enableSecurityHeaders) {
+		if (!config.isEnableSecurityHeaders()) {
 			return;
 		}
 
-		var cspDirectives = extractCspHeaderDirective(config.defaultContentSecurityPolicy);
+		var cspDirectives = extractCspHeaderDirective(config.getDefaultContentSecurityPolicy());
 
 		if (!cspDirectives.stream()
 				.anyMatch(s -> "sandbox".equals(s))) {
 			LOG.warn(
 					"The Content-Security-Policy setting for the `{}` property of the `{}` class is either not configured or does not contain the `sandbox` setting. (Configuration value: '{}')",
-					propertyName, clazz.getSimpleName(), config.defaultContentSecurityPolicy);
+					propertyName, clazz.getSimpleName(), config.getDefaultContentSecurityPolicy());
 		}
+	}
+
+	/**
+	 * セキュリティヘッダーを設定する
+	 *
+	 * <h3>設定するヘッダー値は以下の通り。</h3>
+	 * <ul>
+	 * <li>Content-Security-Policy： 設定が有効な場合のみ</li>
+	 * <li>X-Content-Type-Options： 無条件設定</li>
+	 * </ul>
+	 *
+	 * @param setHeader ヘッダーを設定する BiConsumer
+	 * @param addHeader ヘッダーを追加する BiConsumer
+	 * @param useContentSecurityPolicy Content-Security-Policy ヘッダーを設定するかどうか
+	 */
+	private void setSecurityHeader(BiConsumer<String, String> setHeader, BiConsumer<String, String> addHeader, boolean useContentSecurityPolicy) {
+		if (useContentSecurityPolicy) {
+			addHeader.accept(CONTENT_SECURITY_POLICY, config.getDefaultContentSecurityPolicy());
+		}
+		setHeader.accept(X_CONTENT_TYPE_OPTIONS, DEFAULT_X_CONTENT_TYPE_OPTIONS);
 	}
 
 	/**
