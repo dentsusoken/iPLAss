@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.action.ActionMapping;
@@ -100,6 +101,9 @@ public class BulkUpdateViewCommand extends BulkCommandBase {
 		SearchFormView view = context.getView();
 		if (view == null) {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.bulk.BulkUpdateViewCommand.viewErr"));
+			return Constants.CMD_EXEC_ERROR_VIEW;
+		}
+		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(view)) {
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

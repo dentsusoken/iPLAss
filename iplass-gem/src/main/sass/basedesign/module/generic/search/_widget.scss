@@ -14,6 +14,14 @@
 	&:first-child {
 		border-top: none;
 	}
+	&.widget-error-message {
+		border-top: 0;
+		background: none;
+		color: #f00;
+		text-align: center;
+		padding: 10px 5px;
+		overflow-wrap: anywhere;
+	}
 }
 .entity-list-widget {
 	.list-paging {

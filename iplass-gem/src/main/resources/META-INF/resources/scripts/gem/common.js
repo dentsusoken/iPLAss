@@ -545,6 +545,17 @@ function addDetailValidator(validatorFunc) {
 }
 
 /**
+ * 定型検索Validatorの追加
+ * @param validatorFunc
+ */
+function addFixedValidator(validatorFunc) {
+	if (!scriptContext.gem["fixed_validation"]) {
+		scriptContext.gem["fixed_validation"] = new Array();
+	}
+	scriptContext.gem["fixed_validation"].push(validatorFunc);
+}
+
+/**
  * 検索条件共通Validate
  * @returns {Boolean} true:OK
  */
@@ -698,8 +709,8 @@ function resetNormalCondition() {
  * 詳細検索 行追加
  */
 function addDetailCondition() {
-	var maxOfDetailSearchItems = $("#maxOfDetailSearchItems").val() 
-	
+	var maxOfDetailSearchItems = $("#maxOfDetailSearchItems").val()
+
 	if (!isNaN(maxOfDetailSearchItems)) {
 		if($(".data-deep-search tbody").children("tr").length >= maxOfDetailSearchItems) {
 			alert(scriptContext.gem.locale.common.maxOfDetailSearchItemsWarningMsg);
@@ -855,7 +866,7 @@ function addHtmlValidationMessage(id, type, message) {
 	if (!scriptContext.gem.html_validation[id]) {
 		scriptContext.gem.html_validation[id] = new Map();
 	}
-	
+
 	scriptContext.gem.html_validation[id].set(type, message);
 }
 
@@ -872,7 +883,7 @@ function typeValidate(element) {
 	if ($(".validate-error", $parent).length === 0) {
 		$(".format-error", $parent).remove();
 	}
-	
+
 	$element[0].checkValidity();
 }
 
@@ -891,7 +902,7 @@ function typeInvalid(event, element) {
 
 		var message = event.target.validationMessage;
 
-		var key=$parent.attr("data-editor-id") 
+		var key=$parent.attr("data-editor-id")
 		var customMessageMap = scriptContext.gem.html_validation && scriptContext.gem.html_validation[key];
 		if (customMessageMap) {
 			if (event.target.validity.patternMismatch && customMessageMap.get("patternMismatch")) {
@@ -2813,11 +2824,11 @@ function searchReferenceFromView(selectAction, updateAction, defName, id, propNa
 		/**
 		 * Entityデータ選択後のリロード処理をカスタイズする場合は、下記を引数に
 		 * document.scriptContext["customSearchReferenceFromViewCallback"]に関数を設定します。
-		 * 
+		 *
 		 * @param selectArray 選択したEntityデータ
 		 * @param propName プロパティ名
 		 * @param refLink Entityデータ選択後のリンク情報
-		 * 
+		 *
 		 */
 		var func = document.scriptContext["customSearchReferenceFromViewCallback"];
 		if (func && $.isFunction(func)) {
@@ -2828,7 +2839,7 @@ function searchReferenceFromView(selectAction, updateAction, defName, id, propNa
 			for (var i = 0; i < selectArray.length; i++) {
 				var key = selectArray[i];
 				if (key in refLink) continue;
-	
+
 				$("<input type='hidden' />").attr("name", propName).val(key).appendTo($form);
 			}
 
@@ -2888,7 +2899,7 @@ function searchUniqueReference(id, selectAction, viewAction, defName, propName, 
 		});
 
 		var key = selectArray[0];
-		
+
 		// 未選択の場合は処理を中断する
 		if (key == null || key === "") {
 			alert(scriptContext.gem.locale.reference.notSelectedData);
@@ -3091,7 +3102,7 @@ function insertReferenceFromView(addAction, defName, id, multiplicity, urlParam,
 				/**
 				 * Entityデータ追加後のリロード処理をカスタマイズする場合、下記を引数に
 				 * document.scriptContext["customInsertReferenceFromViewCallback"]に関数を設定します。
-				 * 
+				 *
 				 * @param entity 追加したEntityデータ
 				 * @param propName プロパティ名
 				 * @param isMappedBy 被参照かどうか
@@ -3404,7 +3415,7 @@ function viewEditableReference(viewAction, defName, oid, reloadUrl, refEdit, url
 
 	document.scriptContext["editReferenceCallback"] = function(entity) {
 		edited = true;
-		
+
 		var func = document.scriptContext["customEditReferenceCallback"];
 		if (func && $.isFunction(func)) {
 			func.call(this, entity);
@@ -4030,7 +4041,7 @@ function addNestRow(rowId, countId, multiplicy, insertTop, rootDefName, viewName
 			replaceDummyAttr(this, "data-propName", idx);
 		});
 		$copyRow.addClass("stripeRow");
-		
+
 		var columns = [];
 
 		//形式による置換以外の処理
@@ -4133,14 +4144,14 @@ function addNestRow_ColumnCallback(rootPropertyName, referencePropetyName, callb
 	if (!scriptContext.gem.nest_column_callback[rootPropertyName]) {
 		scriptContext.gem.nest_column_callback[rootPropertyName] = new Map();
 	}
-	
+
 	scriptContext.gem.nest_column_callback[rootPropertyName].set(referencePropetyName, callback);
 }
 
 /**
  * ネストされた参照型の入力テーブルに行が追加されたときに各列での個別処理を実行
  * @param rootPropertyName ルートの参照プロパティ名
- * @param $td 追加された列 
+ * @param $td 追加された列
  * @param index 行番号
  */
 function callNestRow_ColumnCallback(rootPropertyName, $td, index) {
@@ -4154,7 +4165,7 @@ function callNestRow_ColumnCallback(rootPropertyName, $td, index) {
 				const callback = callbackMap.get(referencePropetyName);
 				if (callback && $.isFunction(callback)) {
 					callback.call(this, $td, index);
-				} 
+				}
 			}
 		}
 	}
@@ -4492,7 +4503,7 @@ function addNestRow_Reference(type, cell, idx) {
 	} else if (type == "CHECKBOX") {
 		var $radioWrap = $("ul", cell);
 		replaceDummyAttr($radioWrap, "data-itemName", idx);
-		
+
 		// 連動プロパティの対応
 		var $refLinkRadio = $(".refLinkRadio", cell);
 		replaceDummyAttr($refLinkRadio, "data-linkName", idx);
@@ -5341,7 +5352,7 @@ var dateUtil = new DateUtil({
 ////////////////////////////////////////////////////////
 /**
  * 編集画面の自動補完値の正規化
- * 
+ *
  * @param value 自動補完値
  * @param multiplicity 多重度
  * @param inputLength 表示されている入力領域の数
@@ -5394,7 +5405,7 @@ function normalizedDetailAutoCompletionValue(value, multiplicity, inputLength, n
 
 /**
  * 編集画面のLable形式の自動補完値の表示
- * 
+ *
  * @param value 自動補完値(正規化した値)
  * @param multiplicity 多重度
  * @param propName プロパティ名
@@ -5406,7 +5417,7 @@ function renderDetailAutoCompletionLabelType(value, multiplicity, propName, labe
 	if (multiplicity == 1) {
 		const labelValue = labelFunction(value);
 		const hiddenValue = hiddenFunction(value);
-		const newLabel = labelValue 
+		const newLabel = labelValue
 			+ "<input type='hidden' name='" + propName + "' value='" + hiddenValue + "'>";
 
 		$("[name='data-label-" + propName + "']").html(newLabel);
@@ -5417,10 +5428,10 @@ function renderDetailAutoCompletionLabelType(value, multiplicity, propName, labe
 		const currentLables = $("[name='data-label-" + propName + "'] li");
 		for (let i = 0; i < value.length; i++) {
 			if (currentLables[i] != null) currentLables[i].remove();
-			
+
 			const labelValue = labelFunction(value[i]);
 			const hiddenValue = hiddenFunction(value[i]);
-			const newLabel = "<li>" + labelValue 
+			const newLabel = "<li>" + labelValue
 				+ "<input type='hidden' name='" + propName + "' value='" + hiddenValue + "'></li>";
 			newLabels += newLabel;
 		}
@@ -5432,7 +5443,7 @@ function renderDetailAutoCompletionLabelType(value, multiplicity, propName, labe
 /**
  * 編集画面のLable形式の自動補完値の表示
  * 値が{label, value}形式の場合
- * 
+ *
  * @param value 自動補完値(正規化した値)
  * @param multiplicity 多重度
  * @param propName プロパティ名
@@ -5458,7 +5469,7 @@ function renderDetailAutoCompletionLabelTypeLabelFormat(value, multiplicity, pro
 /**
  * 編集画面のLable形式の自動補完値の表示
  * EditorValueで表示する形式の場合
- * 
+ *
  * @param value 自動補完値(正規化した値)
  * @param multiplicity 多重度
  * @param propName プロパティ名
@@ -5470,8 +5481,8 @@ function renderDetailAutoCompletionLabelTypeEditorValueFormat(value, multiplicit
 		//値が有効の場合のみ出力
 		if (value && editorValueMap.has(String(value))) {
 			const editorValue = editorValueMap.get(String(value));
-			const newLabel = "<li class='" + editorValue.style + "'>" 
-				+ editorValue.label 
+			const newLabel = "<li class='" + editorValue.style + "'>"
+				+ editorValue.label
 				+ "<input type='hidden' name='" + propName + "' value='" + value + "'>"
 				+ "</li>";
 
@@ -5485,11 +5496,11 @@ function renderDetailAutoCompletionLabelTypeEditorValueFormat(value, multiplicit
 		const currentLables = $("[name='data-label-" + propName + "'] li");
 		for (let i = 0; i < value.length; i++) {
 			if (currentLables[i] != null) currentLables[i].remove();
-			
+
 			if (value[i] && editorValueMap.has(String(value[i]))) {
 				const editorValue = editorValueMap.get(String(value[i]));
 				const newLabel = "<li class='" + editorValue.style + "'>"
-					+ editorValue.label 
+					+ editorValue.label
 					+ "<input type='hidden' name='" + propName + "' value='" + value[i] + "'>"
 					+ "</li>";
 				newLabels += newLabel;
@@ -5509,7 +5520,7 @@ function renderDetailAutoCompletionLabelTypeEditorValueFormat(value, multiplicit
 /**
  * 編集画面のHidden形式の自動補完値の表示
  * hidden値を検証したい場合はhiddenFunctionを指定して検証してください。
- * 
+ *
  * @param value 自動補完値(正規化した値)
  * @param multiplicity 多重度
  * @param propName プロパティ名
@@ -5526,7 +5537,7 @@ function renderDetailAutoCompletionHiddenType(value, multiplicity, propName, hid
 		const currentHiddens = $("[name='data-hidden-" + propName + "'] li");
 		for (let i = 0; i < value.length; i++) {
 			if (currentHiddens[i] != null) currentHiddens[i].remove();
-			
+
 			const hiddenValue = getHiddenValue(value[i], hiddenFunction);
 			const newHidden = "<li>" + "<input type='hidden' name='" + propName + "' value='" + hiddenValue + "'></li>";
 			newHiddens += newHidden;
@@ -5534,7 +5545,7 @@ function renderDetailAutoCompletionHiddenType(value, multiplicity, propName, hid
 
 		$(newHiddens).prependTo($("[name='data-hidden-" + propName + "']"));
 	}
-	
+
 	function getHiddenValue(value, hiddenFunction) {
 		if (hiddenFunction) {
 			return hiddenFunction(value);

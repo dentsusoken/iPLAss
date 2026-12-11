@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.query.OrderBy;
 import org.iplass.mtp.entity.query.PreparedQuery;
@@ -36,6 +37,7 @@ import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
+import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,10 +53,11 @@ public class SearchListContext extends SearchContextBase {
 	}
 
 	private Optional<EntityFilterItem> getFilterItem() {
-		if (filter == null) {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (filter == null || StringUtil.isEmpty(filterName)) {
 			return Optional.empty();
 		}
-		return Optional.ofNullable(filter.getItem(getRequest().getParam(Constants.FILTER_NAME)));
+		return Optional.ofNullable(filter.getItem(filterName));
 	}
 
 	@Override
@@ -121,8 +124,35 @@ public class SearchListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		// 条件は固定なのでチェックしない
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (StringUtil.isEmpty(filterName)) {
+			return true;
+		}
+		if (getFilterItem().isEmpty()) {
+			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
+		}
+
+		SearchConditionSection conditionSection = getConditionSection();
+		if (conditionSection == null) {
+			return rejectParameter("command.generic.search.SearchListContext.targetFilterSettingNotFoundErr");
+		}
+
+		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
+		if (filterSettings.isEmpty()) {
+			return true;
+		}
+
+		boolean isAllowed = filterSettings.stream()
+				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
+		if (!isAllowed) {
+			return rejectParameter("command.generic.search.SearchListContext.targetFilterSettingNotFoundErr");
+		}
 		return true;
+	}
+
+	private boolean rejectParameter(String messageKey) {
+		getRequest().setAttribute(Constants.MESSAGE, GemResourceBundleUtil.resourceString(messageKey));
+		return false;
 	}
 
 }

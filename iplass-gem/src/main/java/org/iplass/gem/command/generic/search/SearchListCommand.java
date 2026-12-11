@@ -49,7 +49,7 @@ import jakarta.servlet.ServletException;
 		accepts = RequestType.REST_JSON,
 		methods = MethodType.POST,
 		restJson = @RestJson(parameterName = "param"),
-		results = { SearchListCommand.RESULT_PARAM_HTML_DATA },
+		results = { SearchListCommand.RESULT_PARAM_HTML_DATA, Constants.MESSAGE },
 		checkXRequestedWithHeader = true
 )
 @Template(name = "gem/generic/search/list", displayName = "検索結果パーツ", path = "/jsp/gem/generic/search/list.jsp")
@@ -82,6 +82,9 @@ public final class SearchListCommand extends SearchListPartsCommandBase {
 		context.setEntityDefinition(edm.get(context.getDefName()));
 		context.setEntityView(evm.get(context.getDefName()));
 		context.setFilter(efm.get(context.getDefName()));
+		if (!context.checkParameter()) {
+			return Constants.CMD_EXEC_ERROR_PARAMETER;
+		}
 
 		Query query = toQuery(context);
 		query.setOrderBy(context.getOrderBy());

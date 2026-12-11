@@ -60,13 +60,13 @@
 
 	String prevLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.previous");
 	String nextLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.next");
-	
+
 	//スタイルシートのクラス名
 	String style = "entity-list-widget topview-widget";
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		style = style + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>
@@ -76,7 +76,7 @@
 ${MetaEntityListParts_entityListParts.iconTag}
 <p class="title">${m:esc(MetaEntityListParts_title)}</p>
 <div class="widget-contents" style="<%=styleAttr%>">
-<ul class="list-entity-name" data-webapiName="<%=SearchNameListCommand.WEBAPI_NAME%>" data-viewAction="<c:out value="<%=viewAction%>" />">
+<ul class="list-entity-name" data-webapiName="<%=SearchNameListCommand.WEBAPI_NAME%>" data-viewAction="<c:out value="<%=viewAction%>" />" aria-live="polite">
 </ul>
 </div><!--todo-block-->
 </div><!--lyt-shortcut-01-->

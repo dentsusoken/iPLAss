@@ -26,6 +26,7 @@ import java.util.Map;
 import org.iplass.gem.GemConfigService;
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.detail.DetailCommandBase;
 import org.iplass.gem.command.generic.detail.DetailCommandContext;
 import org.iplass.mtp.ApplicationException;
@@ -119,6 +120,9 @@ public final class EntityFileUploadCommand extends DetailCommandBase {
 		if (searchFormView == null) {
 			request.setAttribute(Constants.MESSAGE,
 					GemResourceBundleUtil.resourceString("command.generic.upload.CSVUploadCommand.viewErr"));
+			return Constants.CMD_EXEC_ERROR_VIEW;
+		}
+		if (!ViewOperationCheckUtil.isCsvUploadEnabled(searchFormView)) {
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

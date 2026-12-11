@@ -26,6 +26,7 @@ import org.iplass.gem.GemConfigService;
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.generic.ResultType;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.DetailSearchCommand;
 import org.iplass.gem.command.generic.search.FixedSearchCommand;
 import org.iplass.gem.command.generic.search.NormalSearchCommand;
@@ -88,6 +89,10 @@ public final class DeleteAllCommand extends DeleteCommandBase {
 			DeleteCommandContext context = getContext(request);
 
 			SearchFormView form = context.getView();
+			if (!ViewOperationCheckUtil.isDeleteEnabled(form)) {
+				request.setAttribute(Constants.MESSAGE, resourceString("command.generic.delete.DeleteAllCommand.inputErr"));
+				return Constants.CMD_EXEC_ERROR;
+			}
 
 			//削除対象の検索
 			command.setSearchDelete(request, true);
