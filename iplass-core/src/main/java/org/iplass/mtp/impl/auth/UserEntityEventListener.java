@@ -23,6 +23,8 @@ package org.iplass.mtp.impl.auth;
 import java.util.List;
 import java.util.Locale;
 
+import org.iplass.mtp.auth.AuthContext;
+import org.iplass.mtp.auth.NoPermissionException;
 import org.iplass.mtp.auth.User;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityEventContext;
@@ -32,6 +34,7 @@ import org.iplass.mtp.entity.UpdateOption;
 import org.iplass.mtp.impl.auth.authenticate.AccountManagementModule;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.impl.i18n.I18nService;
+import org.iplass.mtp.impl.util.CoreResourceBundleUtil;
 import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.tenant.TenantI18nInfo;
 import org.iplass.mtp.util.StringUtil;
@@ -155,10 +158,29 @@ public class UserEntityEventListener implements EntityEventListener {
 		return true;
 	}
 
+	//AccountManagementModuleのcanUpdate()に関わらず判定する
+	private void checkAdminUpdatePermission(Entity entity, Entity before, UpdateOption uo) {
+		AuthContext authContext = AuthContext.getCurrentContext();
+		if (authContext.isPrivileged() || authContext.getUser()
+				.isAdmin()) {
+			return;
+		}
+
+		boolean beforeAdmin = Boolean.TRUE.equals(before.getValue(User.ADMIN_FLG));
+		boolean afterAdmin = uo.getUpdateProperties()
+				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
+		if (beforeAdmin || afterAdmin) {
+			throw new NoPermissionException(
+					CoreResourceBundleUtil.resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+		}
+	}
+
 	@Override
 	public boolean beforeUpdate(Entity entity, EntityEventContext context) {
 		UpdateOption uo = (UpdateOption) context.getAttribute(EntityEventContext.UPDATE_OPTION);
 		Entity before = (Entity) context.getAttribute(EntityEventContext.BEFORE_UPDATE_ENTITY);
+
+		checkAdminUpdatePermission(entity, before, uo);
 
 		if ((!uo.getUpdateProperties()
 				.contains(Entity.NAME))

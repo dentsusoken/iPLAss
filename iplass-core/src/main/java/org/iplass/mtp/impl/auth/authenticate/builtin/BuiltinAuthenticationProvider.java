@@ -492,17 +492,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			//管理者権限チェック
 			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
-				//更新前後いずれかのadminフラグがtrueの場合はadminのみ可能
-				if (!authContext.getUser()
-						.isAdmin()) {
-					// 引数userは更新項目のみを持つ場合があるため更新前の値はDBから取得する
-					User beforeUser = getUserEntityFromOid(user.getOid());
-					boolean beforeAdmin = beforeUser != null && beforeUser.isAdmin();
-					if (beforeAdmin || (updateAdminFlag && user.isAdmin())) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
-					}
-				}
 				//authPolicyの設定はUserAdminRole、adminのみ可能
 				if (updateProperties.contains(User.ACCOUNT_POLICY)) {
 					if (!isUserAdminRole(tenant, authContext)) {
@@ -803,7 +792,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				if (!authContext.isPrivileged() && !authContext.getUser()
 						.isAdmin()) {
 					User targetUser = getUserEntityFromOid(account.getOid());
-					if (targetUser != null && targetUser.isAdmin()) {
+					if (targetUser == null || targetUser.isAdmin()) {
 						throw new NoPermissionException(
 								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
 					}
