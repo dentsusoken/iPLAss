@@ -161,7 +161,7 @@ public class StreamResultDefinition extends ResultDefinition {
 	 * See the description of {@link #setUseCustomContentSecurityPolicy(boolean)} for the behavior of the setting value.
 	 * </p>
 	 * <% } %>
-	 * @return <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用するか否か<% } else { %>Set true to use a customized CSP header<% } %>
+	 * @return <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用するか否か<% } else { %>Whether to use a customized CSP header<% } %>
 	 */
 	public boolean isUseCustomContentSecurityPolicy() {
 		return useCustomContentSecurityPolicy;
@@ -173,25 +173,20 @@ public class StreamResultDefinition extends ResultDefinition {
 	 * <p>
 	 * true の場合、フレームワークは既定の Content-Security-Policy ヘッダーを付与しません。<br>
 	 * コマンドが CSP ヘッダーを設定している場合は、そのポリシーが適用されます。<br>
+	 * アップロードファイルなど信頼できない内容を返す場合は、コマンドで適切な CSP（<code>sandbox</code> など）を設定してください。<br>
 	 * false の場合、既定CSPヘッダーの付与対象となります。実際に付与されるかは、実行時の設定およびレスポンスのContent-Typeに依存します。<br>
 	 * コマンドが独自の CSP ヘッダーを設定している場合、既定 CSP はそのヘッダーを置き換えずに追加され、両方のポリシーが適用されます。<br>
 	 * 既定値は false です。
-	 * </p>
-	 * <p>
-	 * true の場合、コマンドが CSP を設定しなければ、フレームワークによる CSP の付与はありません。<br>
-	 * アップロードファイルなど信頼できない内容を返す場合は、コマンドで適切な CSP（sandbox など）を設定してください。
 	 * </p>
 	 * <% } else { %>
 	 * Set whether to use a customized CSP header or not.
 	 * <p>
 	 * If true, the framework will not add the default Content-Security-Policy header.<br>
 	 * If the command has set a CSP header, that policy will be applied.<br>
+	 * For untrusted content such as uploaded files, set an appropriate CSP header (for example, <code>sandbox</code>) in the command.<br>
 	 * If false, the default CSP header may be added. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
 	 * If the command has set its own CSP header, the default CSP will be added without replacing that header, and both policies will be applied.<br>
 	 * The default value is false.
-	 * </p>
-	 * <p>
-	 * If true and the command does not set a CSP, the framework will not add a CSP. If you are returning untrusted content such as uploaded files, please set an appropriate CSP (such as sandbox) in the command.
 	 * </p>
 	 * <% } %>
 	 *

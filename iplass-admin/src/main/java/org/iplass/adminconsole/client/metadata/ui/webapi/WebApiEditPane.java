@@ -393,10 +393,8 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 			boolean oauthValidate = oauthAttributePane.validate();
 			boolean commandValidate = commandConfigPane.validate();
 			boolean paramMapValidate = webApiParamMapPane.validate();
-			boolean responseOptionValidate = responseOptionPane.validate();
 
-			if (!commonValidate || !attrValidate || !restrictionValidate || !corsValidate || !oauthValidate || !commandValidate || !paramMapValidate
-					|| !responseOptionValidate) {
+			if (!commonValidate || !attrValidate || !restrictionValidate || !corsValidate || !oauthValidate || !commandValidate || !paramMapValidate) {
 				return;
 			}
 			SC.ask(AdminClientMessageUtil.getString("ui_metadata_webapi_WebAPIEditPane_saveConfirm"),
@@ -433,7 +431,7 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 								}
 
 								definition = responseTypePane.getEditDefinition(definition);
-								definition = responseOptionPane.getDefinition(definition);
+								definition = responseOptionPane.getEditDefinition(definition);
 								updateWebAPI(definition, true);
 							}
 						}

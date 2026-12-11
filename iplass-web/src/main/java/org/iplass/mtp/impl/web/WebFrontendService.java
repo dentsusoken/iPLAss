@@ -26,6 +26,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -162,7 +163,6 @@ public class WebFrontendService implements Service {
 
 	private Map<String, MdcValueResolver> mdc;
 
-	// StreamResult におけるセキュリティヘッダー設定を判断する為の設定値
 	private SecurityHeaderProcessor streamResultSecurityHeaderProcessor;
 
 	public Map<String, MdcValueResolver> getMdc() {
@@ -444,7 +444,6 @@ public class WebFrontendService implements Service {
 			}
 		}
 
-		// StreamResult における CSP 設定を判断する為の設定値
 		var enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", Boolean.class, true);
 		var streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class,
 				SecurityHeaderProcessor.DEFAULT_CONTENT_SECURITY_POLICY);
@@ -455,13 +454,10 @@ public class WebFrontendService implements Service {
 				.map(v -> v.toLowerCase(Locale.ROOT))
 				.collect(Collectors.toSet());
 
-		var securityHeaderProcessorConfig = new SecurityHeaderProcessor.Config.Builder()
-				.enableSecurityHeaders(enableStreamResultSecurityHeaders)
-				.defaultContentSecurityPolicy(streamResultContentSecurityPolicy)
-				.excludedContentTypes(contentSecurityPolicyExcludedContentTypes)
-				.build();
-
-		this.streamResultSecurityHeaderProcessor = new SecurityHeaderProcessor(securityHeaderProcessorConfig);
+		this.streamResultSecurityHeaderProcessor = new SecurityHeaderProcessor(
+				enableStreamResultSecurityHeaders,
+				streamResultContentSecurityPolicy,
+				contentSecurityPolicyExcludedContentTypes);
 		streamResultSecurityHeaderProcessor.checkContentSecurityPolicy(WebFrontendService.class, "streamResultContentSecurityPolicy");
 	}
 
@@ -605,15 +601,13 @@ public class WebFrontendService implements Service {
 	 * <p>
 	 * 本メソッドは、{@link org.iplass.mtp.impl.web.actionmapping.StreamResult} から利用されることを想定しています。<br>
 	 * 本サービスのプロパティenableStreamResultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
-	 * X-Content-Type-Optionsヘッダーは無条件で設定されます。<br>
-	 * Content-Security-Policyヘッダーは、既定 CSP が有効で、Content-Type が除外対象でない場合に追加します。<br>
-	 * Content-Security-Policyヘッダーに設定する値はServiceConfig設定によって変更可能です。デフォルトの値は {@link SecurityHeaderProcessor#DEFAULT_CONTENT_SECURITY_POLICY} です。
+	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
 	 * </p>
 	 * @param contentType 当該StreamのContent-Type
 	 * @param forceIgnoreDefaultCSP 無条件で既定のCSPを設定しません
 	 * @param response レスポンスインスタンス
 	 */
-	public void setSecurityHeaderInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
+	public void setSecurityHeadersInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
 		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, forceIgnoreDefaultCSP, (key, value) -> {
 			var headerKey = response.getHeaderNames()
 					.stream()

@@ -31,7 +31,7 @@ import com.smartgwt.client.widgets.layout.VLayout;
 
 /**
  * レスポンスオプション設定領域
- * 
+ *
  * <h3>以下の項目を設定します。</h3>
  * <ul>
  * <li>{@link WebApiDefinition#setUseCustomContentSecurityPolicy(boolean)}</li>
@@ -41,9 +41,10 @@ public class ResponseOptionPane extends VLayout {
 	private DynamicForm form;
 	private CheckboxItem useCustomContentSecurityPolicyField;
 
+	/**
+	 * コンストラクタ
+	 */
 	public ResponseOptionPane() {
-		super();
-
 		Label caption = new Label("Response Option :");
 		caption.setHeight(21);
 
@@ -61,9 +62,9 @@ public class ResponseOptionPane extends VLayout {
 		form.setNumCols(2);
 		form.setMargin(5);
 
-		useCustomContentSecurityPolicyField = new CheckboxItem("useCustomContentSecurityPolicyField", "Use Custom Content-Security-Policy");
+		useCustomContentSecurityPolicyField = new CheckboxItem("useCustomContentSecurityPolicy", "Use Custom Content-Security-Policy");
 		SmartGWTUtil.addHoverToFormItem(useCustomContentSecurityPolicyField,
-				AdminClientMessageUtil.getString("ui_metadata_webapi_ResponseOptionPane_useCustomContentSecurityPolicyFieldTooltip"));
+				AdminClientMessageUtil.getString("ui_metadata_webapi_ResponseOptionPane_useCustomContentSecurityPolicyTooltip"));
 
 		form.setItems(useCustomContentSecurityPolicyField);
 
@@ -72,22 +73,11 @@ public class ResponseOptionPane extends VLayout {
 	}
 
 	/**
-	 * 入力フィールドを検証する
-	 * <p>
-	 * 検証した結果、true の場合は問題ありません。false の場合は入力値に問題があります。
-	 * </p>
-	 * @return 検証結果
-	 */
-	public boolean validate() {
-		return form.validate();
-	}
-
-	/**
 	 * WebApi定義を取得します
 	 * @param definition WebApi定義
 	 * @return フィールドの設定値反映後のWebApi定義
 	 */
-	public WebApiDefinition getDefinition(WebApiDefinition definition) {
+	public WebApiDefinition getEditDefinition(WebApiDefinition definition) {
 		definition.setUseCustomContentSecurityPolicy(SmartGWTUtil.getBooleanValue(useCustomContentSecurityPolicyField));
 		return definition;
 	}

@@ -41,10 +41,6 @@ import org.iplass.mtp.spi.Service;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.webapi.definition.WebApiDefinition;
 import org.iplass.mtp.webapi.definition.WebApiDefinitionManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import jakarta.ws.rs.core.MediaType;
 
 /**
  * WebAPIサービス
@@ -74,9 +70,6 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 			return DefinitionNameChecker.getPathSlashDefinitionNameChecker();
 		}
 	}
-
-	/** ロガー */
-	private static final Logger LOG = LoggerFactory.getLogger(WebApiService.class);
 
 	private Map<Class<? extends Throwable>, Integer> statusMap;
 	private Map<String, String> xRequestedWithMap;
@@ -130,7 +123,6 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				? Pattern.compile(acceptMimeTypesPatternInBinaryApi)
 				: null;
 
-		// WebApi における CSP 設定を判断する為の設定値
 		var enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", Boolean.class, true);
 		var defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
 				SecurityHeaderProcessor.DEFAULT_CONTENT_SECURITY_POLICY);
@@ -141,13 +133,10 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				.map(v -> v.toLowerCase(Locale.ROOT))
 				.collect(Collectors.toSet());
 
-		var securityHeaderProcessorConfig = new SecurityHeaderProcessor.Config.Builder()
-				.enableSecurityHeaders(enableDefaultSecurityHeaders)
-				.defaultContentSecurityPolicy(defaultContentSecurityPolicy)
-				.excludedContentTypes(contentSecurityPolicyExcludedContentTypes)
-				.build();
-
-		this.defaultSecurityHeaderProcessor = new SecurityHeaderProcessor(securityHeaderProcessorConfig);
+		this.defaultSecurityHeaderProcessor = new SecurityHeaderProcessor(
+				enableDefaultSecurityHeaders,
+				defaultContentSecurityPolicy,
+				contentSecurityPolicyExcludedContentTypes);
 		defaultSecurityHeaderProcessor.checkContentSecurityPolicy(WebApiService.class, "defaultContentSecurityPolicy");
 	}
 
@@ -255,9 +244,19 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		return 500;
 	}
 
-	public void setSecurityHeader(MediaType mediaType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod,
+	/**
+	 * セキュリティヘッダーを設定する
+	 * <p>
+	 * 本サービスのプロパティenableDefaultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
+	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
+	 * </p>
+	 * @param mediaType レスポンスのコンテンツタイプ
+	 * @param skipDefaultCsp デフォルトのContent-Security-Policyヘッダーを設定しない場合はtrue
+	 * @param setHeaderMethod ヘッダーを設定する BiConsumer
+	 * @param addHeaderMethod ヘッダーを追加する BiConsumer
+	 */
+	public void setSecurityHeaders(String mediaType, boolean skipDefaultCsp, BiConsumer<String, String> setHeaderMethod,
 			BiConsumer<String, String> addHeaderMethod) {
-
-		defaultSecurityHeaderProcessor.setSecurityHeaders(mediaType, forceIgnoreDefaultCSP, setHeaderMethod, addHeaderMethod);
+		defaultSecurityHeaderProcessor.setSecurityHeaders(mediaType, skipDefaultCsp, setHeaderMethod, addHeaderMethod);
 	}
 }

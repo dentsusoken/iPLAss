@@ -208,8 +208,6 @@ public class StreamResult extends Result {
 		public void handle(WebRequestStack requestContext)
 				throws ServletException, IOException {
 
-			var webFrontendService = ServiceRegistry.getRegistry()
-					.getService(WebFrontendService.class);
 			RequestContext cmdRequestContext = requestContext.getRequestContext();
 			Object bin = cmdRequestContext.getAttribute(inputStreamAttributeName);
 
@@ -283,7 +281,9 @@ public class StreamResult extends Result {
 					start = System.currentTimeMillis();
 				}
 
-				webFrontendService.setSecurityHeaderInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
+				var webFrontendService = ServiceRegistry.getRegistry()
+						.getService(WebFrontendService.class);
+				webFrontendService.setSecurityHeadersInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
 
 				OutputStream os = requestContext.getResponse()
 						.getOutputStream();
