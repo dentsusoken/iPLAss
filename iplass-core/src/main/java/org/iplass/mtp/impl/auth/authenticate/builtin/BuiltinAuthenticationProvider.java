@@ -492,14 +492,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			//管理者権限チェック
 			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
-				//adminフラグはadminのみ設定可能
-				if (updateAdminFlag) {
-					if (!authContext.getUser()
-							.isAdmin()) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
-					}
-				}
 				//authPolicyの設定はUserAdminRole、adminのみ可能
 				if (updateProperties.contains(User.ACCOUNT_POLICY)) {
 					if (!isUserAdminRole(tenant, authContext)) {
@@ -795,6 +787,16 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					// この段階でAccountが存在しないはSecurityエラー
 					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.noAccountErr"));
 				}
+				//対象adminユーザーがadminの場合は管理者もしくは、特権実行のみリセット可能
+				AuthContext authContext = AuthContext.getCurrentContext();
+				if (!authContext.isPrivileged() && !authContext.getUser()
+						.isAdmin()) {
+					User targetUser = getUserEntityFromOid(account.getOid());
+					if (targetUser == null || targetUser.isAdmin()) {
+						throw new NoPermissionException(
+								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					}
+				}
 
 				AuthenticationPolicyRuntime policy = getPolicy(account.getPolicyName());
 
@@ -819,7 +821,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 						&& ((IdPasswordCredential) credential).getPassword() != null) {
 
 					//管理者もしくは、特権実行のみリセット可能
-					AuthContext authContext = AuthContext.getCurrentContext();
 					Tenant tenant = ExecuteContext.getCurrentContext()
 							.getCurrentTenant();
 					if (!isUserAdminRole(tenant, authContext) && !authContext.isPrivileged()) {
