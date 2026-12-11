@@ -27,6 +27,7 @@ import java.util.List;
 
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.generic.ResultType;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.ApplicationException;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
@@ -45,6 +46,8 @@ import org.iplass.mtp.transaction.TransactionListener;
 import org.iplass.mtp.transaction.TransactionManager;
 import org.iplass.mtp.view.generic.BulkFormView;
 import org.iplass.mtp.view.generic.BulkOperationContext;
+import org.iplass.mtp.view.generic.FormViewUtil;
+import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -115,6 +118,11 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.bulk.BulkUpdateViewCommand.viewErr"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
+		SearchFormView searchView = FormViewUtil.getSearchFormView(context.getEntityDefinition(), context.getEntityView(),
+				request.getParam(Constants.VIEW_NAME));
+		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(searchView)) {
+			return Constants.CMD_EXEC_ERROR_VIEW;
+		}
 
 		if (context.getProperty()
 				.size() == 0) {
@@ -132,6 +140,10 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 			List<ValidateError> errors = new ArrayList<>();
 			if (!isSearchCondUpdate) {
 				setSelectedData(data, entities, context);
+				if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), searchView,
+						context.isVersioned(), entities)) {
+					throw new ApplicationException(resourceString("command.generic.bulk.BulkUpdateListCommand.inputErr"));
+				}
 				//一括更新する前の処理を呼び出します。
 				BulkOperationContext bulkContext = context.getBulkUpdateInterrupterHandler()
 						.beforeOperation(entities);

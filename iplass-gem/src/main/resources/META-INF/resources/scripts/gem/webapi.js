@@ -316,8 +316,16 @@ function count(webapi, searchType, formName, func) {
 		dataType: "json",
 		data: data,
 		success: function(response) {
-			var count = response.count;
-			if (func && $.isFunction(func)) func.call(this, count);
+			if (response.status == "SUCCESS") {
+				var count = response.count;
+				if (func && $.isFunction(func)) func.call(this, count);
+			} else {
+				if (response.message != null && response.message != "") {
+					alert(response.message);
+				} else {
+					alert(scriptContext.gem.locale.error.errOccurred);
+				}
+			}
 		},
 		error: function(XMLHttpRequest, textStatus, errorThrown) {
 			if (!isPageBeingRefreshed) {
@@ -344,8 +352,16 @@ function searchSelectList(webapi, searchType, formName, func) {
 		dataType: "json",
 		data: data,
 		success: function(response) {
-			var data = response.data;
-			if (func && $.isFunction(func)) func.call(this, data);
+			if (response.status == "SUCCESS") {
+				var data = response.data;
+				if (func && $.isFunction(func)) func.call(this, data);
+			} else {
+				if (response.message != null && response.message != "") {
+					alert(response.message);
+				} else {
+					alert(scriptContext.gem.locale.error.errOccurred);
+				}
+			}
 		},
 		error: function(XMLHttpRequest, textStatus, errorThrown) {
 			if (!isPageBeingRefreshed) {
@@ -356,7 +372,7 @@ function searchSelectList(webapi, searchType, formName, func) {
 	});
 }
 
-function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey, sortType, searchAsync, func) {
+function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey, sortType, searchAsync, func, errorFunc) {
 	var params = "{";
 	params += "\"defName\":\"" + defName + "\"";
 	params += ",\"viewName\":\"" + viewName + "\"";
@@ -371,12 +387,26 @@ function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey
 	params += "}";
 
 	postAsync(webapi, params, function(results){
-		var list = results.htmlData;
-		if (func && $.isFunction(func)) func.call(this, list);
-	}, searchAsync == "true" ? true : false);
+		if (results && results.status === "SUCCESS" && Array.isArray(results.htmlData)) {
+			const list = results.htmlData;
+			if (func && $.isFunction(func)) func.call(this, list);
+		} else if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, results);
+		} else if (results && results.message != null && results.message != "") {
+			alert(results.message);
+		} else {
+			alert(scriptContext.gem.locale.error.errOccurred);
+		}
+	}, searchAsync == "true" ? true : false, function(XMLHttpRequest) {
+		if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, XMLHttpRequest);
+		} else {
+			alertErrMessage(XMLHttpRequest);
+		}
+	});
 }
 
-function searchNameList(webapi, defName, viewName, filterName, offset, func) {
+function searchNameList(webapi, defName, viewName, filterName, offset, func, errorFunc) {
 	var params = "{";
 	params += "\"defName\":\"" + defName + "\"";
 	params += ",\"viewName\":\"" + viewName + "\"";
@@ -384,8 +414,22 @@ function searchNameList(webapi, defName, viewName, filterName, offset, func) {
 	params += ",\"offset\":\"" + offset + "\"";
 	params += "}";
 	postAsync(webapi, params, function(results){
-		var list = results.list;
-		if (func && $.isFunction(func)) func.call(this, list);
+		if (results && results.status === "SUCCESS" && Array.isArray(results.list)) {
+			const list = results.list;
+			if (func && $.isFunction(func)) func.call(this, list);
+		} else if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, results);
+		} else if (results && results.message != null && results.message != "") {
+			alert(results.message);
+		} else {
+			alert(scriptContext.gem.locale.error.errOccurred);
+		}
+	}, null, function(XMLHttpRequest) {
+		if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, XMLHttpRequest);
+		} else {
+			alertErrMessage(XMLHttpRequest);
+		}
 	});
 }
 

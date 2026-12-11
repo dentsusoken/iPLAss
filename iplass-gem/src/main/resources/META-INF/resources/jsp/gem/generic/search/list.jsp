@@ -126,7 +126,7 @@
 	if (gridHeight == null || gridHeight < 0) {
 		gridHeight = 160;
 	}
-	
+
 	// searchAsync
 	boolean searchAsync = parts.isSearchAsync();
 
@@ -146,7 +146,7 @@
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		cellStyle = cellStyle + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>
@@ -443,7 +443,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			loading.removeClass("ui-state-active");
 			loading.removeClass("ui-state-default");
 			loading.show();
-			
+
 			//　読み込み中はボタン行を非表示にする
 			entityListLink.hide();
 		}
@@ -535,6 +535,23 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			// カラム固定: 行内リンクのイベント設定後・パーツ表示後に適用する(固定列の clone にイベントを複製し、表示状態で寸法を同期するため)
 			if (frozenColumns != null) {
 				frozenColumns.refresh();
+			}
+		}, function(error) {
+			grid.clearGridData(true);
+			$pager.setPage(offset, 0, null);
+			$("#topview-parts-id_${partsCnt}").show();
+			if (searchAsync) {
+				$("#load_searchResult_<%=id%>").hide();
+				entityListLink.show();
+			}
+			if (error && typeof error.status === "string") {
+				if (error.message != null && error.message !== "") {
+					alert(error.message);
+				} else {
+					alert(scriptContext.gem.locale.error.errOccurred);
+				}
+			} else {
+				alertErrMessage(error);
 			}
 		});
 	}

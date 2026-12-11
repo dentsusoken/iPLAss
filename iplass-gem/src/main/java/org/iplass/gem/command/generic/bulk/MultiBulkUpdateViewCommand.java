@@ -27,6 +27,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.CommandConfig;
@@ -38,6 +39,8 @@ import org.iplass.mtp.command.annotation.action.Result.Type;
 import org.iplass.mtp.command.annotation.template.Template;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.view.generic.BulkFormView;
+import org.iplass.mtp.view.generic.FormViewUtil;
+import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint;
 
 @ActionMappings({
@@ -103,6 +106,11 @@ public class MultiBulkUpdateViewCommand extends MultiBulkCommandBase {
 		BulkFormView view = context.getView();
 		if (view == null) {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.bulk.BulkUpdateViewCommand.viewErr"));
+			return Constants.CMD_EXEC_ERROR_VIEW;
+		}
+		SearchFormView searchView = FormViewUtil.getSearchFormView(context.getEntityDefinition(), context.getEntityView(),
+				request.getParam(Constants.VIEW_NAME));
+		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(searchView)) {
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

@@ -29,6 +29,7 @@ scriptContext.gem.locale.common.dateFormatErrorMsg = "请输入正确的日期 {
 scriptContext.gem.locale.common.timeFormatErrorMsg = "请输入正确的时间 {0}。 ({1})";
 scriptContext.gem.locale.common.timestampFormatErrorMsg = "请输入正确的日期或时间 {0}。 ({1})";
 scriptContext.gem.locale.common.maxOfDetailSearchItemsWarningMsg = "搜索条件已达到最大数量，无法再添加。";
+scriptContext.gem.locale.common.fixedSearchFilterRequiredMsg = "请选择一项定型搜索条件。";
 
 scriptContext.gem.locale.apendCategory("binary");
 scriptContext.gem.locale.binary.deleteLink = "删除";

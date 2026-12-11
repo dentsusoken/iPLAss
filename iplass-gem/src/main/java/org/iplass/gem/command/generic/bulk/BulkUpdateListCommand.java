@@ -29,6 +29,7 @@ import java.util.Map;
 
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.generic.ResultType;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.ApplicationException;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
@@ -115,6 +116,9 @@ public class BulkUpdateListCommand extends BulkCommandBase {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.bulk.BulkUpdateViewCommand.viewErr"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
+		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(view)) {
+			return Constants.CMD_EXEC_ERROR_VIEW;
+		}
 
 		if (context.getProperty()
 				.size() == 0) {
@@ -134,6 +138,10 @@ public class BulkUpdateListCommand extends BulkCommandBase {
 			boolean isSearchCondUpdate = isSearchCondUpdate(request);
 			if (!isSearchCondUpdate) {
 				setSelectedData(data, entities, context);
+				if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
+						context.isVersioned(), entities)) {
+					throw new ApplicationException(resourceString("command.generic.bulk.BulkUpdateListCommand.inputErr"));
+				}
 				//一括更新する前の処理を呼び出します。
 				BulkOperationContext bulkContext = context.getBulkUpdateInterrupterHandler()
 						.beforeOperation(entities);

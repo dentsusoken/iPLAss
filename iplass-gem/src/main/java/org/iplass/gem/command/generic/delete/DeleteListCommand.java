@@ -29,6 +29,7 @@ import java.util.Set;
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.generic.ResultType;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.ApplicationException;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
@@ -91,6 +92,10 @@ public final class DeleteListCommand extends DeleteCommandBase {
 		DeleteCommandContext context = getContext(request);
 
 		SearchFormView view = context.getView();
+		if (!ViewOperationCheckUtil.isDeleteEnabled(view)) {
+			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.delete.DeleteListCommand.inputErr"));
+			return Constants.CMD_EXEC_ERROR;
+		}
 
 		boolean isPurge = view.isPurge();
 
@@ -102,6 +107,11 @@ public final class DeleteListCommand extends DeleteCommandBase {
 
 		String retKey = Constants.CMD_EXEC_SUCCESS;
 		try {
+			if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
+					context.isVersioned(), entities)) {
+				request.setAttribute(Constants.MESSAGE, resourceString("command.generic.delete.DeleteListCommand.inputErr"));
+				return Constants.CMD_EXEC_ERROR;
+			}
 			//削除前の処理を呼び出します。
 			BulkOperationContext bulkContext = context.getDeleteInterrupterHandler()
 					.beforeOperation(entities);

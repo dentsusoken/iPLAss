@@ -26,6 +26,7 @@ import java.util.stream.IntStream;
 
 import org.iplass.gem.GemConfigService;
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.DetailSearchCommand;
 import org.iplass.gem.command.generic.search.FixedSearchCommand;
 import org.iplass.gem.command.generic.search.NormalSearchCommand;
@@ -126,6 +127,9 @@ public class BulkUpdateAllCommand extends BulkCommandBase {
 			EntityView view = evm.get(ed.getName());
 			String viewName = request.getParam(Constants.VIEW_NAME);
 			SearchFormView form = FormViewUtil.getSearchFormView(ed, view, viewName);
+			if (!ViewOperationCheckUtil.isBulkUpdateEnabled(form)) {
+				return Constants.CMD_EXEC_ERROR_VIEW;
+			}
 			BulkUpdateAllCommandTransactionType transactionType = form.getResultSection()
 					.getBulkUpdateAllCommandTransactionType();
 

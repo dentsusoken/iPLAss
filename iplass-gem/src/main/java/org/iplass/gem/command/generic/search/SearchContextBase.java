@@ -36,6 +36,7 @@ import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.ViewUtil;
 import org.iplass.gem.command.common.SearchResultData;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.handler.CheckPermissionLimitConditionOfEditLinkHandler;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEvent;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEventHandler;
@@ -598,12 +599,7 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	}
 
 	protected Condition getDefaultCondition() {
-		SearchConditionSection section = getConditionSection();
-		if (section == null || StringUtil.isEmpty(section.getDefaultCondition())) {
-			return null;
-		}
-
-		return evm.getSearchConditionSectionDefaultCondition(getDefName(), section);
+		return ViewOperationCheckUtil.getDefaultCondition(evm, getDefName(), getConditionSection());
 	}
 
 	protected String getViewName() {
