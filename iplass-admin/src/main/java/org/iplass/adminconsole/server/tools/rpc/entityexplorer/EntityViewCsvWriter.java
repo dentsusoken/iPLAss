@@ -334,7 +334,7 @@ public class EntityViewCsvWriter extends AdminCsvWriter {
 		recordMap.put("InsertActionName", detailForm.getInsertActionName());
 		recordMap.put("UpdateActionName", detailForm.getUpdateActionName());
 		recordMap.put("DeleteActionName", detailForm.getDeleteActionName());
-		recordMap.put("IsNoneDispCopyButton", detailForm.isNoneDispCopyButton());
+		recordMap.put("IsNoneDispCopyButton", detailForm.isIsNoneDispCopyButton());
 		return recordMap;
 	}
 

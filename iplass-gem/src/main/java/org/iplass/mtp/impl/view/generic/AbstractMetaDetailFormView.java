@@ -1060,7 +1060,7 @@ abstract class AbstractMetaDetailFormView extends MetaFormView {
 		localizedDeleteSpecificVersionDisplayLabelList = I18nUtil.toMeta(dForm.getLocalizedDeleteSpecificVersionDisplayLabelList());
 		cancelActionName = dForm.getCancelActionName();
 		hideDetail = dForm.isHideDetail();
-		isNoneDispCopyButton = dForm.isNoneDispCopyButton();
+		isNoneDispCopyButton = dForm.isIsNoneDispCopyButton();
 		hideDelete = dForm.isHideDelete();
 		showDeleteSpecificVersion = dForm.isShowDeleteSpecificVersion();
 		checkEntityPermissionLimitConditionOfButton = dForm.isCheckEntityPermissionLimitConditionOfButton();
