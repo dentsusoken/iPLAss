@@ -97,11 +97,11 @@ $(function() {
 	}).bindDialogEnterKey();
 	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
 
-	function openKeyNameDialog(key, currentName, authenticatorDisplayName) {
-		keyNameTargetKey = key;
-		$keyNameInput.val(currentName);
+	function openKeyNameDialog(passkey) {
+		keyNameTargetKey = passkey.key;
+		$keyNameInput.val(passkey.keyName);
 		// キー名を空欄で保存すると認証器の表示名に戻る
-		$keyNameInput.attr('placeholder', authenticatorDisplayName || '');
+		$keyNameInput.attr('placeholder', passkey.authenticatorDisplayName || '');
 		$keyNameDialog.dialog('open');
 	}
 
@@ -209,10 +209,7 @@ $(function() {
 						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
 						passkeyRowEl.find('.wa-key-name').text(item.keyName);
 						passkeyRowEl.find('.deregister-wa').attr('data-token-key', item.key);
-						passkeyRowEl.find('.rename-wa')
-								.attr('data-token-key', item.key)
-								.attr('data-current-key-name', item.keyName)
-								.attr('data-authenticator-display-name', item.authenticatorDisplayName);
+						passkeyRowEl.find('.rename-wa').data('passkey', item);
 						return passkeyRowEl;
 					});
 					$('#webAuthnListSection table tbody')
@@ -247,7 +244,7 @@ $(function() {
 				deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(this).attr('data-token-key') });
 			})
 			.on('click', '.rename-wa', function() {
-				openKeyNameDialog($(this).attr('data-token-key'), $(this).attr('data-current-key-name'), $(this).attr('data-authenticator-display-name'));
+				openKeyNameDialog($(this).data('passkey'));
 			});
 	
 	if (window.PublicKeyCredential) {
