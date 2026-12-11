@@ -24,6 +24,7 @@
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.RegistrationOptionsCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.RegistrationCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.DeregistrationCommand"%>
+<%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyNameUpdateCommand"%>
 <%@page import="org.iplass.mtp.impl.auth.authenticate.webauthn.command.KeyListCommand"%>
 <%@page import="org.iplass.gem.command.auth.GenerateAuthTokenCommand"%>
 <%@page import="org.iplass.gem.command.auth.RevokeApplicationCommand"%>
@@ -57,8 +58,68 @@ if (isWebAuthnEnabled) {
 </div>
 <p id="webAuthnRegisterSection" class="mb30"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.register')}" class="gr-btn register-wa" name="register"/></p>
 </div>
+<div id="webAuthnKeyNameDialog" class="mtp-jq-dialog" title="<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameDialogTitleRename')}" />" style="display:none;">
+<fieldset>
+<div>
+<label for="webAuthnKeyName">
+	<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}" />
+</label>
+<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" maxlength="<%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>" />
+</div>
+</fieldset>
+</div>
 <script>
 $(function() {
+
+	let keyNameTargetKey = null;
+	const $keyNameInput = $('#webAuthnKeyName');
+	const $keyNameDialog = $('#webAuthnKeyNameDialog').dialog({
+		autoOpen: false,
+		modal: true,
+		resizable: false,
+		height: 'auto',
+		width: 360,
+		buttons: [{
+			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameOk'))}",
+			class: "dialog-csvdl-btn",
+			click: submitKeyName
+		}, {
+			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameCancel'))}",
+			click: () => $keyNameDialog.dialog('close')
+		}],
+		close: () => keyNameTargetKey = null
+	}).on('dialogopen', () => {
+		adjustDialogLayer($('.ui-widget-overlay'));
+		$keyNameInput.trigger('focus');
+		$keyNameInput[0].select();
+	}).bindDialogEnterKey();
+	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
+
+	function openKeyNameDialog(passkey) {
+		keyNameTargetKey = passkey.key;
+		$keyNameInput.val(passkey.keyName);
+		// キー名を空欄で保存すると認証器の表示名に戻る
+		$keyNameInput.attr('placeholder', passkey.authenticatorDisplayName || '');
+		$keyNameDialog.dialog('open');
+	}
+
+	function submitKeyName() {
+		// 二重送信を防ぐため、リクエスト中はダイアログのボタンを無効化する
+		$dialogButtons.prop('disabled', true);
+		webapiJson("<%=KeyNameUpdateCommand.WEBAPI_NAME%>", {
+			type: "POST",
+			cache: false,
+			data: JSON.stringify({
+				<%=KeyNameUpdateCommand.PARAM_KEY_ID%>: keyNameTargetKey,
+				<%=KeyNameUpdateCommand.PARAM_KEY_NAME%>: $keyNameInput.val()
+			}),
+			success: () => {
+				$keyNameDialog.dialog('close');
+				keyList();
+			},
+			complete: () => $dialogButtons.prop('disabled', false)
+		});
+	}
 
 	function register() {
 		webapiJson("<%= regOptionsWebApi %>" ,{
@@ -134,26 +195,24 @@ $(function() {
 			cache: false,
 			success: function(response) {
 				if (response.list.length > 0) {
-					const webAuthnList = $('#webAuthnListSection table tbody');
-					webAuthnList.empty();
-					webAuthnList.append(`<tr><th class="section-data col1" rowspan="\${response.list.length + 1}">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.availablePasskey')}<br>(${m:rs('mtp-gem-messages', 'auth.webAuthnManage.maxCount')}:&nbsp;\${response.registrationLimit})</th></tr>`);
-					$.each(response.list, function(index, item) {
-						let passkeyRow = `<tr><td class="section-data col1">\${item.authenticatorDisplayName}<br>
-							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, dateUtil.getOutputDatetimeFormat())}`;
+					const datetimeFormat = dateUtil.getOutputDatetimeFormat();
+					const rows = response.list.map(item => {
+						let passkeyRow = `<tr><td class="section-data col1"><span class="wa-key-name"></span><br>
+							${m:rs('mtp-gem-messages', 'auth.webAuthnManage.registrationDate')}&nbsp;\${dateUtil.format(item.startDate, datetimeFormat)}`;
 						if (item.lastLoginDate) {
-							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, dateUtil.getOutputDatetimeFormat())}`;
+							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, datetimeFormat)}`;
 						}
-						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister" data-token-key="\${item.key}"></td></tr>`;
-						webAuthnList.append(passkeyRow);
+						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
+						const $passkeyRow = $(passkeyRow);
+						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
+						$passkeyRow.find('.wa-key-name').text(item.keyName);
+						$passkeyRow.data('passkey', item);
+						return $passkeyRow;
 					});
-					
-					$("#webAuthnListSection .deregister-wa").on("click", function() {
-						const params = {
-							keyId: $(this).attr("data-token-key")
-						};
-						deregister(params);
-					});
-					
+					$('#webAuthnListSection table tbody')
+							.empty()
+							.append(`<tr><th class="section-data col1" rowspan="\${response.list.length + 1}">${m:rs('mtp-gem-messages', 'auth.webAuthnManage.availablePasskey')}<br>(${m:rs('mtp-gem-messages', 'auth.webAuthnManage.maxCount')}:&nbsp;\${response.registrationLimit})</th></tr>`)
+							.append(rows);
 					$('#noWebAuthnList').hide();
 					$('#webAuthnListSection').show();
 					$(".fixHeight").fixHeight();
@@ -176,6 +235,10 @@ $(function() {
 	$("#webAuthnRegisterSection input.register-wa").on("click", function() {
 		register();
 	});
+
+	$('#webAuthnListSection')
+			.on('click', '.deregister-wa', e => deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(e.currentTarget).closest('tr').data('passkey').key }))
+			.on('click', '.rename-wa', e => openKeyNameDialog($(e.currentTarget).closest('tr').data('passkey')));
 	
 	if (window.PublicKeyCredential) {
 		$('#noWebAuthnRegister').hide();
