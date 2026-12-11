@@ -21,6 +21,8 @@
 package org.iplass.mtp.impl.tools.tenant.create;
 
 import org.iplass.mtp.ManagerLocator;
+import org.iplass.mtp.auth.Group;
+import org.iplass.mtp.auth.User;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.GenericEntity;
@@ -70,10 +72,12 @@ public class CreateAppAdminRoleProcess extends AbstractCreateRoleProcess {
 				.getManager(EntityDefinitionManager.class);
 
 		//mtp.auth.*
-		//参照更新可能
+		//User/Groupのみ参照更新可能、それ以外は参照のみ
 		edm.definitionSummaryList("mtp.auth.", true)
 				.forEach(ed -> {
-					GenericEntity authPermission = createEntityPermission(ed.getName(), role, true, true, true, true);
+					boolean updatable = User.DEFINITION_NAME.equals(ed.getName())
+							|| Group.DEFINITION_NAME.equals(ed.getName());
+					GenericEntity authPermission = createEntityPermission(ed.getName(), role, true, updatable, updatable, updatable);
 					em.insert(authPermission);
 				});
 

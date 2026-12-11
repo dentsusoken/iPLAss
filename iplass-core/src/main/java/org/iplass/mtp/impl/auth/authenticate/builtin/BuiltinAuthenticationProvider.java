@@ -492,10 +492,13 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			//管理者権限チェック
 			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
-				//adminフラグはadminのみ設定可能
-				if (updateAdminFlag) {
-					if (!authContext.getUser()
-							.isAdmin()) {
+				//更新前後いずれかのadminフラグがtrueの場合はadminのみ可能
+				if (!authContext.getUser()
+						.isAdmin()) {
+					// 引数userは更新項目のみを持つ場合があるため更新前の値はDBから取得する
+					User beforeUser = getUserEntityFromOid(user.getOid());
+					boolean beforeAdmin = beforeUser != null && beforeUser.isAdmin();
+					if (beforeAdmin || (updateAdminFlag && user.isAdmin())) {
 						throw new NoPermissionException(
 								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
 					}
@@ -795,6 +798,16 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					// この段階でAccountが存在しないはSecurityエラー
 					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.noAccountErr"));
 				}
+				//対象adminユーザーがadminの場合は管理者もしくは、特権実行のみリセット可能
+				AuthContext authContext = AuthContext.getCurrentContext();
+				if (!authContext.isPrivileged() && !authContext.getUser()
+						.isAdmin()) {
+					User targetUser = getUserEntityFromOid(account.getOid());
+					if (targetUser != null && targetUser.isAdmin()) {
+						throw new NoPermissionException(
+								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					}
+				}
 
 				AuthenticationPolicyRuntime policy = getPolicy(account.getPolicyName());
 
@@ -819,7 +832,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 						&& ((IdPasswordCredential) credential).getPassword() != null) {
 
 					//管理者もしくは、特権実行のみリセット可能
-					AuthContext authContext = AuthContext.getCurrentContext();
 					Tenant tenant = ExecuteContext.getCurrentContext()
 							.getCurrentTenant();
 					if (!isUserAdminRole(tenant, authContext) && !authContext.isPrivileged()) {
