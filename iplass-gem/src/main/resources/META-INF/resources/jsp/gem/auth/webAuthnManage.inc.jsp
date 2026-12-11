@@ -64,7 +64,7 @@ if (isWebAuthnEnabled) {
 <label for="webAuthnKeyName">
 	<c:out value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyName')}" />
 </label>
-<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" style="width:220px;" maxlength="<%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>" />
+<input type="text" id="webAuthnKeyName" class="form-size-01 inpbr" maxlength="<%= KeyNameUpdateCommand.MAX_KEY_NAME_LENGTH %>" />
 </div>
 </fieldset>
 </div>
@@ -93,12 +93,15 @@ $(function() {
 	}).on('dialogopen', () => {
 		adjustDialogLayer($('.ui-widget-overlay'));
 		$keyNameInput.trigger('focus');
+		$keyNameInput[0].select();
 	}).bindDialogEnterKey();
 	const $dialogButtons = $keyNameDialog.dialog('widget').find('.ui-dialog-buttonset button');
 
-	function openKeyNameDialog(key, currentName) {
+	function openKeyNameDialog(key, currentName, authenticatorDisplayName) {
 		keyNameTargetKey = key;
 		$keyNameInput.val(currentName);
+		// キー名を空欄で保存すると認証器の表示名に戻る
+		$keyNameInput.attr('placeholder', authenticatorDisplayName || '');
 		$keyNameDialog.dialog('open');
 	}
 
@@ -208,7 +211,8 @@ $(function() {
 						passkeyRowEl.find('.deregister-wa').attr('data-token-key', item.key);
 						passkeyRowEl.find('.rename-wa')
 								.attr('data-token-key', item.key)
-								.attr('data-current-key-name', item.keyName);
+								.attr('data-current-key-name', item.keyName)
+								.attr('data-authenticator-display-name', item.authenticatorDisplayName);
 						return passkeyRowEl;
 					});
 					$('#webAuthnListSection table tbody')
@@ -243,7 +247,7 @@ $(function() {
 				deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(this).attr('data-token-key') });
 			})
 			.on('click', '.rename-wa', function() {
-				openKeyNameDialog($(this).attr('data-token-key'), $(this).attr('data-current-key-name'));
+				openKeyNameDialog($(this).attr('data-token-key'), $(this).attr('data-current-key-name'), $(this).attr('data-authenticator-display-name'));
 			});
 	
 	if (window.PublicKeyCredential) {
