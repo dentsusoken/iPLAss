@@ -29,4 +29,19 @@ public interface WebAuthnAuthenticatorInfo extends AuthTokenInfo {
 
 	public Timestamp getLastLoginDate();
 
+	/**
+	 * <% if (doclang == "ja") {%>
+	 * ユーザーが設定したキー名を返します。
+	 * キー名が未設定の場合は、認証器の表示名（AAGUID から自動決定された名前）を返します。
+	 * <%} else {%>
+	 * Returns the key name set by the user.
+	 * If no key name is set, returns the authenticator display name determined from its AAGUID.
+	 * <%}%>
+	 *
+	 * @return <%if (doclang == "ja") {%>キー名（未設定の場合は認証器の表示名）<%} else {%>the key name, or the authenticator display name if unset<%}%>
+	 */
+	public default String getKeyName() {
+		return getAuthenticatorDisplayName();
+	}
+
 }

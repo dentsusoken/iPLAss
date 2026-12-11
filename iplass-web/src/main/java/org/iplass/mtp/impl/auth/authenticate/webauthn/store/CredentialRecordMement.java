@@ -54,6 +54,7 @@ class CredentialRecordMement implements Serializable {
 	private byte[] authenticatorExtensions;
 
 	private String authenticatorDisplayName;
+	private String keyName;
 	private Timestamp lastLoginDate;
 
 	CredentialRecordMement() {
@@ -143,6 +144,14 @@ class CredentialRecordMement implements Serializable {
 
 	void setAuthenticatorDisplayName(String authenticatorDisplayName) {
 		this.authenticatorDisplayName = authenticatorDisplayName;
+	}
+
+	String getKeyName() {
+		return keyName;
+	}
+
+	void setKeyName(String keyName) {
+		this.keyName = keyName;
 	}
 
 	public Timestamp getLastLoginDate() {
