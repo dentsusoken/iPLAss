@@ -166,7 +166,12 @@ public class UserEntityEventListener implements EntityEventListener {
 			return;
 		}
 
-		boolean beforeAdmin = Boolean.TRUE.equals(before.getValue(User.ADMIN_FLG));
+		boolean beforeAdmin = AuthContext.doPrivileged(() -> {
+			Entity stored = org.iplass.mtp.ManagerLocator.getInstance()
+					.getManager(org.iplass.mtp.entity.EntityManager.class)
+					.load(before.getOid(), before.getVersion(), before.getDefinitionName());
+			return stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG));
+		});
 		boolean afterAdmin = uo.getUpdateProperties()
 				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
 		if (beforeAdmin || afterAdmin) {
