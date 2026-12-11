@@ -208,8 +208,7 @@ $(function() {
 						const passkeyRowEl = $(passkeyRow);
 						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
 						passkeyRowEl.find('.wa-key-name').text(item.keyName);
-						passkeyRowEl.find('.deregister-wa').attr('data-token-key', item.key);
-						passkeyRowEl.find('.rename-wa').data('passkey', item);
+						passkeyRowEl.data('passkey', item);
 						return passkeyRowEl;
 					});
 					$('#webAuthnListSection table tbody')
@@ -240,12 +239,8 @@ $(function() {
 	});
 
 	$('#webAuthnListSection')
-			.on('click', '.deregister-wa', function() {
-				deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(this).attr('data-token-key') });
-			})
-			.on('click', '.rename-wa', function() {
-				openKeyNameDialog($(this).data('passkey'));
-			});
+			.on('click', '.deregister-wa', e => deregister({ <%=DeregistrationCommand.PARAM_KEY_ID%>: $(e.currentTarget).closest('tr').data('passkey').key }))
+			.on('click', '.rename-wa', e => openKeyNameDialog($(e.currentTarget).closest('tr').data('passkey')));
 	
 	if (window.PublicKeyCredential) {
 		$('#noWebAuthnRegister').hide();
