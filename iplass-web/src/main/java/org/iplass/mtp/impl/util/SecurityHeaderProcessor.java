@@ -20,10 +20,12 @@
 package org.iplass.mtp.impl.util;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,15 +41,14 @@ import org.slf4j.LoggerFactory;
 public class SecurityHeaderProcessor {
 	/** Content-Security-Policy ヘッダーデフォルト値 */
 	public static final String DEFAULT_CONTENT_SECURITY_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
-
 	/** X-Content-Type-Options ヘッダーデフォルト値 */
-	private static final String DEFAULT_X_CONTENT_TYPE_OPTIONS = "nosniff";
+	private static final String NOSNIFF = "nosniff";
 	/** Content-Security-Policy ヘッダー名 */
 	private static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
 	/** X-Content-Type-Options ヘッダー名 */
 	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
 	/** CSPディレクティブ内にsandboxが存在するか確認するパターン */
-	private static final Pattern CSP_EXISTS_SANDBOX_DIRECTIVE = Pattern.compile("(?:^|[;,])\\s*sandbox(?:\\s|;|,|$)", Pattern.CASE_INSENSITIVE);
+	private static final Pattern SANDBOX_DIRECTIVE_PATTERN = Pattern.compile("(?:^|[;,])\\s*sandbox(?:\\s|;|,|$)", Pattern.CASE_INSENSITIVE);
 
 	private static final Logger LOG = LoggerFactory.getLogger(SecurityHeaderProcessor.class);
 
@@ -81,12 +82,15 @@ public class SecurityHeaderProcessor {
 	 *
 	 * @param enableSecurityHeaders セキュリティヘッダー設定を有効にするかどうか
 	 * @param defaultContentSecurityPolicy Content-Security-Policy ヘッダーのデフォルト値
-	 * @param excludedContentTypes 除外するコンテンツタイプのセット
+	 * @param excludedContentTypesList 除外するコンテンツタイプのリスト
 	 */
-	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, Set<String> excludedContentTypes) {
+	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, List<String> excludedContentTypesList) {
 		this.enableSecurityHeaders = enableSecurityHeaders;
 		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : DEFAULT_CONTENT_SECURITY_POLICY;
-		this.excludedContentTypes = excludedContentTypes != null ? excludedContentTypes : Collections.emptySet();
+		this.excludedContentTypes = excludedContentTypesList != null ? excludedContentTypesList.stream()
+				.filter(v -> v != null && !v.isBlank())
+				.map(SecurityHeaderProcessor::toMimeType)
+				.collect(Collectors.toSet()) : Collections.emptySet();
 	}
 
 	/**
@@ -109,15 +113,11 @@ public class SecurityHeaderProcessor {
 			return;
 		}
 
-		var contentTypeString = contentType != null ? toMimeType(contentType) : null;
-
-		var useContentSecurityPolicy = !(skipDefaultCsp
-				|| (contentTypeString != null && excludedContentTypes.contains(contentTypeString.toLowerCase(Locale.ROOT))));
-
-		if (useContentSecurityPolicy) {
+		if (!(skipDefaultCsp || (contentType != null && excludedContentTypes.contains(toMimeType(contentType))))) {
 			addHeader.accept(CONTENT_SECURITY_POLICY, defaultContentSecurityPolicy);
 		}
-		setHeader.accept(X_CONTENT_TYPE_OPTIONS, DEFAULT_X_CONTENT_TYPE_OPTIONS);
+
+		setHeader.accept(X_CONTENT_TYPE_OPTIONS, NOSNIFF);
 	}
 
 	/**
@@ -134,14 +134,22 @@ public class SecurityHeaderProcessor {
 			return;
 		}
 
-		var matcher = CSP_EXISTS_SANDBOX_DIRECTIVE.matcher(defaultContentSecurityPolicy);
-		if (!matcher.find()) {
+		if (!SANDBOX_DIRECTIVE_PATTERN.matcher(defaultContentSecurityPolicy)
+				.find()) {
 			LOG.warn(
 					"The Content-Security-Policy setting for the `{}` property of the `{}` class is either not configured or does not contain the `sandbox` setting. (Configuration value: '{}')",
 					propertyName, clazz.getSimpleName(), defaultContentSecurityPolicy);
 		}
 	}
 
+	/**
+	 * コンテンツタイプのパラメータを除いた小文字のMIME Typeを返す
+	 * <p>
+	 * 例： text/html; charset=UTF-8 → text/html
+	 * </p>
+	 * @param contentType コンテンツタイプ
+	 * @return パラメータを除いた小文字のMIME Type
+	 */
 	private static String toMimeType(String contentType) {
 		return contentType.split(";", 2)[0].strip()
 				.toLowerCase(Locale.ROOT);

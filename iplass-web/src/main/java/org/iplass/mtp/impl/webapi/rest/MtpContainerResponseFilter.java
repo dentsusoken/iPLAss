@@ -59,10 +59,10 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 	private void setSecurityHeader(WebApiRuntime runtime, ContainerResponseContext responseContext) {
 		var headers = responseContext.getHeaders();
 
-		var ignoreDefaultCSP = runtime != null && runtime.getMetaData()
+		var skipDefaultCsp = runtime != null && runtime.getMetaData()
 				.isUseCustomContentSecurityPolicy();
 
-		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), ignoreDefaultCSP, (key, value) -> {
+		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), skipDefaultCsp, (key, value) -> {
 			headers.keySet()
 					.removeIf(key::equalsIgnoreCase);
 			headers.add(key, value);

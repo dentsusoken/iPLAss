@@ -393,7 +393,6 @@ public class WebApiEditPane extends MetaDataMainEditPane {
 			boolean oauthValidate = oauthAttributePane.validate();
 			boolean commandValidate = commandConfigPane.validate();
 			boolean paramMapValidate = webApiParamMapPane.validate();
-
 			if (!commonValidate || !attrValidate || !restrictionValidate || !corsValidate || !oauthValidate || !commandValidate || !paramMapValidate) {
 				return;
 			}

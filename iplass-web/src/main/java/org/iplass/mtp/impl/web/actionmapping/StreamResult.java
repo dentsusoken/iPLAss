@@ -194,8 +194,7 @@ public class StreamResult extends Result {
 		public void finallyProcess(WebRequestStack requestContext) {
 			RequestContext cmdRequestContext = requestContext.getRequestContext();
 			Object bin = cmdRequestContext.getAttribute(inputStreamAttributeName);
-			if (bin != null && bin instanceof InputStream) {
-				InputStream is = (InputStream) bin;
+			if (bin != null && bin instanceof InputStream is) {
 				try {
 					is.close();
 				} catch (IOException e) {
@@ -219,13 +218,13 @@ public class StreamResult extends Result {
 			String contentType = (String) cmdRequestContext.getAttribute(contentTypeAttributeName);
 			Lob binData = null;
 			Number size = (Number) cmdRequestContext.getAttribute(contentLengthAttributeName);
-			if (bin instanceof InputStream) {
-				is = (InputStream) bin;
-			} else if (bin instanceof byte[]) {
-				is = new ByteArrayInputStream((byte[]) bin);
-			} else if (bin instanceof BinaryReference) {
+			if (bin instanceof InputStream inputStreamBin) {
+				is = inputStreamBin;
+			} else if (bin instanceof byte[] bytesBin) {
+				is = new ByteArrayInputStream(bytesBin);
+			} else if (bin instanceof BinaryReference binaryReference) {
 				binData = LobHandler.getInstance(BinaryType.LOB_STORE_NAME)
-						.getBinaryData(((BinaryReference) bin).getLobId());
+						.getBinaryData(binaryReference.getLobId());
 				is = binData.getBinaryInputStream();
 				if (contentType == null) {
 					contentType = binData.getType();
@@ -281,22 +280,22 @@ public class StreamResult extends Result {
 					start = System.currentTimeMillis();
 				}
 
-				var webFrontendService = ServiceRegistry.getRegistry()
-						.getService(WebFrontendService.class);
-				webFrontendService.setSecurityHeadersInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
+				ServiceRegistry.getRegistry()
+						.getService(WebFrontendService.class)
+						.setSecurityHeadersInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
 
 				OutputStream os = requestContext.getResponse()
 						.getOutputStream();
 				//OutputStreamを使っていることをマーク（一度つかったら、getWriter()使えない。）
 				cmdRequestContext.setAttribute(WebRequestContext.MARK_USE_OUTPUT_STREAM, WebRequestContext.MARK_USE_OUTPUT_STREAM);
 
-				if (bin instanceof ResultStreamWriter) {
+				if (bin instanceof ResultStreamWriter resultStreamWriter) {
 					try {
-						((ResultStreamWriter) bin).write(os);
+						resultStreamWriter.write(os);
 						os.flush();
 					} finally {
 						if (logger.isDebugEnabled()) {
-							logger.debug("stream download done.time:" + (System.currentTimeMillis() - start));
+							logger.debug("stream download done.time:{}", (System.currentTimeMillis() - start));
 						}
 					}
 				} else {
@@ -309,7 +308,7 @@ public class StreamResult extends Result {
 						RangeHeader.writeResponseBody(is, os, range);
 					} finally {
 						if (logger.isDebugEnabled()) {
-							logger.debug("stream download done.time:" + (System.currentTimeMillis() - start));
+							logger.debug("stream download done.time:{}", (System.currentTimeMillis() - start));
 						}
 					}
 
@@ -319,7 +318,7 @@ public class StreamResult extends Result {
 					try {
 						is.close();
 					} catch (IOException e) {
-						logger.warn("can not close inputstream resource:" + is, e);
+						logger.warn("can not close inputstream resource:{}", is, e);
 					}
 				}
 			}

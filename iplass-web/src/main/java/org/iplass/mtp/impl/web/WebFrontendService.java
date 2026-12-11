@@ -24,11 +24,9 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.iplass.mtp.impl.util.SecurityHeaderProcessor;
 import org.iplass.mtp.impl.web.RequestPath.PathType;
@@ -445,15 +443,8 @@ public class WebFrontendService implements Service {
 		}
 
 		var enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", Boolean.class, true);
-		var streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class,
-				SecurityHeaderProcessor.DEFAULT_CONTENT_SECURITY_POLICY);
-		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
-				List.of());
-		var contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
-				.map(String::trim)
-				.map(v -> v.toLowerCase(Locale.ROOT))
-				.collect(Collectors.toSet());
-
+		var streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class);
+		var contentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class);
 		this.streamResultSecurityHeaderProcessor = new SecurityHeaderProcessor(
 				enableStreamResultSecurityHeaders,
 				streamResultContentSecurityPolicy,
@@ -604,10 +595,10 @@ public class WebFrontendService implements Service {
 	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
 	 * </p>
 	 * @param contentType 当該StreamのContent-Type
-	 * @param forceIgnoreDefaultCSP 無条件で既定のCSPを設定しません
+	 * @param skipDefaultCsp デフォルトのContent-Security-Policyヘッダーを設定しない場合はtrue
 	 * @param response レスポンスインスタンス
 	 */
-	public void setSecurityHeadersInStreamResult(String contentType, boolean forceIgnoreDefaultCSP, HttpServletResponse response) {
-		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, forceIgnoreDefaultCSP, response::setHeader, response::addHeader);
+	public void setSecurityHeadersInStreamResult(String contentType, boolean skipDefaultCsp, HttpServletResponse response) {
+		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, skipDefaultCsp, response::setHeader, response::addHeader);
 	}
 }

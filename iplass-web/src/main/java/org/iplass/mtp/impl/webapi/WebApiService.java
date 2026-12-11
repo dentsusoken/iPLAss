@@ -22,11 +22,9 @@ package org.iplass.mtp.impl.webapi;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.definition.TypedDefinitionManager;
@@ -124,14 +122,8 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				: null;
 
 		var enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", Boolean.class, true);
-		var defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
-				SecurityHeaderProcessor.DEFAULT_CONTENT_SECURITY_POLICY);
-		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
-				List.of());
-		var contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
-				.map(String::trim)
-				.map(v -> v.toLowerCase(Locale.ROOT))
-				.collect(Collectors.toSet());
+		var defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class);
+		var contentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class);
 
 		this.defaultSecurityHeaderProcessor = new SecurityHeaderProcessor(
 				enableDefaultSecurityHeaders,
@@ -250,13 +242,13 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 	 * 本サービスのプロパティenableDefaultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
 	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
 	 * </p>
-	 * @param mediaType レスポンスのコンテンツタイプ
+	 * @param contentType レスポンスのコンテンツタイプ
 	 * @param skipDefaultCsp デフォルトのContent-Security-Policyヘッダーを設定しない場合はtrue
 	 * @param setHeaderMethod ヘッダーを設定する BiConsumer
 	 * @param addHeaderMethod ヘッダーを追加する BiConsumer
 	 */
-	public void setSecurityHeaders(String mediaType, boolean skipDefaultCsp, BiConsumer<String, String> setHeaderMethod,
+	public void setSecurityHeaders(String contentType, boolean skipDefaultCsp, BiConsumer<String, String> setHeaderMethod,
 			BiConsumer<String, String> addHeaderMethod) {
-		defaultSecurityHeaderProcessor.setSecurityHeaders(mediaType, skipDefaultCsp, setHeaderMethod, addHeaderMethod);
+		defaultSecurityHeaderProcessor.setSecurityHeaders(contentType, skipDefaultCsp, setHeaderMethod, addHeaderMethod);
 	}
 }

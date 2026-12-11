@@ -89,9 +89,9 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 		acceptRangesField = new CheckboxItem("acceptRanges", "Accept Ranges");
 		SmartGWTUtil.addHoverToFormItem(acceptRangesField,
 				AdminClientMessageUtil.getString("ui_metadata_action_StreamResultEditPane_acceptRangesTooltip"));
-		useCustomContentSecurityPolicyField = new CheckboxItem("useCustomContentSecurityPolicyField", "Use Custom Content-Security-Policy");
+		useCustomContentSecurityPolicyField = new CheckboxItem("useCustomContentSecurityPolicy", "Use Custom Content-Security-Policy");
 		SmartGWTUtil.addHoverToFormItem(useCustomContentSecurityPolicyField,
-				AdminClientMessageUtil.getString("ui_metadata_action_StreamResultEditPane_useCustomContentSecurityPolicyFieldTooltip"));
+				AdminClientMessageUtil.getString("ui_metadata_action_StreamResultEditPane_useCustomContentSecurityPolicyTooltip"));
 
 		form.setItems(streamAttributeNameField, contentTypeAttributeNameField, contentLengthAttributeNameField, acceptRangesField,
 				useCustomContentSecurityPolicyField);
@@ -106,7 +106,7 @@ public class StreamResultEditPane extends ResultTypeEditPane {
 		contentDispositionTypeField = new MtpSelectItem();
 		contentDispositionTypeField.setTitle("Content Disposition Type");
 
-		LinkedHashMap<String, String> contentDispositionTypeMap = new LinkedHashMap<String, String>();
+		LinkedHashMap<String, String> contentDispositionTypeMap = new LinkedHashMap<>();
 		contentDispositionTypeMap.put("", "Default");
 		contentDispositionTypeMap.put(ContentDispositionType.ATTACHMENT.name(), "Attachment");
 		contentDispositionTypeMap.put(ContentDispositionType.INLINE.name(), "Inline");
