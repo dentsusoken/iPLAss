@@ -24,7 +24,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -35,8 +34,7 @@ import org.iplass.mtp.impl.definition.AbstractTypedMetaDataService;
 import org.iplass.mtp.impl.definition.DefinitionMetaDataTypeMap;
 import org.iplass.mtp.impl.definition.DefinitionNameChecker;
 import org.iplass.mtp.impl.metadata.MetaDataContext;
-import org.iplass.mtp.impl.util.SecurityHeaderUtil;
-import org.iplass.mtp.impl.util.SecurityHeaderUtil.SecurityHeaderConfig;
+import org.iplass.mtp.impl.util.SecurityHeaderProcessor;
 import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
@@ -45,6 +43,8 @@ import org.iplass.mtp.webapi.definition.WebApiDefinition;
 import org.iplass.mtp.webapi.definition.WebApiDefinitionManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import jakarta.ws.rs.core.MediaType;
 
 /**
  * WebAPIサービス
@@ -92,9 +92,7 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 	/** バイナリファイルアップロード時に受け入れ可能な MIME Type 正規表現パターン */
 	private Pattern acceptMimeTypesPatternInBinaryApi;
 
-	private boolean enableDefaultSecurityHeaders;
-	private String defaultContentSecurityPolicy;
-	private Set<String> contentSecurityPolicyExcludedContentTypes;
+	private SecurityHeaderProcessor defaultSecurityHeaderProcessor;
 
 	public static String getFixedPath() {
 		return WEB_API_META_PATH;
@@ -133,18 +131,24 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				: null;
 
 		// WebApi における CSP 設定を判断する為の設定値
-		this.enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", Boolean.class, true);
-		this.defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
-				SecurityHeaderUtil.DEFAULT_CONTENT_SECURITY_POLICY);
+		var enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", Boolean.class, true);
+		var defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class,
+				SecurityHeaderProcessor.DEFAULT_CONTENT_SECURITY_POLICY);
 		List<String> originContentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class,
 				List.of());
-		contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
+		var contentSecurityPolicyExcludedContentTypes = originContentSecurityPolicyExcludedContentTypes.stream()
+				.map(String::trim)
 				.map(v -> v.toLowerCase(Locale.ROOT))
 				.collect(Collectors.toSet());
-		// 設定値の検査
-		if (enableDefaultSecurityHeaders) {
-			SecurityHeaderUtil.checkContentSecurityPolicy(defaultContentSecurityPolicy, WebApiService.class, "defaultContentSecurityPolicy");
-		}
+
+		var securityHeaderProcessorConfig = new SecurityHeaderProcessor.Config.Builder()
+				.enableSecurityHeaders(enableDefaultSecurityHeaders)
+				.defaultContentSecurityPolicy(defaultContentSecurityPolicy)
+				.excludedContentTypes(contentSecurityPolicyExcludedContentTypes)
+				.build();
+
+		this.defaultSecurityHeaderProcessor = new SecurityHeaderProcessor(securityHeaderProcessorConfig);
+		defaultSecurityHeaderProcessor.checkContentSecurityPolicy(WebApiService.class, "defaultContentSecurityPolicy");
 	}
 
 	public boolean isEnableDefinitionApi() {
@@ -251,18 +255,9 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		return 500;
 	}
 
-	public void setSecurityHeader(String contentType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod,
+	public void setSecurityHeader(MediaType mediaType, boolean forceIgnoreDefaultCSP, BiConsumer<String, String> setHeaderMethod,
 			BiConsumer<String, String> addHeaderMethod) {
-		if (!enableDefaultSecurityHeaders) {
-			return;
-		}
 
-		var useContentSecurityPolicy = !(forceIgnoreDefaultCSP
-				|| (StringUtil.isNotEmpty(contentType) && contentSecurityPolicyExcludedContentTypes.contains(contentType.toLowerCase(Locale.ROOT))));
-
-		var headerValue = new SecurityHeaderConfig()
-				.useContentSecurityPolicy(useContentSecurityPolicy)
-				.contentSecurityPolicy(defaultContentSecurityPolicy);
-		SecurityHeaderUtil.setSecurityHeader(headerValue, setHeaderMethod, addHeaderMethod);
+		defaultSecurityHeaderProcessor.setSecurityHeaders(mediaType, forceIgnoreDefaultCSP, setHeaderMethod, addHeaderMethod);
 	}
 }

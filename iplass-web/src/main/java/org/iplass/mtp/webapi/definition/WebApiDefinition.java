@@ -625,12 +625,12 @@ public class WebApiDefinition implements Definition {
 	 * <p>
 	 * If true, the framework does not add the default Content-Security-Policy header.<br>
 	 * If the command has set a CSP header, that policy will be applied.<br>
-	 * If false, the default CSP header will be added. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
+	 * If false, the default CSP header may be added. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
 	 * If the command has set its own CSP header, the default CSP will be added without replacing that header, and both policies will be applied.<br>
 	 * The default value is false.
 	 * </p>
 	 * <p>
-	 * If true, if the command does not set a CSP, the framework will not add a CSP header.<br>
+	 * If true and the command does not set a CSP, the framework will not add a CSP header.<br>
 	 * If you are returning untrusted content, such as uploaded files, please set an appropriate CSP (such as sandbox) in the command.
 	 * </p>
 	 * <% } %>

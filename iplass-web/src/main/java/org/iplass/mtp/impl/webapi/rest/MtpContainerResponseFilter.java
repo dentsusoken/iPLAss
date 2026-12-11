@@ -62,15 +62,13 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 		var ignoreDefaultCSP = runtime != null && runtime.getMetaData()
 				.isUseCustomContentSecurityPolicy();
 
-		var mediaType = responseContext.getMediaType();
-		var contentTypeString = mediaType != null ? mediaType.getType() + "/" + mediaType.getSubtype() : null;
-
-		webApiService.setSecurityHeader(contentTypeString, ignoreDefaultCSP, (key, value) -> {
-			var keyHeader = headers.keySet()
+		webApiService.setSecurityHeader(responseContext.getMediaType(), ignoreDefaultCSP, (key, value) -> {
+			var keyHeaders = headers.keySet()
 					.stream()
 					.filter(k -> k.equalsIgnoreCase(key))
-					.findFirst();
-			keyHeader.ifPresent(k -> headers.remove(k));
+					.toList();
+			keyHeaders.stream()
+					.forEach(k -> headers.remove(k));
 			headers.add(key, value);
 		}, headers::add);
 	}

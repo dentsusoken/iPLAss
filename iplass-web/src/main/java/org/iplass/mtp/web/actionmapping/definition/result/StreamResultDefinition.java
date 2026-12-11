@@ -161,7 +161,7 @@ public class StreamResultDefinition extends ResultDefinition {
 	 * See the description of {@link #setUseCustomContentSecurityPolicy(boolean)} for the behavior of the setting value.
 	 * </p>
 	 * <% } %>
-	 * @return <% if (doclang == "ja") {%>カスタマイズされたセキュリティヘッダーを利用するか否か<% } else { %>Whether to use a customized security header or not<% } %>
+	 * @return <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用するか否か<% } else { %>Set true to use a customized CSP header<% } %>
 	 */
 	public boolean isUseCustomContentSecurityPolicy() {
 		return useCustomContentSecurityPolicy;
@@ -184,15 +184,14 @@ public class StreamResultDefinition extends ResultDefinition {
 	 * <% } else { %>
 	 * Set whether to use a customized CSP header or not.
 	 * <p>
-	 * If true, the framework will not add the default Content-Security-Policy header.<
-	 * br>
+	 * If true, the framework will not add the default Content-Security-Policy header.<br>
 	 * If the command has set a CSP header, that policy will be applied.<br>
-	 * If false, it will be subject to the default CSP header. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
+	 * If false, the default CSP header may be added. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
 	 * If the command has set its own CSP header, the default CSP will be added without replacing that header, and both policies will be applied.<br>
 	 * The default value is false.
 	 * </p>
 	 * <p>
-	 * If true, if the command does not set a CSP, the framework will not add a CSP. If you are returning untrusted content such as uploaded files, please set an appropriate CSP (such as sandbox) in the command.
+	 * If true and the command does not set a CSP, the framework will not add a CSP. If you are returning untrusted content such as uploaded files, please set an appropriate CSP (such as sandbox) in the command.
 	 * </p>
 	 * <% } %>
 	 *
