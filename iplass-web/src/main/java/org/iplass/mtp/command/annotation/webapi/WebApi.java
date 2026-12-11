@@ -169,6 +169,14 @@ public @interface WebApi {
 	String responseType() default "";
 
 	/**
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * <p>
+	 * 設定値の動作は {@link org.iplass.mtp.webapi.definition.WebApiDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
+	 * </p>
+	 */
+	boolean useCustomContentSecurityPolicy() default false;
+
+	/**
 	 * スタブレスポンスを返却するかどうか。
 	 * <p>
 	 * true を設定するとスタブレスポンスを返却します。デフォルトの設定値は false です。<br>

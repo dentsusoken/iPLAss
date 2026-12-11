@@ -133,6 +133,14 @@ public @interface Result {
 	boolean acceptRanges() default false;
 
 	/**
+	 * type=STREAMの場合のみ有効です。<br>
+	 * <p>
+	 * 設定値の動作は {@link org.iplass.mtp.web.actionmapping.definition.result.StreamResultDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
+	 * </p>
+	 */
+	boolean useCustomContentSecurityPolicy() default false;
+
+	/**
 	 * type=REDIRECTの場合のみ有効です。
 	 * 外部サイトへのリダイレクトを許可するかどうかのフラグです。
 	 * trueで外部サイトへリダイレクト許可となります。

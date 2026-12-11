@@ -25,8 +25,10 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
+import org.iplass.mtp.impl.util.SecurityHeaderProcessor;
 import org.iplass.mtp.impl.web.RequestPath.PathType;
 import org.iplass.mtp.impl.web.fileupload.DefaultFileTypeDetector;
 import org.iplass.mtp.impl.web.fileupload.FileScanner;
@@ -45,6 +47,8 @@ import org.iplass.mtp.web.actionmapping.definition.ClientCacheType;
 import org.iplass.mtp.webapi.definition.CacheControlType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 /**
  * Webアプリケーション全般の動作を管理するサービス
@@ -156,6 +160,8 @@ public class WebFrontendService implements Service {
 	private long maxMultipartParameterCount;
 
 	private Map<String, MdcValueResolver> mdc;
+
+	private SecurityHeaderProcessor streamResultSecurityHeaderProcessor;
 
 	public Map<String, MdcValueResolver> getMdc() {
 		return mdc;
@@ -435,6 +441,15 @@ public class WebFrontendService implements Service {
 				}
 			}
 		}
+
+		var enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", Boolean.class, true);
+		var streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class);
+		var contentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class);
+		this.streamResultSecurityHeaderProcessor = new SecurityHeaderProcessor(
+				enableStreamResultSecurityHeaders,
+				streamResultContentSecurityPolicy,
+				contentSecurityPolicyExcludedContentTypes);
+		streamResultSecurityHeaderProcessor.checkContentSecurityPolicy(WebFrontendService.class, "streamResultContentSecurityPolicy");
 	}
 
 	private RequestRestriction createDefaultRequestRestriction(Config config) {
@@ -570,5 +585,20 @@ public class WebFrontendService implements Service {
 	 */
 	public long getMaxMultipartParameterCount() {
 		return maxMultipartParameterCount;
+	}
+
+	/**
+	 * 既定のセキュリティヘッダーを付与します。
+	 * <p>
+	 * 本メソッドは、{@link org.iplass.mtp.impl.web.actionmapping.StreamResult} から利用されることを想定しています。<br>
+	 * 本サービスのプロパティenableStreamResultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
+	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
+	 * </p>
+	 * @param contentType 当該StreamのContent-Type
+	 * @param skipDefaultCsp デフォルトのContent-Security-Policyヘッダーを設定しない場合はtrue
+	 * @param response レスポンスインスタンス
+	 */
+	public void setSecurityHeadersInStreamResult(String contentType, boolean skipDefaultCsp, HttpServletResponse response) {
+		streamResultSecurityHeaderProcessor.setSecurityHeaders(contentType, skipDefaultCsp, response::setHeader, response::addHeader);
 	}
 }
