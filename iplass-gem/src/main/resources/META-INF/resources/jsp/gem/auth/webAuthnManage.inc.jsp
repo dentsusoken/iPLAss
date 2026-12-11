@@ -87,9 +87,7 @@ $(function() {
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameCancel'))}",
 			click: () => $keyNameDialog.dialog('close')
 		}],
-		close: () => {
-			keyNameTargetKey = null;
-		}
+		close: () => keyNameTargetKey = null
 	}).on('dialogopen', () => {
 		adjustDialogLayer($('.ui-widget-overlay'));
 		$keyNameInput.trigger('focus');
@@ -205,11 +203,11 @@ $(function() {
 							passkeyRow += `<br>${m:rs('mtp-gem-messages', 'auth.webAuthnManage.lastLoginDate')}&nbsp;\${dateUtil.format(item.lastLoginDate, datetimeFormat)}`;
 						}
 						passkeyRow += `</td><td class="section-data col1"><input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameEdit')}" class="gr-btn rename-wa" name="rename"/>&nbsp;<input type="button" value="${m:rs('mtp-gem-messages', 'auth.webAuthnManage.delete')}" class="gr-btn deregister-wa" name="deregister"></td></tr>`;
-						const passkeyRowEl = $(passkeyRow);
+						const $passkeyRowEl = $(passkeyRow);
 						// キー名はユーザー入力のため、HTML 文字列連結ではなく text() で挿入する
-						passkeyRowEl.find('.wa-key-name').text(item.keyName);
-						passkeyRowEl.data('passkey', item);
-						return passkeyRowEl;
+						$passkeyRowEl.find('.wa-key-name').text(item.keyName);
+						$passkeyRowEl.data('passkey', item);
+						return $passkeyRowEl;
 					});
 					$('#webAuthnListSection table tbody')
 							.empty()
