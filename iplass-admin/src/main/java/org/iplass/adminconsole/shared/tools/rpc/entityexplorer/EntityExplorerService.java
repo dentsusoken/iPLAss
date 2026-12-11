@@ -217,14 +217,14 @@ public interface EntityExplorerService extends XsrfProtectedService, EntityDataT
 
 	public boolean isUseFulltextSearch(int tenantId);
 
-	public List<RecycleBinEntityInfo> getRecycleBinInfoList(int tenantId, Timestamp ts, boolean isGetCount);
+	public List<RecycleBinEntityInfo> getRecycleBinInfoList(int tenantId, Timestamp from, Timestamp to, boolean isGetCount);
 
-	public List<RecycleBinDataInfo> getRecycleBinDataList(int tenantId, String defName, Timestamp ts);
+	public List<RecycleBinDataInfo> getRecycleBinDataList(int tenantId, String defName, Timestamp from, Timestamp to);
 
 	public List<String> purgeRecycleBinData(int tenantId, String defName, List<Long> recycleBinIds);
 
 	public List<String> restoreRecycleBinData(int tenantId, String defName, List<Long> recycleBinIds);
 
-	public List<String> cleanRecycleBin(int tenantId, String defName, Timestamp ts);
+	public List<String> cleanRecycleBin(int tenantId, String defName, Timestamp from, Timestamp to);
 
 }

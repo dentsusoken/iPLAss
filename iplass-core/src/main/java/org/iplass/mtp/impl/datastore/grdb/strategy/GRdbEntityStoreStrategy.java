@@ -1207,6 +1207,23 @@ public class GRdbEntityStoreStrategy implements EntityStoreStrategy {
 	}
 
 	@Override
+	public int countRecycleBin(EntityContext context, EntityHandler handler, Timestamp from, Timestamp to) {
+		SqlExecuter<Integer> exec = new SqlExecuter<Integer>() {
+			@Override
+			public Integer logic() throws SQLException {
+				String sql = recycleBinSql.searchRB(context.getTenantId(handler), handler, null, from, to, rdb);
+				sql = recycleBinSql.count(sql);
+				try (ResultSet rs = getStatement().executeQuery(sql)) {
+					rs.next();
+					return rs.getInt(1);
+				}
+			}
+		};
+
+		return exec.execute(rdb, false);
+	}
+
+	@Override
 	public String newOid(final EntityContext context, final EntityHandler handler) {
 		return Long.toString(counterService.increment(context.getTenantId(handler), COUNTER_SERVICE_INC_KEY, 1));
 	}

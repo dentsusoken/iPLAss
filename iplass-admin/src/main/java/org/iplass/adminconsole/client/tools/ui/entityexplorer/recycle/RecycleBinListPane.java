@@ -24,7 +24,7 @@ import com.smartgwt.client.widgets.Label;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.fields.CheckboxItem;
-import com.smartgwt.client.widgets.form.fields.DateItem;
+import com.smartgwt.client.widgets.form.fields.DateTimeItem;
 import com.smartgwt.client.widgets.form.fields.events.ChangedEvent;
 import com.smartgwt.client.widgets.form.fields.events.ChangedHandler;
 import com.smartgwt.client.widgets.grid.ListGrid;
@@ -46,7 +46,8 @@ public class RecycleBinListPane extends VLayout {
 	private static final String REFRESH_ICON = "[SKIN]/actions/refresh.png";
 	private static final String ERROR_ICON = "[SKINIMG]/actions/exclamation.png";
 
-	private final DateItem purgeTargetDateItem;
+	private final DateTimeItem purgeTargetFromItem;
+	private final DateTimeItem purgeTargetToItem;
 	private final CheckboxItem showCountItem;
 	private final Label countLabel;
 	private final ListGrid grid;
@@ -63,11 +64,17 @@ public class RecycleBinListPane extends VLayout {
 		toolStrip.setMembersMargin(5);
 		toolStrip.setAlign(VerticalAlignment.BOTTOM);
 
-		purgeTargetDateItem = SmartGWTUtil.createDateItem();
-		purgeTargetDateItem.setValue(new Timestamp(System.currentTimeMillis()));
-		purgeTargetDateItem.setTitle("Purge target date (To)");
-		purgeTargetDateItem.setWrapTitle(false);
-		toolStrip.addFormItem(purgeTargetDateItem);
+		purgeTargetFromItem = SmartGWTUtil.createDateTimeItem();
+		purgeTargetFromItem.setTitle("Purge target date (From)");
+		purgeTargetFromItem.setWrapTitle(false);
+		toolStrip.addFormItem(purgeTargetFromItem);
+
+		purgeTargetToItem = SmartGWTUtil.createDateTimeItem();
+		Date now = new Date();
+		purgeTargetToItem.setValue(SmartGWTUtil.getDateTimeValue(now, now, false, "00:00", "00", "000"));
+		purgeTargetToItem.setTitle("(To)");
+		purgeTargetToItem.setWrapTitle(false);
+		toolStrip.addFormItem(purgeTargetToItem);
 
 		final ToolStripButton cleanButton = new ToolStripButton();
 		cleanButton.setIcon(CLEAN_ICON);
@@ -183,15 +190,19 @@ public class RecycleBinListPane extends VLayout {
 					return;
 				}
 
-				Date purgeTimeDate = getPurgeTargetDate();
-				if (purgeTimeDate == null) {
-					SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "specifyPurgeTargetDate"));
+				if (!isPurgeTargetDateInputValid()) {
+					return;
+				}
+
+				Timestamp from = getPurgeTargetFrom();
+				Timestamp to = getPurgeTargetTo();
+				if (!isPurgeTargetRangeValid(from, to)) {
 					return;
 				}
 
 				String entityName = event.getRecord()
 						.getAttributeAsString(RecycleBinEntityInfoDS.FIELD_NAME.NAME.name());
-				mainPane.showDataListPane(entityName, purgeTimeDate);
+				mainPane.showDataListPane(entityName, from, to);
 			}
 		});
 		grid.setShowResizeBar(true); // リサイズ可能
@@ -247,12 +258,15 @@ public class RecycleBinListPane extends VLayout {
 			defNames.add(record.getAttributeAsString(RecycleBinEntityInfoDS.FIELD_NAME.NAME.name()));
 		}
 
-		Date purgeTimeDate = SmartGWTUtil.getDateTimeValue(purgeTargetDateItem.getValueAsDate(), null, false, "00:00", "00", "000");
-		if (purgeTimeDate == null) {
-			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "specifyPurgeTargetDate"));
+		if (!isPurgeTargetDateInputValid()) {
 			return;
 		}
-		final Timestamp ts = new Timestamp(getPurgeTargetCutoff(purgeTimeDate).getTime());
+
+		Timestamp from = getPurgeTargetFrom();
+		Timestamp to = getPurgeTargetTo();
+		if (!isPurgeTargetRangeValid(from, to)) {
+			return;
+		}
 
 		SC.ask(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "confirmTitle"), AdminClientMessageUtil.getString(RESOURCE_PREFIX + "cleanConfirm"),
 				new BooleanCallback() {
@@ -261,7 +275,7 @@ public class RecycleBinListPane extends VLayout {
 					public void execute(Boolean value) {
 
 						if (value) {
-							RecycleBinCleanProgressDialog dialog = new RecycleBinCleanProgressDialog(RecycleBinListPane.this, defNames, ts);
+							RecycleBinCleanProgressDialog dialog = new RecycleBinCleanProgressDialog(RecycleBinListPane.this, defNames, from, to);
 							dialog.show();
 						}
 					}
@@ -270,17 +284,20 @@ public class RecycleBinListPane extends VLayout {
 
 	private void refreshGrid() {
 
-		Date purgeTimeDate = getPurgeTargetDate();
-		if (purgeTimeDate == null) {
-			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "specifyPurgeTargetDate"));
+		if (!isPurgeTargetDateInputValid()) {
+			return;
+		}
+
+		Timestamp from = getPurgeTargetFrom();
+		Timestamp to = getPurgeTargetTo();
+		if (!isPurgeTargetRangeValid(from, to)) {
 			return;
 		}
 
 		startClean();
 
-		Timestamp ts = new Timestamp(getPurgeTargetCutoff(purgeTimeDate).getTime());
 		boolean isGetDataCount = showCountItem.getValueAsBoolean();
-		RecycleBinEntityInfoDS ds = RecycleBinEntityInfoDS.getInstance(ts, isGetDataCount);
+		RecycleBinEntityInfoDS ds = RecycleBinEntityInfoDS.getInstance(from, to, isGetDataCount);
 		grid.setDataSource(ds);
 
 		// （参考）setFieldsは、setDataSource後に指定しないと効かない
@@ -300,14 +317,46 @@ public class RecycleBinListPane extends VLayout {
 		grid.fetchData();
 	}
 
-	private Date getPurgeTargetDate() {
-		return SmartGWTUtil.getDateTimeValue(purgeTargetDateItem.getValueAsDate(), null, false, "00:00", "00", "000");
+	private Timestamp getPurgeTargetFrom() {
+		Date from = purgeTargetFromItem.getValueAsDate();
+		return from == null ? null : new Timestamp(from.getTime());
 	}
 
-	private static Date getPurgeTargetCutoff(Date purgeTargetDate) {
-		Date purgeTargetCutoff = new Date(purgeTargetDate.getTime());
-		purgeTargetCutoff.setDate(purgeTargetCutoff.getDate() + 1);
-		return purgeTargetCutoff;
+	private Timestamp getPurgeTargetTo() {
+		Date to = purgeTargetToItem.getValueAsDate();
+		if (to == null) {
+			return null;
+		}
+		return new Timestamp(SmartGWTUtil.getDateTimeValue(to, to, false, "23:59", "59", "999")
+				.getTime());
+	}
+
+	private boolean isPurgeTargetRangeValid(Timestamp from, Timestamp to) {
+		if (to == null) {
+			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "specifyPurgeTargetDate"));
+			return false;
+		}
+		if (from != null && from.after(to)) {
+			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetRange"));
+			return false;
+		}
+		return true;
+	}
+
+	private boolean isPurgeTargetDateInputValid() {
+		if (!isPurgeTargetDateInputValid(purgeTargetFromItem) || !isPurgeTargetDateInputValid(purgeTargetToItem)) {
+			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
+			return false;
+		}
+		return true;
+	}
+
+	private boolean isPurgeTargetDateInputValid(DateTimeItem item) {
+		item.clearErrors();
+		String enteredValue = item.getEnteredValue();
+		return enteredValue == null || enteredValue.trim()
+				.isEmpty()
+				|| (item.validate() && item.getValueAsDate() != null);
 	}
 
 	private void startClean() {

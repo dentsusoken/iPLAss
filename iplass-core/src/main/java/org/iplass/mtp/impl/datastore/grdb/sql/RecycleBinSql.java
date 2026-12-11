@@ -364,6 +364,53 @@ public class RecycleBinSql extends UpdateSqlHandler {
 		return sb.toString();
 	}
 
+	public String searchRB(int tenantId, EntityHandler eh, Long rbid, Timestamp from, Timestamp to, RdbAdapter rdb) {
+		StringBuilder sb = new StringBuilder();
+		sb.append("SELECT "
+				+ ObjStoreTable.TENANT_ID
+				+ "," + ObjStoreTable.OBJ_DEF_ID
+				+ "," + ObjStoreTable.RB_ID
+				+ "," + ObjStoreTable.OBJ_ID
+				+ "," + ObjStoreTable.OBJ_NAME
+				+ "," + ObjStoreTable.RB_DATE
+				+ "," + ObjStoreTable.RB_USER
+				+ " FROM ");
+		sb.append(((GRdbEntityStoreRuntime) eh.getEntityStoreRuntime()).OBJ_STORE_RB());
+		sb.append(" A WHERE ");
+		sb.append(ObjStoreTable.TENANT_ID + "=")
+				.append(tenantId);
+		sb.append(" AND " + ObjStoreTable.OBJ_DEF_ID + "='")
+				.append(rdb.sanitize(eh.getMetaData()
+						.getId()))
+				.append("'");
+		if (rbid != null) {
+			sb.append(" AND " + ObjStoreTable.RB_ID + "=")
+					.append(rbid);
+		}
+		if (from != null) {
+			sb.append(" AND " + ObjStoreTable.RB_DATE + ">=")
+					.append(rdb.toTimeStampExpression(from));
+		}
+		if (to != null) {
+			sb.append(" AND " + ObjStoreTable.RB_DATE + "<=")
+					.append(rdb.toTimeStampExpression(to));
+		}
+		sb.append(" AND " + ObjStoreTable.PG_NO + "=0");
+		sb.append(" AND " + ObjStoreTable.OBJ_VER
+				+ "=(SELECT "
+				+ "MAX(" + ObjStoreTable.OBJ_VER + ")"
+				+ " FROM ");
+		sb.append(((GRdbEntityStoreRuntime) eh.getEntityStoreRuntime()).OBJ_STORE_RB());
+		sb.append(" WHERE "
+				+ ObjStoreTable.TENANT_ID + "=A." + ObjStoreTable.TENANT_ID
+				+ " AND " + ObjStoreTable.OBJ_DEF_ID + "=A." + ObjStoreTable.OBJ_DEF_ID
+				+ " AND " + ObjStoreTable.RB_ID + "=A." + ObjStoreTable.RB_ID
+				+ " AND " + ObjStoreTable.OBJ_ID + "=A." + ObjStoreTable.OBJ_ID
+				+ ")");
+		sb.append(" ORDER BY " + ObjStoreTable.RB_ID + " DESC");
+		return sb.toString();
+	}
+
 	public String count(String sql) {
 		return "SELECT COUNT(*) FROM (" + sql + ") CT";
 	}
