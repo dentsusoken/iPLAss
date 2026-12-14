@@ -23,13 +23,16 @@ package org.iplass.mtp.impl.auth;
 import java.util.List;
 import java.util.Locale;
 
+import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.auth.NoPermissionException;
 import org.iplass.mtp.auth.User;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityEventContext;
 import org.iplass.mtp.entity.EntityEventListener;
+import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.GenericEntity;
+import org.iplass.mtp.entity.LoadOption;
 import org.iplass.mtp.entity.UpdateOption;
 import org.iplass.mtp.impl.auth.authenticate.AccountManagementModule;
 import org.iplass.mtp.impl.core.ExecuteContext;
@@ -159,7 +162,7 @@ public class UserEntityEventListener implements EntityEventListener {
 	}
 
 	//AccountManagementModuleのcanUpdate()に関わらず判定する
-	private void checkAdminUpdatePermission(Entity entity, Entity before, UpdateOption uo) {
+	private void checkAdminUpdatePermission(Entity entity, UpdateOption uo) {
 		AuthContext authContext = AuthContext.getCurrentContext();
 		if (authContext.isPrivileged() || authContext.getUser()
 				.isAdmin()) {
@@ -167,16 +170,16 @@ public class UserEntityEventListener implements EntityEventListener {
 		}
 
 		boolean beforeAdmin = AuthContext.doPrivileged(() -> {
-			Entity stored = org.iplass.mtp.ManagerLocator.getInstance()
-					.getManager(org.iplass.mtp.entity.EntityManager.class)
-					.load(before.getOid(), before.getVersion(), before.getDefinitionName());
+			Entity stored = ManagerLocator.getInstance()
+					.getManager(EntityManager.class)
+					.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false));
 			return stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG));
 		});
 		boolean afterAdmin = uo.getUpdateProperties()
 				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
 		if (beforeAdmin || afterAdmin) {
 			throw new NoPermissionException(
-					CoreResourceBundleUtil.resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
 		}
 	}
 
@@ -185,7 +188,7 @@ public class UserEntityEventListener implements EntityEventListener {
 		UpdateOption uo = (UpdateOption) context.getAttribute(EntityEventContext.UPDATE_OPTION);
 		Entity before = (Entity) context.getAttribute(EntityEventContext.BEFORE_UPDATE_ENTITY);
 
-		checkAdminUpdatePermission(entity, before, uo);
+		checkAdminUpdatePermission(entity, uo);
 
 		if ((!uo.getUpdateProperties()
 				.contains(Entity.NAME))

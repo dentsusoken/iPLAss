@@ -490,7 +490,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			AuthenticationPolicyRuntime policy = null;
 
 			//管理者権限チェック
-			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
 				//authPolicyの設定はUserAdminRole、adminのみ可能
 				if (updateProperties.contains(User.ACCOUNT_POLICY)) {
@@ -511,6 +510,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				}
 
 				//AdminフラグをOFFにしようとしている場合、adminが一人もいなくなってしまうことがないようにチェック
+				boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 				if (updateAdminFlag && !user.isAdmin()) {
 					//Userの取得
 					User beforeUser = getUserEntityFromOid(user.getOid());
@@ -787,7 +787,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					// この段階でAccountが存在しないはSecurityエラー
 					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.noAccountErr"));
 				}
-				//対象adminユーザーがadminの場合は管理者もしくは、特権実行のみリセット可能
+				//対象ユーザーがadminの場合は管理者もしくは、特権実行のみリセット可能
 				AuthContext authContext = AuthContext.getCurrentContext();
 				if (!authContext.isPrivileged() && !authContext.getUser()
 						.isAdmin()) {
