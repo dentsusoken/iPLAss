@@ -124,6 +124,8 @@ public class UserEntityEventListener implements EntityEventListener {
 
 	@Override
 	public boolean beforeInsert(Entity entity, EntityEventContext context) {
+		checkAdminInsertPermission(entity);
+
 		AccountManagementModule amm = authService.getAccountManagementModule((String) entity.getValue(User.ACCOUNT_POLICY));
 		if (amm != null && amm.canCreate()) {
 			if (entity instanceof User) {
@@ -149,6 +151,8 @@ public class UserEntityEventListener implements EntityEventListener {
 
 	@Override
 	public boolean beforeDelete(Entity entity, EntityEventContext context) {
+		checkAdminDeletePermission(entity);
+
 		//ゴミデータ削除を考慮してすべてのAccountManagementModuleに通知
 		AccountManagementModule amm = authService.getAccountManagementModule();
 		if (amm.canRemove()) {
@@ -159,28 +163,6 @@ public class UserEntityEventListener implements EntityEventListener {
 			}
 		}
 		return true;
-	}
-
-	//AccountManagementModuleのcanUpdate()に関わらず判定する
-	private void checkAdminUpdatePermission(Entity entity, UpdateOption uo) {
-		AuthContext authContext = AuthContext.getCurrentContext();
-		if (authContext.isPrivileged() || authContext.getUser()
-				.isAdmin()) {
-			return;
-		}
-
-		boolean beforeAdmin = AuthContext.doPrivileged(() -> {
-			Entity stored = ManagerLocator.getInstance()
-					.getManager(EntityManager.class)
-					.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false));
-			return stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG));
-		});
-		boolean afterAdmin = uo.getUpdateProperties()
-				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
-		if (beforeAdmin || afterAdmin) {
-			throw new NoPermissionException(
-					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
-		}
 	}
 
 	@Override
@@ -286,6 +268,51 @@ public class UserEntityEventListener implements EntityEventListener {
 			} else {
 				amm.purge(((GenericEntity) entity).copyAs(User.class));
 			}
+		}
+	}
+
+	private static boolean isAdminOrPrivileged() {
+		AuthContext authContext = AuthContext.getCurrentContext();
+		return authContext.isPrivileged() || authContext.getUser()
+				.isAdmin();
+	}
+
+	private static boolean isStoredAdminOrMissing(Entity entity) {
+		return AuthContext.doPrivileged(() -> {
+			Entity stored = ManagerLocator.getInstance()
+					.getManager(EntityManager.class)
+					.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false));
+			return stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG));
+		});
+	}
+
+	//AccountManagementModuleのcanCreate()に関わらず判定する
+	private static void checkAdminInsertPermission(Entity entity) {
+		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG))) {
+			throw new NoPermissionException(
+					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.registerAdmin"));
+		}
+	}
+
+	//AccountManagementModuleのcanRemove()に関わらず判定する
+	private static void checkAdminDeletePermission(Entity entity) {
+		if (!isAdminOrPrivileged() && isStoredAdminOrMissing(entity)) {
+			throw new NoPermissionException(
+					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotDeleteAdmin"));
+		}
+	}
+
+	//AccountManagementModuleのcanUpdate()に関わらず判定する
+	private static void checkAdminUpdatePermission(Entity entity, UpdateOption uo) {
+		if (isAdminOrPrivileged()) {
+			return;
+		}
+
+		boolean afterAdmin = uo.getUpdateProperties()
+				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
+		if (isStoredAdminOrMissing(entity) || afterAdmin) {
+			throw new NoPermissionException(
+					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
 		}
 	}
 }
