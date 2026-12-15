@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Locale;
 
 import org.iplass.mtp.ManagerLocator;
+import org.iplass.mtp.SystemException;
 import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.auth.NoPermissionException;
 import org.iplass.mtp.auth.User;
@@ -169,8 +170,11 @@ public class UserEntityEventListener implements EntityEventListener {
 	public boolean beforeUpdate(Entity entity, EntityEventContext context) {
 		UpdateOption uo = (UpdateOption) context.getAttribute(EntityEventContext.UPDATE_OPTION);
 		Entity before = (Entity) context.getAttribute(EntityEventContext.BEFORE_UPDATE_ENTITY);
+		if (before == null) {
+			throw new SystemException(CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.notExist"));
+		}
 
-		checkAdminUpdatePermission(entity, uo);
+		checkAdminUpdatePermission(before, uo);
 
 		if ((!uo.getUpdateProperties()
 				.contains(Entity.NAME))
@@ -277,13 +281,10 @@ public class UserEntityEventListener implements EntityEventListener {
 				.isAdmin();
 	}
 
-	private static boolean isStoredAdminOrMissing(Entity entity) {
-		return AuthContext.doPrivileged(() -> {
-			Entity stored = ManagerLocator.getInstance()
-					.getManager(EntityManager.class)
-					.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false));
-			return stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG));
-		});
+	private static Entity loadStored(Entity entity) {
+		return AuthContext.doPrivileged(() -> ManagerLocator.getInstance()
+				.getManager(EntityManager.class)
+				.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false)));
 	}
 
 	//AccountManagementModuleのcanCreate()に関わらず判定する
@@ -296,21 +297,24 @@ public class UserEntityEventListener implements EntityEventListener {
 
 	//AccountManagementModuleのcanRemove()に関わらず判定する
 	private static void checkAdminDeletePermission(Entity entity) {
-		if (!isAdminOrPrivileged() && isStoredAdminOrMissing(entity)) {
+		Entity stored = loadStored(entity);
+		if (stored == null) {
+			throw new SystemException(CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.notExist"));
+		}
+		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG))) {
 			throw new NoPermissionException(
 					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotDeleteAdmin"));
 		}
 	}
 
 	//AccountManagementModuleのcanUpdate()に関わらず判定する
-	private static void checkAdminUpdatePermission(Entity entity, UpdateOption uo) {
+	private static void checkAdminUpdatePermission(Entity before, UpdateOption uo) {
 		if (isAdminOrPrivileged()) {
 			return;
 		}
 
-		boolean afterAdmin = uo.getUpdateProperties()
-				.contains(User.ADMIN_FLG) && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG));
-		if (isStoredAdminOrMissing(entity) || afterAdmin) {
+		if (uo.getUpdateProperties()
+				.contains(User.ADMIN_FLG) || Boolean.TRUE.equals(before.getValue(User.ADMIN_FLG))) {
 			throw new NoPermissionException(
 					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
 		}

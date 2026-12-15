@@ -361,6 +361,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				AuthenticationPolicyRuntime policy = getPolicy(user.getAccountPolicy());
 
 				// 管理者権限がないにも関わらず、管理者項目を登録しようとしていた場合エラー
+				// UserEntityEventListnerでもチェックするが、カスタムされる可能性もあるため2重チェック
 				if (!authContext.isPrivileged()) {
 					//adminフラグはadminのみ設定可能
 					if (user.isAdmin()) {
@@ -490,12 +491,36 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			AuthenticationPolicyRuntime policy = null;
 
 			//管理者権限チェック
+			// UserEntityEventListnerでもチェックするが、カスタムされる可能性もあるため2重チェック
+			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
 				//authPolicyの設定はUserAdminRole、adminのみ可能
 				if (updateProperties.contains(User.ACCOUNT_POLICY)) {
 					if (!isUserAdminRole(tenant, authContext)) {
 						throw new NoPermissionException(
 								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					}
+				}
+				//adminフラグはadminのみ設定可能
+				if (updateAdminFlag) {
+					if (!authContext.getUser()
+							.isAdmin()) {
+						throw new NoPermissionException(
+								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					}
+				}
+				//対象ユーザーがadminの場合はadminのみ更新可能
+				if (!authContext.getUser()
+						.isAdmin()) {
+					User storedUser = getUserEntityFromOid(user.getOid());
+					if (storedUser != null) {
+						if (storedUser.isAdmin()) {
+							throw new NoPermissionException(
+									resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+						}
+					} else {
+						// データが不正な状態
+						throw new SystemException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.notExist"));
 					}
 				}
 			}
@@ -510,7 +535,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				}
 
 				//AdminフラグをOFFにしようとしている場合、adminが一人もいなくなってしまうことがないようにチェック
-				boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 				if (updateAdminFlag && !user.isAdmin()) {
 					//Userの取得
 					User beforeUser = getUserEntityFromOid(user.getOid());
@@ -577,20 +601,21 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			if (canRemove()) {
 				AuthContext authContext = AuthContext.getCurrentContext();
 				User loginUser = authContext.getUser();
+				User storedUser = getUserEntityFromOid(user.getOid());
+				boolean storedAdmin = storedUser != null && storedUser.isAdmin();
 
-				if (loginUser.getValue(User.ACCOUNT_ID)
-						.equals(user.getValue(User.ACCOUNT_ID))) {
+				if (storedUser != null && loginUser.getValue(User.ACCOUNT_ID)
+						.equals(storedUser.getValue(User.ACCOUNT_ID))) {
 					throw new ApplicationException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.deleteOwnData"));
 				}
 
 				//管理者ではないユーザーが管理者を削除するのは不可
-				if (user.isAdmin() && !authContext.getUser()
-						.isAdmin() && !authContext.isPrivileged()) {
+				if (!authContext.isPrivileged() && !loginUser.isAdmin() && storedAdmin) {
 					throw new NoPermissionException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotDeleteAdmin"));
 				}
 
 				// 管理者権限を保有しているので最終かいなかチェックする
-				if (user.isAdmin() && getAdministratorCount() == 1) {
+				if (storedAdmin && getAdministratorCount() == 1) {
 					// 最終なので削除できない
 					throw new ApplicationException(
 							resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotdeleted", user.getName()));
