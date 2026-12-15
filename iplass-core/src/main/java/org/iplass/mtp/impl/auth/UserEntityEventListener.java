@@ -313,8 +313,9 @@ public class UserEntityEventListener implements EntityEventListener {
 			return;
 		}
 
+		Entity stored = loadStored(before);
 		if (uo.getUpdateProperties()
-				.contains(User.ADMIN_FLG) || Boolean.TRUE.equals(before.getValue(User.ADMIN_FLG))) {
+				.contains(User.ADMIN_FLG) || stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG))) {
 			throw new NoPermissionException(
 					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
 		}
