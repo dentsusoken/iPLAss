@@ -27,7 +27,8 @@ import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthToken;
 import org.iplass.mtp.impl.auth.authenticate.token.AuthTokenService;
-import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnApplicationException;
+import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnInvalidRequestException;
+import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnNotFoundException;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnRuntimeException;
 import org.iplass.mtp.impl.auth.authenticate.webauthn.store.CredentialRecordHandler;
 import org.iplass.mtp.impl.core.ExecuteContext;
@@ -91,7 +92,7 @@ public class KeyNameUpdateCommand implements Command {
 
 		String keyId = StringUtil.stripToNull(request.getParam(PARAM_KEY_ID));
 		if (keyId == null) {
-			throw new WebAuthnApplicationException("keyId is required.");
+			throw new WebAuthnInvalidRequestException("keyId is required.");
 		}
 
 		String keyName = normalizeKeyName(request.getParam(PARAM_KEY_NAME));
@@ -101,10 +102,14 @@ public class KeyNameUpdateCommand implements Command {
 		String userOid = authContext.getUser()
 				.getOid();
 		AuthToken authToken = crh.getAuthTokenBySeries(tenantId, keyId);
-		if (authToken == null || !userOid.equals(authToken.getOwnerId())) {
+		if (authToken == null) {
+			logger.warn("WebAuthn key name update rejected. credential not found. tenantId:{}, user:{}", tenantId, userOid);
+			throw new WebAuthnNotFoundException("credential not found.");
+		}
+		if (!userOid.equals(authToken.getOwnerId())) {
 			// 他ユーザーの認証器の存在を推測させないため、存在しない場合と同じメッセージにする
-			logger.warn("WebAuthn key name update rejected. tenantId:{}, user:{}", tenantId, userOid);
-			throw new WebAuthnApplicationException("credential not found.");
+			logger.warn("WebAuthn key name update rejected. credential owner mismatch. tenantId:{}, user:{}", tenantId, userOid);
+			throw new WebAuthnNotFoundException("credential not found.");
 		}
 
 		crh.updateKeyName(authToken, keyName);
@@ -120,7 +125,7 @@ public class KeyNameUpdateCommand implements Command {
 	 * 
 	 * @param keyName 正規化対象のキー名
 	 * @return 正規化後のキー名（未指定・空の場合は null）
-	 * @throws WebAuthnApplicationException 最大長を超えた場合
+	 * @throws WebAuthnInvalidRequestException 最大長を超えた場合
 	 */
 	private static String normalizeKeyName(String keyName) {
 		String normalized = StringUtil.stripToNull(keyName);
@@ -130,7 +135,7 @@ public class KeyNameUpdateCommand implements Command {
 
 		int length = normalized.codePointCount(0, normalized.length());
 		if (length > MAX_KEY_NAME_LENGTH) {
-			throw new WebAuthnApplicationException("keyName must be " + MAX_KEY_NAME_LENGTH + " characters or less.");
+			throw new WebAuthnInvalidRequestException("keyName must be " + MAX_KEY_NAME_LENGTH + " characters or less.");
 		}
 
 		return normalized;
