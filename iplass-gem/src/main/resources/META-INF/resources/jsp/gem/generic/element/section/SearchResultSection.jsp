@@ -157,11 +157,9 @@
 	//Limit件数
 	int limit = ViewUtil.getSearchLimit(section);
 
-	//検索結果TABLEの高さ自動調節(section未設定時はServiceConfig既定値)
-	SearchResultSection.AutoHeightAdjustMode autoHeightAdjustMode = ViewUtil.getAutoHeightAdjustMode(section);
-	//高さ自動調節(画面fit)は「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
+	//画面内スクロールは「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
 	boolean fitToViewport = section.getDispHeight() == 0
-			&& autoHeightAdjustMode == SearchResultSection.AutoHeightAdjustMode.FIT_TO_VIEWPORT
+			&& ViewUtil.isAutoHeightAdjust(section)
 			&& OutputType.SEARCHRESULT == type;
 
 	// カラム固定の永続化キー接頭辞(tenant/user 単位で分離)
@@ -910,7 +908,7 @@ function setData(list, count) {
 
 	// 高さ自動調節(画面fit)時は、初回計算後にページ全体のレイアウト確定(コンテンツ領域の
 	// 画面高調整がボタン区等へ波及する)ことで下方要素の高さが変わり得るため、遅延して再計算する
-	if (fitToViewportMode) {
+	if (autoHeightAdjustEnabled) {
 		setTimeout(adjustResultGridHeight, 300);
 	}
 }
@@ -963,13 +961,17 @@ var setRowHighlight = function (rowIndex) {
 	if (rowIndex >= $rows.length) return;
 	$rows.eq(rowIndex).addClass("ui-state-highlight");
 }
-var fitToViewportMode = <%=fitToViewport%>;
+var autoHeightAdjustEnabled = <%=fitToViewport%>;
 var RESULT_GRID_MIN_HEIGHT = 80;
 function adjustResultGridHeight() {
-	if (!fitToViewportMode) return;
+	if (!autoHeightAdjustEnabled) return;
 	if ($("div.result-data").css("display") == "none") return;
 	var $gbox = $("#gbox_searchResult");
 	if ($gbox.length == 0) return;
+	var $bdiv = $(grid[0].grid.bDiv);
+	// 以前のviewport制限を解除し、実際の内容高さを測定します。
+	grid.jqGrid("setGridHeight", "auto");
+	var contentHeight = $bdiv[0].scrollHeight;
 
 	var gridTop = $gbox.offset().top;
 	var $win = $(window);
@@ -997,14 +999,17 @@ function adjustResultGridHeight() {
 
 	//gbox全体に割当て可能な高さ
 	var gboxHeight = Math.floor(viewportBottom - gridTop - belowHeight);
-	var $bdiv = $(grid[0].grid.bDiv);
 	var outsideBodyHeight = $gbox.outerHeight(true) - $bdiv.outerHeight(true);
 	if (outsideBodyHeight < 0) outsideBodyHeight = 0;
 
-	var height = gboxHeight - outsideBodyHeight;
-	if (height < RESULT_GRID_MIN_HEIGHT) height = RESULT_GRID_MIN_HEIGHT;
-
-	grid.jqGrid("setGridHeight", height);
+	var availableBodyHeight = gboxHeight - outsideBodyHeight;
+	// 件数が少ない場合は自然な内容高を維持し、viewportに引き伸ばしません。
+	// 内容がviewportを超える場合のみ内部スクロールを有効にします。
+	if (contentHeight > availableBodyHeight) {
+		var height = availableBodyHeight;
+		if (height < RESULT_GRID_MIN_HEIGHT) height = RESULT_GRID_MIN_HEIGHT;
+		grid.jqGrid("setGridHeight", height);
+	}
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
 }
@@ -1012,7 +1017,7 @@ function adjustResultGridHeight() {
 var resultGridResizeTimerId = null;
 $(window).on("resize", function() {
 	//ウィンドウリサイズ時も高さを再調節
-	if (!fitToViewportMode) return;
+	if (!autoHeightAdjustEnabled) return;
 	if (resultGridResizeTimerId != null) {
 		clearTimeout(resultGridResizeTimerId);
 	}

@@ -152,17 +152,17 @@ public class EntityViewFieldSettingPane extends MetaFieldSettingPane {
 						});
 			}
 		}
-		//SearchResultSectionのテーブル高さ自動調節モードは「検索結果TABLEの高さ」が0の場合のみ変更可能
+		// SearchResultSectionの画面内スクロール設定は「検索結果TABLEの高さ」が0の場合のみ変更可能
 		if (getOwner().getValue() instanceof SearchResultSection) {
 			FormItem dispHeightItem = form.getItem("dispHeight");
-			FormItem modeItem = form.getItem("autoHeightAdjustMode");
-			if (dispHeightItem != null && modeItem != null) {
-				updateAutoHeightAdjustModeEnabled(dispHeightItem, modeItem);
+			FormItem autoHeightAdjustItem = form.getItem("autoHeightAdjust");
+			if (dispHeightItem != null && autoHeightAdjustItem != null) {
+				updateAutoHeightAdjustEnabled(dispHeightItem, autoHeightAdjustItem);
 				dispHeightItem.addChangedHandler(new ChangedHandler() {
 
 					@Override
 					public void onChanged(ChangedEvent event) {
-						updateAutoHeightAdjustModeEnabled(dispHeightItem, modeItem);
+						updateAutoHeightAdjustEnabled(dispHeightItem, autoHeightAdjustItem);
 					}
 				});
 			}
@@ -171,14 +171,12 @@ public class EntityViewFieldSettingPane extends MetaFieldSettingPane {
 	}
 
 	/**
-	 * 「検索結果TABLEの高さ」が0より大きい場合、テーブル高さ自動調節モードを変更不可とする。
-	 * 0の場合はフィールド値がnull(未設定)でも選択可能とし、保存時にnullが維持される前提
-	 * (ServiceConfig既定値の活かしが「保存即固化」で壊れないようにするため、値の強制設定は行わない)。
+	 * 「検索結果TABLEの高さ」が0より大きい場合、画面内スクロール設定を変更不可とする。
 	 */
-	private void updateAutoHeightAdjustModeEnabled(FormItem dispHeightItem, FormItem modeItem) {
+	private void updateAutoHeightAdjustEnabled(FormItem dispHeightItem, FormItem autoHeightAdjustItem) {
 		Integer dispHeight = SmartGWTUtil.getIntegerValue(dispHeightItem);
 		boolean fixedHeight = dispHeight != null && dispHeight.intValue() > 0;
-		modeItem.setDisabled(fixedHeight);
+		autoHeightAdjustItem.setDisabled(fixedHeight);
 	}
 
 	@Override

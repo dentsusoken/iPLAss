@@ -419,19 +419,34 @@ public class ViewUtil {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節を返します。
+	 * 検索結果TABLEの画面内スクロールを有効にするかを返します。
 	 * SearchResultSection で未設定の場合は GemConfigService の既定値を返します。
 	 *
 	 * @param resultSection SearchResultSection
-	 * @return 検索結果TABLEの高さ自動調節
+	 * @return 画面内スクロールを有効にする場合 true
 	 */
-	public static AutoHeightAdjustMode getAutoHeightAdjustMode(SearchResultSection resultSection) {
-		if (resultSection.getAutoHeightAdjustMode() != null) {
-			return resultSection.getAutoHeightAdjustMode();
+	public static boolean isAutoHeightAdjust(SearchResultSection resultSection) {
+		Boolean autoHeightAdjust = resultSection.getAutoHeightAdjust();
+		if (autoHeightAdjust != null) {
+			return autoHeightAdjust.booleanValue();
 		}
 		return ServiceRegistry.getRegistry()
 				.getService(GemConfigService.class)
-				.getSearchResultAutoHeightAdjustMode();
+				.isSearchResultAutoHeightAdjust();
+	}
+
+	/**
+	 * 旧検索結果TABLEの高さ自動調節モードを返します。
+	 *
+	 * @param resultSection SearchResultSection
+	 * @return 旧モードに変換した値
+	 * @deprecated {@link #isAutoHeightAdjust(SearchResultSection)} を利用してください。
+	 */
+	@Deprecated
+	public static AutoHeightAdjustMode getAutoHeightAdjustMode(SearchResultSection resultSection) {
+		return isAutoHeightAdjust(resultSection)
+				? AutoHeightAdjustMode.FIT_TO_VIEWPORT
+				: AutoHeightAdjustMode.FIT_TO_ROW_COUNT;
 	}
 
 	public static int getCsvDownloadInterval() {
