@@ -361,7 +361,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				AuthenticationPolicyRuntime policy = getPolicy(user.getAccountPolicy());
 
 				// 管理者権限がないにも関わらず、管理者項目を登録しようとしていた場合エラー
-				// UserEntityEventListnerでもチェックするが、カスタムされる可能性もあるため2重チェック
+				// UserEntityEventListenerでもチェックするが、カスタムされる可能性もあるため2重チェック
 				if (!authContext.isPrivileged()) {
 					//adminフラグはadminのみ設定可能
 					if (user.isAdmin()) {
@@ -491,7 +491,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 			AuthenticationPolicyRuntime policy = null;
 
 			//管理者権限チェック
-			// UserEntityEventListnerでもチェックするが、カスタムされる可能性もあるため2重チェック
+			// UserEntityEventListenerでもチェックするが、カスタムされる可能性もあるため2重チェック
 			boolean updateAdminFlag = updateProperties.contains(User.ADMIN_FLG);
 			if (!authContext.isPrivileged()) {
 				//authPolicyの設定はUserAdminRole、adminのみ可能
