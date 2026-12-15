@@ -194,7 +194,7 @@ public class StreamResult extends Result {
 		public void finallyProcess(WebRequestStack requestContext) {
 			RequestContext cmdRequestContext = requestContext.getRequestContext();
 			Object bin = cmdRequestContext.getAttribute(inputStreamAttributeName);
-			if (bin != null && bin instanceof InputStream is) {
+			if (bin instanceof InputStream is) {
 				try {
 					is.close();
 				} catch (IOException e) {

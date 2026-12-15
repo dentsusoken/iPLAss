@@ -19,14 +19,15 @@
  */
 package org.iplass.mtp.impl.util;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
+import org.iplass.mtp.util.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,9 +40,9 @@ import org.slf4j.LoggerFactory;
  * </p>
  */
 public class SecurityHeaderProcessor {
-	/** Content-Security-Policy ヘッダーデフォルト値 */
-	public static final String DEFAULT_CONTENT_SECURITY_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
-	/** X-Content-Type-Options ヘッダーデフォルト値 */
+	/** Content-Security-Policy ヘッダー値 */
+	private static final String CONTENT_SECURITY_POLICY_VALUE = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+	/** X-Content-Type-Options ヘッダー値 */
 	private static final String NOSNIFF = "nosniff";
 	/** Content-Security-Policy ヘッダー名 */
 	private static final String CONTENT_SECURITY_POLICY = "Content-Security-Policy";
@@ -69,28 +70,29 @@ public class SecurityHeaderProcessor {
 	 * <h3>defaultContentSecurityPolicy</h3>
 	 * <p>
 	 * 設定されるContent-Security-Policyヘッダーのデフォルト値です。<br>
-	 * 設定されない場合は、{@link #DEFAULT_CONTENT_SECURITY_POLICY} が設定されます。
+	 * 設定されない場合は、<code>sandbox; default-src 'none'; style-src 'unsafe-inline'</code> が設定されます。
 	 * </p>
 	 *
 	 * <h3>excludedContentTypes</h3>
 	 * <p>
 	 * 設定されたコンテンツタイプは、Content-Security-Policyの設定対象から除外されます。<br>
 	 * X-Content-Type-Optionsヘッダーは、除外設定に関わらず無条件で設定されます。<br>
-	 * 設定されるコンテンツタイプは、パラメータを除いた小文字のMIME Typeを指定してください。<br>
+	 * 設定されたコンテンツタイプは、パラメータを除き、小文字に変換したMIME Typeで保持します。<br>
 	 * 未設定の場合は空のセットが設定されます。
 	 * </p>
 	 *
 	 * @param enableSecurityHeaders セキュリティヘッダー設定を有効にするかどうか
 	 * @param defaultContentSecurityPolicy Content-Security-Policy ヘッダーのデフォルト値
-	 * @param excludedContentTypesList 除外するコンテンツタイプのリスト
+	 * @param excludedContentTypes 除外するコンテンツタイプのリスト
 	 */
-	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, List<String> excludedContentTypesList) {
+	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, List<String> excludedContentTypes) {
 		this.enableSecurityHeaders = enableSecurityHeaders;
-		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : DEFAULT_CONTENT_SECURITY_POLICY;
-		this.excludedContentTypes = excludedContentTypesList != null ? excludedContentTypesList.stream()
-				.filter(v -> v != null && !v.isBlank())
+		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : CONTENT_SECURITY_POLICY_VALUE;
+		this.excludedContentTypes = Stream.ofNullable(excludedContentTypes)
+				.flatMap(List::stream)
+				.filter(StringUtil::isNotBlank)
 				.map(SecurityHeaderProcessor::toMimeType)
-				.collect(Collectors.toSet()) : Collections.emptySet();
+				.collect(Collectors.toUnmodifiableSet());
 	}
 
 	/**
