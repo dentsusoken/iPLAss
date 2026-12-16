@@ -25,9 +25,11 @@ import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.impl.webapi.WebApiService;
 import org.iplass.mtp.spi.ServiceRegistry;
 
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
+import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 
 /**
@@ -42,6 +44,9 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 	private final WebApiService webApiService = ServiceRegistry.getRegistry()
 			.getService(WebApiService.class);
 
+	@Context
+	private HttpServletResponse response;
+
 	@Override
 	public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext)
 			throws IOException {
@@ -50,11 +55,7 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 				&& runtime.getMetaData()
 						.isUseCustomContentSecurityPolicy();
 
-		var headers = responseContext.getHeaders();
-		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), skipDefaultCsp, (key, value) -> {
-			headers.keySet()
-					.removeIf(key::equalsIgnoreCase);
-			headers.add(key, value);
-		}, headers::add);
+		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), skipDefaultCsp, response::setHeader,
+				response::addHeader);
 	}
 }
