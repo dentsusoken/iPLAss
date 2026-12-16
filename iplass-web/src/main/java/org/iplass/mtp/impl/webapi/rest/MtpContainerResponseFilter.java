@@ -25,11 +25,9 @@ import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.impl.webapi.WebApiService;
 import org.iplass.mtp.spi.ServiceRegistry;
 
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
 
 /**
@@ -41,9 +39,6 @@ import jakarta.ws.rs.core.HttpHeaders;
  * </p>
  */
 public class MtpContainerResponseFilter implements ContainerResponseFilter {
-	@Context
-	private HttpServletRequest request;
-
 	private final WebApiService webApiService = ServiceRegistry.getRegistry()
 			.getService(WebApiService.class);
 

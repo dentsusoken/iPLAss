@@ -74,6 +74,7 @@ public class SecurityHeaderProcessor {
 	 * <h3>defaultContentSecurityPolicy</h3>
 	 * <p>
 	 * 設定されるContent-Security-Policyヘッダーのデフォルト値です。<br>
+	 * 前後の空白を除き、改行を含む連続した空白は1つの空白にまとめて保持します。<br>
 	 * 設定されない場合は、<code>sandbox; default-src 'none'; style-src 'unsafe-inline'</code> が設定されます。
 	 * </p>
 	 *
