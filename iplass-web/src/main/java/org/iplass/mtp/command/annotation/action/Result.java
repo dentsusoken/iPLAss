@@ -133,7 +133,7 @@ public @interface Result {
 	boolean acceptRanges() default false;
 
 	/**
-	 * type=STREAMの場合のみ有効です。<br>
+	 * type=STREAMの場合のみ有効です。カスタマイズされたCSPヘッダーを利用するか否かを設定します。
 	 * <p>
 	 * 設定値の動作は {@link org.iplass.mtp.web.actionmapping.definition.result.StreamResultDefinition#setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
 	 * </p>
