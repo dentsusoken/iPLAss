@@ -82,7 +82,6 @@ import org.slf4j.LoggerFactory;
  */
 public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 	private static Logger logger = LoggerFactory.getLogger(BuiltinAuthenticationProvider.class);
-	private static final String MSG_PREFIX = "impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.";
 
 	private static class RandomHolder {
 		static final SecureRandomGenerator random = ServiceRegistry.getRegistry()
@@ -1074,7 +1073,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 	}
 
 	private static String resourceMessage(String key, Object... arguments) {
-		return resourceString(MSG_PREFIX + key, arguments);
+		return resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider." + key, arguments);
 	}
 
 	private static String resourceString(String key, Object... arguments) {

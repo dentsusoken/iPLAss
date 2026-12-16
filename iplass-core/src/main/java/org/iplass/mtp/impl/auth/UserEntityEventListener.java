@@ -51,8 +51,6 @@ import org.iplass.mtp.util.StringUtil;
  */
 public class UserEntityEventListener implements EntityEventListener {
 
-	private static final String MSG_PREFIX = "impl.auth.UserEntityEventListener.";
-
 	private AuthService authService = ServiceRegistry.getRegistry()
 			.getService(AuthService.class);
 	private I18nService service = ServiceRegistry.getRegistry()
@@ -278,7 +276,7 @@ public class UserEntityEventListener implements EntityEventListener {
 	}
 
 	private static String resourceMessage(String key) {
-		return CoreResourceBundleUtil.resourceString(MSG_PREFIX + key);
+		return CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener." + key);
 	}
 
 	private static boolean isAdminOrPrivileged() {
@@ -294,10 +292,11 @@ public class UserEntityEventListener implements EntityEventListener {
 	}
 
 	/**
-	* 管理者ユーザーの新規登録権限を判定する。
-	* AccountManagementModuleのcanCreate()の値に関わらず判定する。
-	* 管理者でも特権ユーザーでもない場合に、管理者フラグを立てて登録しようとすると NoPermissionException をスローする。
-	*/
+	 * 管理者ユーザーの新規登録権限を判定する。
+	 * AccountManagementModuleのcanCreate()の値に関わらず判定する。
+	 *
+	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者フラグを立てて登録しようとした場合
+	 */
 	private static void checkAdminInsertPermission(Entity entity) {
 		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG))) {
 			throw new NoPermissionException(resourceMessage("registerAdmin"));
@@ -307,7 +306,9 @@ public class UserEntityEventListener implements EntityEventListener {
 	/**
 	 * 管理者ユーザーの削除権限を判定する。
 	 * AccountManagementModuleのcanRemove()の値に関わらず判定する。
-	 * 格納済みデータが存在しない場合は SystemException、管理者でも特権ユーザーでもない場合に管理者を削除しようとすると NoPermissionException をスローする。
+	 *
+	 * @throws SystemException 格納済みデータが存在しない場合
+	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者を削除しようとした場合
 	 */
 	private static void checkAdminDeletePermission(Entity entity) {
 		Entity stored = loadStored(entity);
@@ -322,7 +323,8 @@ public class UserEntityEventListener implements EntityEventListener {
 	/**
 	 * 管理者ユーザーに関わる更新権限を判定する。
 	 * AccountManagementModuleのcanUpdate()の値に関わらず判定する。
-	 * 管理者でも特権ユーザーでもない場合に、管理者フラグを更新対象に含める、または更新前データが管理者、もしくは格納データが存在しない場合は NoPermissionException をスローする。
+	 *
+	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者フラグを更新対象に含めた場合、更新前データが管理者の場合、または格納データが存在しない場合
 	 */
 	private static void checkAdminUpdatePermission(Entity before, UpdateOption uo) {
 		if (isAdminOrPrivileged()) {
