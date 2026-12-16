@@ -969,9 +969,10 @@ function adjustResultGridHeight() {
 	var $gbox = $("#gbox_searchResult");
 	if ($gbox.length == 0) return;
 	var $bdiv = $(grid[0].grid.bDiv);
+	var scrollTop = $bdiv.scrollTop();
 	// 以前のviewport制限を解除し、実際の内容高さを測定します。
 	grid.jqGrid("setGridHeight", "auto");
-	var contentHeight = $bdiv[0].scrollHeight;
+	const contentHeight = $bdiv.outerHeight(true);
 
 	var gridTop = $gbox.offset().top;
 	var $win = $(window);
@@ -1012,6 +1013,7 @@ function adjustResultGridHeight() {
 	}
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
+	$bdiv.scrollTop(scrollTop);
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
 var resultGridResizeTimerId = null;

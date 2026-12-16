@@ -535,6 +535,9 @@ public class SearchResultSection extends Section {
 	@Deprecated
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;
+		this.autoHeightAdjust = autoHeightAdjustMode == null
+				? null
+				: autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
 	}
 
 	/**

@@ -227,6 +227,9 @@ public class MetaSearchResultSection extends MetaSection {
 	@Deprecated
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;
+		this.autoHeightAdjust = autoHeightAdjustMode == null
+				? null
+				: autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
 	}
 
 	/**
@@ -705,10 +708,10 @@ public class MetaSearchResultSection extends MetaSection {
 		section.setScriptKey(scriptKey);
 		section.setDispRowCount(this.dispRowCount);
 		section.setDispHeight(this.dispHeight);
-		// 未設定は null のまま返し、グローバル設定の継承状態を保持します。
-		section.setAutoHeightAdjust(getAutoHeightAdjust());
 		// 明示的な旧値が存在する場合のみ旧 API/Definition XML 向けに保持します。
 		section.setAutoHeightAdjustMode(autoHeightAdjustMode);
+		// 未設定は null のまま返し、グローバル設定の継承状態を保持します。
+		section.setAutoHeightAdjust(getAutoHeightAdjust());
 		section.setGroupingData(this.isGroupingData());
 		section.setFrozenEnabled(this.frozenEnabled);
 		section.setHideDetailLink(hideDetailLink);
