@@ -82,6 +82,7 @@ import org.slf4j.LoggerFactory;
  */
 public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 	private static Logger logger = LoggerFactory.getLogger(BuiltinAuthenticationProvider.class);
+	private static final String MSG_PREFIX = "impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.";
 
 	private static class RandomHolder {
 		static final SecureRandomGenerator random = ServiceRegistry.getRegistry()
@@ -367,8 +368,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					if (user.isAdmin()) {
 						if (!authContext.getUser()
 								.isAdmin()) {
-							throw new NoPermissionException(
-									resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.registerAdmin"));
+							throw new NoPermissionException(resourceMessage("registerAdmin"));
 						}
 					}
 					//DEFAULT以外のauthPolicyの設定はUserAdminRole、adminのみ可能
@@ -376,8 +376,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 							&& !user.getAccountPolicy()
 									.equals(AuthenticationPolicyService.DEFAULT_NAME)) {
 						if (!isUserAdminRole(tenant, authContext)) {
-							throw new NoPermissionException(
-									resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+							throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 						}
 					}
 				}
@@ -398,7 +397,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				//Userが存在していた場合
 				if (userEntity != null) {
 					// ユーザーがすでに存在していた場合はエラーとする。
-					throw new UserExistsException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.alreadyRegistered"));
+					throw new UserExistsException(resourceMessage("alreadyRegistered"));
 				}
 			}
 		}
@@ -474,7 +473,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					policy.notify(new PasswordNotification(NotificationType.CREATED, user.getOid(), newPassword, isGenPassword));
 				} else {
 					//存在している場合は、エラー
-					throw new UserExistsException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.userRemainTrash"));
+					throw new UserExistsException(resourceMessage("userRemainTrash"));
 				}
 			}
 		}
@@ -497,16 +496,14 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				//authPolicyの設定はUserAdminRole、adminのみ可能
 				if (updateProperties.contains(User.ACCOUNT_POLICY)) {
 					if (!isUserAdminRole(tenant, authContext)) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+						throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 					}
 				}
 				//adminフラグはadminのみ設定可能
 				if (updateAdminFlag) {
 					if (!authContext.getUser()
 							.isAdmin()) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+						throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 					}
 				}
 				//対象ユーザーがadminの場合はadminのみ更新可能
@@ -515,12 +512,11 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					User storedUser = getUserEntityFromOid(user.getOid());
 					if (storedUser != null) {
 						if (storedUser.isAdmin()) {
-							throw new NoPermissionException(
-									resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+							throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 						}
 					} else {
 						// データが不正な状態
-						throw new SystemException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.notExist"));
+						throw new SystemException(resourceMessage("notExist"));
 					}
 				}
 			}
@@ -531,7 +527,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				BuiltinAccount account = accountDao.getAccountFromOid(tenantId, user.getOid());
 				if (account == null) {
 					// データが不正な状態
-					throw new SystemException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.incorrectUser"));
+					throw new SystemException(resourceMessage("incorrectUser"));
 				}
 
 				//AdminフラグをOFFにしようとしている場合、adminが一人もいなくなってしまうことがないようにチェック
@@ -543,13 +539,12 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 							// 最終管理者の確認
 							if (getAdministratorCount() == 1) {
 								// 最終なので削除できない
-								throw new ApplicationException(
-										resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.adminLast", user.getName()));
+								throw new ApplicationException(resourceMessage("adminLast", user.getName()));
 							}
 						}
 					} else {
 						// データが不正な状態
-						throw new SystemException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.notExist"));
+						throw new SystemException(resourceMessage("notExist"));
 					}
 				}
 
@@ -564,7 +559,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					if (userEntity != null && !(userEntity.getOid()
 							.equals(user.getOid()))) {
 						// ユーザーがすでに存在していた場合はエラーとする。
-						throw new UserExistsException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.alreadyRegistered"));
+						throw new UserExistsException(resourceMessage("alreadyRegistered"));
 					}
 
 					//Password履歴の更新
@@ -606,19 +601,18 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 
 				if (storedUser != null && loginUser.getValue(User.ACCOUNT_ID)
 						.equals(storedUser.getValue(User.ACCOUNT_ID))) {
-					throw new ApplicationException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.deleteOwnData"));
+					throw new ApplicationException(resourceMessage("deleteOwnData"));
 				}
 
 				//管理者ではないユーザーが管理者を削除するのは不可
 				if (!authContext.isPrivileged() && !loginUser.isAdmin() && storedAdmin) {
-					throw new NoPermissionException(resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotDeleteAdmin"));
+					throw new NoPermissionException(resourceMessage("canNotDeleteAdmin"));
 				}
 
 				// 管理者権限を保有しているので最終かいなかチェックする
 				if (storedAdmin && getAdministratorCount() == 1) {
 					// 最終なので削除できない
-					throw new ApplicationException(
-							resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotdeleted", user.getName()));
+					throw new ApplicationException(resourceMessage("canNotdeleted", user.getName()));
 				}
 
 				//通知
@@ -818,8 +812,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 						.isAdmin()) {
 					User targetUser = getUserEntityFromOid(account.getOid());
 					if (targetUser == null || targetUser.isAdmin()) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+						throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 					}
 				}
 
@@ -849,8 +842,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 					Tenant tenant = ExecuteContext.getCurrentContext()
 							.getCurrentTenant();
 					if (!isUserAdminRole(tenant, authContext) && !authContext.isPrivileged()) {
-						throw new NoPermissionException(
-								resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+						throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 					}
 
 					newPassword = ((IdPasswordCredential) credential).getPassword();
@@ -1063,8 +1055,7 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				Tenant tenant = ExecuteContext.getCurrentContext()
 						.getCurrentTenant();
 				if (!isUserAdminRole(tenant, authContext) && !authContext.isPrivileged()) {
-					throw new NoPermissionException(
-							resourceString("impl.auth.authenticate.builtin.BuiltinAuthenticationProvider.canNotSetSecuredProperty"));
+					throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 				}
 
 				int tenantId = getTenantId();
@@ -1080,6 +1071,10 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				}
 			}
 		}
+	}
+
+	private static String resourceMessage(String key, Object... arguments) {
+		return resourceString(MSG_PREFIX + key, arguments);
 	}
 
 	private static String resourceString(String key, Object... arguments) {

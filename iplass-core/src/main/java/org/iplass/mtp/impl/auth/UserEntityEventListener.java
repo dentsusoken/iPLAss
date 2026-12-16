@@ -51,6 +51,8 @@ import org.iplass.mtp.util.StringUtil;
  */
 public class UserEntityEventListener implements EntityEventListener {
 
+	private static final String MSG_PREFIX = "impl.auth.UserEntityEventListener.";
+
 	private AuthService authService = ServiceRegistry.getRegistry()
 			.getService(AuthService.class);
 	private I18nService service = ServiceRegistry.getRegistry()
@@ -171,7 +173,7 @@ public class UserEntityEventListener implements EntityEventListener {
 		UpdateOption uo = (UpdateOption) context.getAttribute(EntityEventContext.UPDATE_OPTION);
 		Entity before = (Entity) context.getAttribute(EntityEventContext.BEFORE_UPDATE_ENTITY);
 		if (before == null) {
-			throw new SystemException(CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.notExist"));
+			throw new SystemException(resourceMessage("notExist"));
 		}
 
 		checkAdminUpdatePermission(before, uo);
@@ -275,6 +277,10 @@ public class UserEntityEventListener implements EntityEventListener {
 		}
 	}
 
+	private static String resourceMessage(String key) {
+		return CoreResourceBundleUtil.resourceString(MSG_PREFIX + key);
+	}
+
 	private static boolean isAdminOrPrivileged() {
 		AuthContext authContext = AuthContext.getCurrentContext();
 		return authContext.isPrivileged() || authContext.getUser()
@@ -287,27 +293,37 @@ public class UserEntityEventListener implements EntityEventListener {
 				.load(entity.getOid(), entity.getVersion(), entity.getDefinitionName(), new LoadOption(false, false)));
 	}
 
-	//AccountManagementModuleのcanCreate()に関わらず判定する
+	/**
+	* 管理者ユーザーの新規登録権限を判定する。
+	* AccountManagementModuleのcanCreate()の値に関わらず判定する。
+	* 管理者でも特権ユーザーでもない場合に、管理者フラグを立てて登録しようとすると NoPermissionException をスローする。
+	*/
 	private static void checkAdminInsertPermission(Entity entity) {
 		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG))) {
-			throw new NoPermissionException(
-					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.registerAdmin"));
+			throw new NoPermissionException(resourceMessage("registerAdmin"));
 		}
 	}
 
-	//AccountManagementModuleのcanRemove()に関わらず判定する
+	/**
+	 * 管理者ユーザーの削除権限を判定する。
+	 * AccountManagementModuleのcanRemove()の値に関わらず判定する。
+	 * 格納済みデータが存在しない場合は SystemException、管理者でも特権ユーザーでもない場合に管理者を削除しようとすると NoPermissionException をスローする。
+	 */
 	private static void checkAdminDeletePermission(Entity entity) {
 		Entity stored = loadStored(entity);
 		if (stored == null) {
-			throw new SystemException(CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.notExist"));
+			throw new SystemException(resourceMessage("notExist"));
 		}
 		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG))) {
-			throw new NoPermissionException(
-					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotDeleteAdmin"));
+			throw new NoPermissionException(resourceMessage("canNotDeleteAdmin"));
 		}
 	}
 
-	//AccountManagementModuleのcanUpdate()に関わらず判定する
+	/**
+	 * 管理者ユーザーに関わる更新権限を判定する。
+	 * AccountManagementModuleのcanUpdate()の値に関わらず判定する。
+	 * 管理者でも特権ユーザーでもない場合に、管理者フラグを更新対象に含める、または更新前データが管理者、もしくは格納データが存在しない場合は NoPermissionException をスローする。
+	 */
 	private static void checkAdminUpdatePermission(Entity before, UpdateOption uo) {
 		if (isAdminOrPrivileged()) {
 			return;
@@ -316,8 +332,7 @@ public class UserEntityEventListener implements EntityEventListener {
 		Entity stored = loadStored(before);
 		if (uo.getUpdateProperties()
 				.contains(User.ADMIN_FLG) || stored == null || Boolean.TRUE.equals(stored.getValue(User.ADMIN_FLG))) {
-			throw new NoPermissionException(
-					CoreResourceBundleUtil.resourceString("impl.auth.UserEntityEventListener.canNotSetSecuredProperty"));
+			throw new NoPermissionException(resourceMessage("canNotSetSecuredProperty"));
 		}
 	}
 }
