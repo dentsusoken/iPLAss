@@ -27,6 +27,7 @@ import org.iplass.adminconsole.view.annotation.InputType;
 import org.iplass.adminconsole.view.annotation.MetaFieldInfo;
 import org.iplass.mtp.definition.LocalizedStringDefinition;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlTransient;
@@ -1130,8 +1131,19 @@ abstract class AbstractDetailFormView extends FormView {
 	/**
 	 * コピーボタン非表示設定を取得します。
 	 * @return コピーボタン非表示設定
+	 * @deprecated {@link #isIsNoneDispCopyButton()} を使用してください。このメソッドは将来のバージョンで削除予定です。
 	 */
+	@Deprecated(since = "4.1.6", forRemoval = true)
+	@JsonIgnore
 	public boolean isNoneDispCopyButton() {
+		return isNoneDispCopyButton;
+	}
+
+	/**
+	 * コピーボタン非表示設定を取得します。
+	 * @return コピーボタン非表示設定
+	 */
+	public boolean isIsNoneDispCopyButton() {
 		return isNoneDispCopyButton;
 	}
 
