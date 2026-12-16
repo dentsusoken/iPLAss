@@ -50,18 +50,12 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 	@Override
 	public void filter(ContainerRequestContext requestContext, ContainerResponseContext responseContext)
 			throws IOException {
+		// 例外が発生している場合や、存在しないパスを設定した場合は、WebApiRuntime が null となるケースがある
+		var skipDefaultCsp = requestContext.getProperty(RestRequestContext.WEB_API_RUNTIME_NAME) instanceof WebApiRuntime runtime
+				&& runtime.getMetaData()
+						.isUseCustomContentSecurityPolicy();
 
-		// 例外が発生している場合や、存在しないパスを設定した場合は、runtime が null となるケースがある
-		var runtime = (WebApiRuntime) request.getAttribute(RestRequestContext.WEB_API_RUNTIME_NAME);
-		setSecurityHeader(runtime, responseContext);
-	}
-
-	private void setSecurityHeader(WebApiRuntime runtime, ContainerResponseContext responseContext) {
 		var headers = responseContext.getHeaders();
-
-		var skipDefaultCsp = runtime != null && runtime.getMetaData()
-				.isUseCustomContentSecurityPolicy();
-
 		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), skipDefaultCsp, (key, value) -> {
 			headers.keySet()
 					.removeIf(key::equalsIgnoreCase);

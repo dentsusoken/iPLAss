@@ -91,7 +91,9 @@ public class SecurityHeaderProcessor {
 	 */
 	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, List<String> excludedContentTypes) {
 		this.enableSecurityHeaders = enableSecurityHeaders;
-		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : DEFAULT_CONTENT_SECURITY_POLICY;
+		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy.strip()
+				.replaceAll("\\s+", " ")
+				: DEFAULT_CONTENT_SECURITY_POLICY;
 		this.excludedContentTypes = Stream.ofNullable(excludedContentTypes)
 				.flatMap(List::stream)
 				.filter(StringUtil::isNotBlank)

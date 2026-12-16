@@ -282,7 +282,8 @@ public class StreamResult extends Result {
 
 				ServiceRegistry.getRegistry()
 						.getService(WebFrontendService.class)
-						.setSecurityHeadersInStreamResult(contentType, useCustomContentSecurityPolicy, requestContext.getResponse());
+						.setSecurityHeadersInStreamResult(requestContext.getResponse()
+								.getContentType(), useCustomContentSecurityPolicy, requestContext.getResponse());
 
 				OutputStream os = requestContext.getResponse()
 						.getOutputStream();
