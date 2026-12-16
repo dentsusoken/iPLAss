@@ -20,7 +20,7 @@
 package org.iplass.mtp.impl.webapi.rest;
 
 import java.io.IOException;
-import java.util.function.Consumer;
+import java.util.List;
 
 import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.impl.webapi.WebApiService;
@@ -32,7 +32,6 @@ import jakarta.ws.rs.container.ContainerResponseContext;
 import jakarta.ws.rs.container.ContainerResponseFilter;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.HttpHeaders;
-import jakarta.ws.rs.core.MultivaluedMap;
 
 /**
  * コンテナレスポンスフィルター
@@ -64,26 +63,15 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 				&& runtime.getMetaData()
 						.isUseCustomContentSecurityPolicy();
 
-		var jaxRsHeaders = responseContext.getHeaders();
 		webApiService.setSecurityHeaders(responseContext.getHeaderString(HttpHeaders.CONTENT_TYPE), skipDefaultCsp,
 				(key, value) -> {
 					// setHeaderで設定するヘッダーは、JAX-RSの既存値を無視してServletヘッダーを上書きする。
-					removeJaxRsHeader(jaxRsHeaders, key, jaxRsHeaderKey -> {
-					});
+					removeJaxRsHeader(responseContext, key);
 					response.setHeader(key, value);
 				},
 				(key, value) -> {
 					// JAX-RSヘッダーに既存値がある場合はServletヘッダーへ移行し、本メソッドが設定する値を最後に追加する。
-					removeJaxRsHeader(jaxRsHeaders, key, jaxRsHeaderKey -> {
-						jaxRsHeaders.get(jaxRsHeaderKey)
-								.forEach(jaxRsHeaderValue -> {
-									if (jaxRsHeaderValue instanceof String stringValue) {
-										response.addHeader(jaxRsHeaderKey, stringValue);
-									} else {
-										response.addHeader(jaxRsHeaderKey, jaxRsHeaderValue.toString());
-									}
-								});
-					});
+					removeJaxRsHeader(responseContext, key).forEach(jaxRsValue -> response.addHeader(key, jaxRsValue));
 					response.addHeader(key, value);
 				});
 	}
@@ -91,24 +79,25 @@ public class MtpContainerResponseFilter implements ContainerResponseFilter {
 	/**
 	 * 指定ヘッダー名に大文字小文字を区別せず一致する、JAX-RSレスポンスヘッダーをすべて削除します。
 	 * <p>
-	 * JAX-RSレスポンスへヘッダーを追加すると、Jerseyの書き出し時に同名のServletレスポンスヘッダーを置き換えます。<br>
-	 * 削除前に、一致した各JAX-RSヘッダー名を {@code beforeRemoveAction} に渡します。
+	 * JAX-RSレスポンスへヘッダーを追加すると、Jerseyの書き出し時に同名のServletレスポンスヘッダーを置き換えます。
 	 * </p>
 	 *
-	 * @param jaxRsHeaders JAX-RSのヘッダ
-	 * @param headerName 削除するヘッダ名
-	 * @param beforeRemoveAction 削除前に実行するアクション。引数には、JAX-RSのヘッダー名が渡されます。
+	 * @param responseContext JAX-RSのレスポンス
+	 * @param headerName 削除するヘッダー名
+	 * @return 削除したヘッダーの値。Jerseyの書き出し時と同じ形式で文字列に変換した値
 	 */
-	private static void removeJaxRsHeader(MultivaluedMap<String, Object> jaxRsHeaders, String headerName, Consumer<String> beforeRemoveAction) {
-		var jaxRsHeaderKeys = jaxRsHeaders.keySet()
+	private static List<String> removeJaxRsHeader(ContainerResponseContext responseContext, String headerName) {
+		var headerKeys = responseContext.getHeaders()
+				.keySet()
 				.stream()
 				.filter(headerName::equalsIgnoreCase)
 				.toList();
-		if (!jaxRsHeaderKeys.isEmpty()) {
-			for (var jaxRsHeaderKey : jaxRsHeaderKeys) {
-				beforeRemoveAction.accept(jaxRsHeaderKey);
-				jaxRsHeaders.remove(jaxRsHeaderKey);
-			}
-		}
+		var values = headerKeys.stream()
+				.flatMap(headerKey -> responseContext.getStringHeaders()
+						.get(headerKey)
+						.stream())
+				.toList();
+		headerKeys.forEach(responseContext.getHeaders()::remove);
+		return values;
 	}
 }
