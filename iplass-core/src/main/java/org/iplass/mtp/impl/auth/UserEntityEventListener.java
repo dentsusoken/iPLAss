@@ -295,7 +295,7 @@ public class UserEntityEventListener implements EntityEventListener {
 	 * 管理者ユーザーの新規登録権限を判定する。
 	 * AccountManagementModuleのcanCreate()の値に関わらず判定する。
 	 *
-	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者フラグを立てて登録しようとした場合
+	 * @throws NoPermissionException 管理者でも特権実行でもない場合に、管理者フラグを立てて登録しようとした場合
 	 */
 	private static void checkAdminInsertPermission(Entity entity) {
 		if (!isAdminOrPrivileged() && Boolean.TRUE.equals(entity.getValue(User.ADMIN_FLG))) {
@@ -308,7 +308,7 @@ public class UserEntityEventListener implements EntityEventListener {
 	 * AccountManagementModuleのcanRemove()の値に関わらず判定する。
 	 *
 	 * @throws SystemException 格納済みデータが存在しない場合
-	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者を削除しようとした場合
+	 * @throws NoPermissionException 管理者でも特権実行でもない場合に、管理者を削除しようとした場合
 	 */
 	private static void checkAdminDeletePermission(Entity entity) {
 		Entity stored = loadStored(entity);
@@ -324,7 +324,7 @@ public class UserEntityEventListener implements EntityEventListener {
 	 * 管理者ユーザーに関わる更新権限を判定する。
 	 * AccountManagementModuleのcanUpdate()の値に関わらず判定する。
 	 *
-	 * @throws NoPermissionException 管理者でも特権ユーザーでもない場合に、管理者フラグを更新対象に含めた場合、更新前データが管理者の場合、または格納データが存在しない場合
+	 * @throws NoPermissionException 管理者でも特権実行でもない場合に、管理者フラグを更新対象に含めた場合、更新前データが管理者の場合、または格納済みデータが存在しない場合
 	 */
 	private static void checkAdminUpdatePermission(Entity before, UpdateOption uo) {
 		if (isAdminOrPrivileged()) {
