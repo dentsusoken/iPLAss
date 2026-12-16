@@ -442,14 +442,8 @@ public class WebFrontendService implements Service {
 			}
 		}
 
-		var enableStreamResultSecurityHeaders = config.getValue("enableStreamResultSecurityHeaders", Boolean.class, true);
-		var streamResultContentSecurityPolicy = config.getValue("streamResultContentSecurityPolicy", String.class);
-		var contentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class);
-		this.streamResultSecurityHeaderProcessor = new SecurityHeaderProcessor(
-				enableStreamResultSecurityHeaders,
-				streamResultContentSecurityPolicy,
-				contentSecurityPolicyExcludedContentTypes);
-		streamResultSecurityHeaderProcessor.checkContentSecurityPolicy(WebFrontendService.class, "streamResultContentSecurityPolicy");
+		streamResultSecurityHeaderProcessor = SecurityHeaderProcessor.create(config, WebFrontendService.class,
+				"enableStreamResultSecurityHeaders", "streamResultContentSecurityPolicy");
 	}
 
 	private RequestRestriction createDefaultRequestRestriction(Config config) {

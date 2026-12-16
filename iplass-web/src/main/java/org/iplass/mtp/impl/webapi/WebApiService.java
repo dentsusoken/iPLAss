@@ -121,15 +121,8 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 				? Pattern.compile(acceptMimeTypesPatternInBinaryApi)
 				: null;
 
-		var enableDefaultSecurityHeaders = config.getValue("enableDefaultSecurityHeaders", Boolean.class, true);
-		var defaultContentSecurityPolicy = config.getValue("defaultContentSecurityPolicy", String.class);
-		var contentSecurityPolicyExcludedContentTypes = config.getValues("contentSecurityPolicyExcludedContentTypes", String.class);
-
-		this.defaultSecurityHeaderProcessor = new SecurityHeaderProcessor(
-				enableDefaultSecurityHeaders,
-				defaultContentSecurityPolicy,
-				contentSecurityPolicyExcludedContentTypes);
-		defaultSecurityHeaderProcessor.checkContentSecurityPolicy(WebApiService.class, "defaultContentSecurityPolicy");
+		defaultSecurityHeaderProcessor = SecurityHeaderProcessor.create(config, WebApiService.class,
+				"enableDefaultSecurityHeaders", "defaultContentSecurityPolicy");
 	}
 
 	public boolean isEnableDefinitionApi() {

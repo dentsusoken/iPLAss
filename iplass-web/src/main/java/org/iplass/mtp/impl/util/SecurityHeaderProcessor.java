@@ -27,6 +27,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.iplass.mtp.spi.Config;
+import org.iplass.mtp.spi.Service;
 import org.iplass.mtp.util.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -40,8 +42,8 @@ import org.slf4j.LoggerFactory;
  * </p>
  */
 public class SecurityHeaderProcessor {
-	/** Content-Security-Policy ヘッダー値 */
-	private static final String CONTENT_SECURITY_POLICY_VALUE = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
+	/** Content-Security-Policy ヘッダーのデフォルト値 */
+	private static final String DEFAULT_CONTENT_SECURITY_POLICY = "sandbox; default-src 'none'; style-src 'unsafe-inline'";
 	/** X-Content-Type-Options ヘッダー値 */
 	private static final String NOSNIFF = "nosniff";
 	/** Content-Security-Policy ヘッダー名 */
@@ -50,6 +52,8 @@ public class SecurityHeaderProcessor {
 	private static final String X_CONTENT_TYPE_OPTIONS = "X-Content-Type-Options";
 	/** CSPディレクティブ内にsandboxが存在するか確認するパターン */
 	private static final Pattern SANDBOX_DIRECTIVE_PATTERN = Pattern.compile("(?:^|[;,])\\s*sandbox(?:\\s|;|,|$)", Pattern.CASE_INSENSITIVE);
+	/** CSPの設定対象から除外するコンテンツタイプを設定するServiceのプロパティ名 */
+	private static final String EXCLUDED_CONTENT_TYPES_PROPERTY = "contentSecurityPolicyExcludedContentTypes";
 
 	private static final Logger LOG = LoggerFactory.getLogger(SecurityHeaderProcessor.class);
 
@@ -87,12 +91,35 @@ public class SecurityHeaderProcessor {
 	 */
 	public SecurityHeaderProcessor(boolean enableSecurityHeaders, String defaultContentSecurityPolicy, List<String> excludedContentTypes) {
 		this.enableSecurityHeaders = enableSecurityHeaders;
-		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : CONTENT_SECURITY_POLICY_VALUE;
+		this.defaultContentSecurityPolicy = defaultContentSecurityPolicy != null ? defaultContentSecurityPolicy : DEFAULT_CONTENT_SECURITY_POLICY;
 		this.excludedContentTypes = Stream.ofNullable(excludedContentTypes)
 				.flatMap(List::stream)
 				.filter(StringUtil::isNotBlank)
 				.map(SecurityHeaderProcessor::toMimeType)
 				.collect(Collectors.toUnmodifiableSet());
+	}
+
+	/**
+	 * Serviceの設定値からインスタンスを生成する
+	 * <p>
+	 * 除外するコンテンツタイプは、Serviceの <code>contentSecurityPolicyExcludedContentTypes</code> プロパティから取得します。<br>
+	 * 生成後に {@link #checkContentSecurityPolicy(Class, String)} で設定値を検査します。
+	 * </p>
+	 *
+	 * @param config Serviceの設定
+	 * @param serviceClass 設定を行っているServiceクラス
+	 * @param enableProperty セキュリティヘッダー設定を有効にするかどうかのプロパティ名。未設定の場合は有効
+	 * @param contentSecurityPolicyProperty Content-Security-Policy ヘッダーのデフォルト値のプロパティ名
+	 * @return 生成したインスタンス
+	 */
+	public static SecurityHeaderProcessor create(Config config, Class<? extends Service> serviceClass, String enableProperty,
+			String contentSecurityPolicyProperty) {
+		var processor = new SecurityHeaderProcessor(
+				config.getValue(enableProperty, Boolean.class, true),
+				config.getValue(contentSecurityPolicyProperty, String.class),
+				config.getValues(EXCLUDED_CONTENT_TYPES_PROPERTY, String.class));
+		processor.checkContentSecurityPolicy(serviceClass, contentSecurityPolicyProperty);
+		return processor;
 	}
 
 	/**
