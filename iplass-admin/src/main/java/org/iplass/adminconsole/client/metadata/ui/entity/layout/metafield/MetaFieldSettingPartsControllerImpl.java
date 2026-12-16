@@ -21,8 +21,10 @@
 package org.iplass.adminconsole.client.metadata.ui.entity.layout.metafield;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
+import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.ui.widget.MetaDataLangTextItem;
 import org.iplass.adminconsole.client.base.ui.widget.MetaDataSelectItem;
 import org.iplass.adminconsole.client.base.ui.widget.MetaDataSelectItem.ItemOption;
@@ -79,12 +81,34 @@ public class MetaFieldSettingPartsControllerImpl implements MetaFieldSettingPart
 				item.setValue(pane.getValueAs(Integer.class, info.getName()));
 			}
 		} else if (info.getInputType() == InputType.CHECKBOX) {
-			item = new CheckboxItem();
+			if (info.isNullable()) {
+				MtpSelectItem nullableBooleanItem = new MtpSelectItem();
+				LinkedHashMap<String, String> valueMap = new LinkedHashMap<>();
+				valueMap.put(MetaFieldSettingPane.NULLABLE_BOOLEAN_INHERIT_VALUE,
+						AdminClientMessageUtil.getString("ui_metadata_common_MetaFieldSettingPane_inherit"));
+				valueMap.put(MetaFieldSettingPane.NULLABLE_BOOLEAN_TRUE_VALUE,
+						AdminClientMessageUtil.getString("ui_metadata_common_MetaFieldSettingPane_enabled"));
+				valueMap.put(MetaFieldSettingPane.NULLABLE_BOOLEAN_FALSE_VALUE,
+						AdminClientMessageUtil.getString("ui_metadata_common_MetaFieldSettingPane_disabled"));
+				nullableBooleanItem.setValueMap(valueMap);
+
+				Boolean value = pane.getValueAs(Boolean.class, info.getName());
+				if (value == null) {
+					nullableBooleanItem.setValue(MetaFieldSettingPane.NULLABLE_BOOLEAN_INHERIT_VALUE);
+				} else {
+					nullableBooleanItem.setValue(value.booleanValue()
+							? MetaFieldSettingPane.NULLABLE_BOOLEAN_TRUE_VALUE
+							: MetaFieldSettingPane.NULLABLE_BOOLEAN_FALSE_VALUE);
+				}
+				item = nullableBooleanItem;
+			} else {
+				item = new CheckboxItem();
+				if (pane.getValue(info.getName()) != null) {
+					item.setValue(pane.getValueAs(Boolean.class, info.getName()));
+				}
+			}
 			if (info.isRequired()) {
 				SmartGWTUtil.setRequired(item);
-			}
-			if (pane.getValue(info.getName()) != null) {
-				item.setValue(pane.getValueAs(Boolean.class, info.getName()));
 			}
 		} else if (info.getInputType() == InputType.ENUM) {
 			item = new MtpSelectItem();

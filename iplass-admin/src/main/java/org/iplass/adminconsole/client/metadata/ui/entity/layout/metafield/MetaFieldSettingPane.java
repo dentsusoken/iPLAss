@@ -60,6 +60,9 @@ public class MetaFieldSettingPane extends VLayout {
 
 	private static final String DEFAULT_ACTION_NAME = "#default";
 	private static final String DEFAULT_WEBAPI_NAME = "#default";
+	static final String NULLABLE_BOOLEAN_INHERIT_VALUE = "inherit";
+	static final String NULLABLE_BOOLEAN_TRUE_VALUE = "true";
+	static final String NULLABLE_BOOLEAN_FALSE_VALUE = "false";
 
 	/** Definitionの各フィールドの値を保持するマップ */
 	private HashMap<String, Serializable> defValueMap = new HashMap<>();
@@ -421,8 +424,8 @@ public class MetaFieldSettingPane extends VLayout {
 					// 参照型かテキストエリア以外は未入力ならnull設定
 					if (info.getInputType() != InputType.REFERENCE) {
 						if (info.getInputType() == InputType.CHECKBOX) {
-							// チェックボックス未操作＆未設定だとnullになる
-							setValue(info.getName(), false);
+							// nullを許可するチェックボックスは未設定値を維持する
+							setValue(info.getName(), info.isNullable() ? null : false);
 						} else {
 							setValue(info.getName(), null);
 						}
@@ -471,8 +474,20 @@ public class MetaFieldSettingPane extends VLayout {
 				return Integer.parseInt(form.getValue(info.getName())
 						.toString());
 			} else if (info.getInputType() == InputType.CHECKBOX) {
-				return Boolean.parseBoolean(form.getValue(info.getName())
-						.toString());
+				String value = form.getValue(info.getName()).toString();
+				if (info.isNullable()) {
+					if (NULLABLE_BOOLEAN_INHERIT_VALUE.equals(value)) {
+						return null;
+					}
+					if (NULLABLE_BOOLEAN_TRUE_VALUE.equals(value)) {
+						return Boolean.TRUE;
+					}
+					if (NULLABLE_BOOLEAN_FALSE_VALUE.equals(value)) {
+						return Boolean.FALSE;
+					}
+					return null;
+				}
+				return Boolean.parseBoolean(value);
 			} else if (info.getInputType() == InputType.ENUM) {
 				if (info.isMultiple()) {
 					SelectItem selectItem = (SelectItem) form.getItem(info.getName());

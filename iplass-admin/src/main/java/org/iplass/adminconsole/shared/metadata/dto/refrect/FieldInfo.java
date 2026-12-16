@@ -47,6 +47,9 @@ public class FieldInfo implements Serializable {
 	/** 入力タイプ */
 	private InputType inputType;
 
+	/** nullを選択可能か */
+	private boolean nullable;
+
 	/** 表示順 */
 	private int displayOrder;
 
@@ -202,6 +205,24 @@ public class FieldInfo implements Serializable {
 	 */
 	public void setInputType(InputType inputType) {
 		this.inputType = inputType;
+	}
+
+	/**
+	 * nullを選択可能かを取得します。
+	 *
+	 * @return nullを選択可能な場合true
+	 */
+	public boolean isNullable() {
+		return nullable;
+	}
+
+	/**
+	 * nullを選択可能かを設定します。
+	 *
+	 * @param nullable nullを選択可能な場合true
+	 */
+	public void setNullable(boolean nullable) {
+		this.nullable = nullable;
 	}
 
 	/**
