@@ -102,13 +102,10 @@ public class KeyNameUpdateCommand implements Command {
 		String userOid = authContext.getUser()
 				.getOid();
 		AuthToken authToken = crh.getAuthTokenBySeries(tenantId, keyId);
-		if (authToken == null) {
-			logger.warn("WebAuthn key name update rejected. credential not found. tenantId:{}, user:{}", tenantId, userOid);
-			throw new WebAuthnNotFoundException("credential not found.");
-		}
-		if (!userOid.equals(authToken.getOwnerId())) {
-			// 他ユーザーの認証器の存在を推測させないため、存在しない場合と同じメッセージにする
-			logger.warn("WebAuthn key name update rejected. credential owner mismatch. tenantId:{}, user:{}", tenantId, userOid);
+		if (authToken == null || !userOid.equals(authToken.getOwnerId())) {
+			// 他ユーザーの認証器の存在を推測させないため、存在しない場合と同じ応答にする
+			logger.warn("WebAuthn key name update rejected. reason:{}, tenantId:{}, user:{}, keyId:{}",
+					authToken == null ? "credential not found" : "credential owner mismatch", tenantId, userOid, keyId);
 			throw new WebAuthnNotFoundException("credential not found.");
 		}
 

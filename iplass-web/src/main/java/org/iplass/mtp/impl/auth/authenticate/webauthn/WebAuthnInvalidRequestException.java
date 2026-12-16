@@ -20,26 +20,13 @@
 package org.iplass.mtp.impl.auth.authenticate.webauthn;
 
 /**
- * WebAuthn のリクエスト内容が不正であることを表す例外です。
- * 
- * <p>キーの識別子が未指定、またはキー名が上限文字数を超えた場合に送出されます。</p>
+ * WebAPI の {@code statusMap} により HTTP 400 を返す、WebAuthn のリクエスト不正を表す例外です。
  */
 public class WebAuthnInvalidRequestException extends WebAuthnApplicationException {
 	private static final long serialVersionUID = -2710439578798106321L;
 
-	public WebAuthnInvalidRequestException() {
-	}
-
-	public WebAuthnInvalidRequestException(String message, Throwable cause) {
-		super(message, cause);
-	}
-
 	public WebAuthnInvalidRequestException(String message) {
 		super(message);
-	}
-
-	public WebAuthnInvalidRequestException(Throwable cause) {
-		super(cause);
 	}
 
 }

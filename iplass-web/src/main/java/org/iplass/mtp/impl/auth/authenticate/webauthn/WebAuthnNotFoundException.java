@@ -20,7 +20,7 @@
 package org.iplass.mtp.impl.auth.authenticate.webauthn;
 
 /**
- * WebAuthn の認証器（キー）が存在しないことを表す例外です。
+ * WebAPI の {@code statusMap} により HTTP 404 を返す、WebAuthn の認証器（キー）が存在しないことを表す例外です。
  * 
  * <p>キーが存在しない場合と、他ユーザーのキーを指定された場合に送出されます。
  * キーの存在を推測させないため、他ユーザーのキーは存在しないものとして扱います。</p>
@@ -28,19 +28,8 @@ package org.iplass.mtp.impl.auth.authenticate.webauthn;
 public class WebAuthnNotFoundException extends WebAuthnApplicationException {
 	private static final long serialVersionUID = 4810997235640917584L;
 
-	public WebAuthnNotFoundException() {
-	}
-
-	public WebAuthnNotFoundException(String message, Throwable cause) {
-		super(message, cause);
-	}
-
 	public WebAuthnNotFoundException(String message) {
 		super(message);
-	}
-
-	public WebAuthnNotFoundException(Throwable cause) {
-		super(cause);
 	}
 
 }
