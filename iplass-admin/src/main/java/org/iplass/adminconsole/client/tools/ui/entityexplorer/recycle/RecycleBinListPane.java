@@ -57,6 +57,7 @@ public class RecycleBinListPane extends VLayout {
 	private final MessageTabSet messageTabSet;
 	private boolean isRefreshing;
 	private boolean isRefreshSuccessful;
+	private boolean isCleaning;
 	private Timestamp displayedFrom;
 	private Timestamp displayedTo;
 
@@ -243,10 +244,13 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	public void startCallback() {
+		isCleaning = true;
+		updateCleanButtonState();
 		startClean();
 	}
 
 	public void finishCallback() {
+		isCleaning = false;
 		finishClean();
 		refreshGrid(false);
 	}
@@ -260,7 +264,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private void clean() {
-		if (!isRefreshSuccessfulForCurrentRange()) {
+		if (isCleaning || !isRefreshSuccessfulForCurrentRange()) {
 			return;
 		}
 
@@ -373,7 +377,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private void updateCleanButtonState() {
-		cleanButton.setDisabled(!isRefreshSuccessfulForCurrentRange());
+		cleanButton.setDisabled(isCleaning || !isRefreshSuccessfulForCurrentRange());
 	}
 
 	private void setRefreshControlsDisabled(boolean disabled) {

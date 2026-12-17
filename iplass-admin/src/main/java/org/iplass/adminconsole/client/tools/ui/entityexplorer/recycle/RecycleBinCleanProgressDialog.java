@@ -17,6 +17,8 @@ import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Label;
 import com.smartgwt.client.widgets.Progressbar;
 import com.smartgwt.client.widgets.Window;
+import com.smartgwt.client.widgets.events.CloseClickEvent;
+import com.smartgwt.client.widgets.events.CloseClickHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
 
 public class RecycleBinCleanProgressDialog extends Window {
@@ -29,6 +31,7 @@ public class RecycleBinCleanProgressDialog extends Window {
 
 	private Label progressLabel;
 	private Progressbar progress;
+	private boolean isClosed;
 
 	public RecycleBinCleanProgressDialog(RecycleBinListPane owner, final List<String> defNames,
 			final Timestamp from, final Timestamp to) {
@@ -38,10 +41,17 @@ public class RecycleBinCleanProgressDialog extends Window {
 		setHeight(150);
 		setTitle("Clean Recycle Bin...");
 		setShowMinimizeButton(false);
-		setShowCloseButton(false);
 		setIsModal(true);
 		setShowModalMask(true);
 		centerInPage();
+
+		addCloseClickHandler(new CloseClickHandler() {
+			@Override
+			public void onCloseClick(CloseClickEvent event) {
+				isClosed = true;
+				destroy();
+			}
+		});
 
 		VLayout header = new VLayout(5);
 		header.setMargin(5);
@@ -140,6 +150,10 @@ public class RecycleBinCleanProgressDialog extends Window {
 	}
 
 	private void statusRefresh(final int allCount, final int execCount) {
+		if (isClosed) {
+			return;
+		}
+
 		int percent = (int) (((double) execCount / (double) allCount) * 100.0);
 
 		GWT.log(percent + "% execute." + execCount + "/" + allCount);
@@ -149,6 +163,9 @@ public class RecycleBinCleanProgressDialog extends Window {
 
 	private void finishClean() {
 		owner.finishCallback();
-		destroy();
+		if (!isClosed) {
+			isClosed = true;
+			destroy();
+		}
 	}
 }
