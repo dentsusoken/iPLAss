@@ -87,6 +87,7 @@ $(function() {
 			text: "${m:escJs(m:rs('mtp-gem-messages', 'auth.webAuthnManage.keyNameCancel'))}",
 			click: () => $keyNameDialog.dialog('close')
 		}],
+		beforeClose: () => !$dialogButtons.prop('disabled'),
 		close: () => keyNameTargetKey = null
 	}).on('dialogopen', () => {
 		adjustDialogLayer($('.ui-widget-overlay'));
@@ -114,6 +115,7 @@ $(function() {
 				<%=KeyNameUpdateCommand.PARAM_KEY_NAME%>: $keyNameInput.val()
 			}),
 			success: () => {
+				$dialogButtons.prop('disabled', false);
 				$keyNameDialog.dialog('close');
 				keyList();
 			},
