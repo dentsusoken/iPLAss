@@ -23,6 +23,10 @@ import com.smartgwt.client.widgets.grid.ListGridRecord;
 
 public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 
+	public interface FetchHandler {
+		void onFetchComplete(boolean success);
+	}
+
 	public enum FIELD_NAME {
 		NAME,
 		DISPLAY_NAME,
@@ -33,19 +37,22 @@ public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 		ERROR_MESSAGE,
 	}
 
-	public static RecycleBinEntityInfoDS getInstance(Timestamp from, Timestamp to, boolean isGetDataCount) {
-		return new RecycleBinEntityInfoDS(from, to, isGetDataCount);
+	public static RecycleBinEntityInfoDS getInstance(Timestamp from, Timestamp to, boolean isGetDataCount,
+			FetchHandler fetchHandler) {
+		return new RecycleBinEntityInfoDS(from, to, isGetDataCount, fetchHandler);
 	}
 
 	/** 件数取得制御フラグ */
 	private boolean isGetDataCount = false;
 	private Timestamp from;
 	private Timestamp to;
+	private FetchHandler fetchHandler;
 
-	private RecycleBinEntityInfoDS(Timestamp from, Timestamp to, boolean isGetDataCount) {
+	private RecycleBinEntityInfoDS(Timestamp from, Timestamp to, boolean isGetDataCount, FetchHandler fetchHandler) {
 		this.from = from;
 		this.to = to;
 		this.isGetDataCount = isGetDataCount;
+		this.fetchHandler = fetchHandler;
 
 		DataSourceField nameField = new DataSourceTextField(FIELD_NAME.NAME.name());
 		nameField.setPrimaryKey(true);
@@ -68,6 +75,7 @@ public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 				response.setTotalRows(records.size());
 				response.setStartRow(0);
 				processResponse(requestId, response);
+				fetchHandler.onFetchComplete(true);
 			}
 
 			@Override
@@ -79,6 +87,7 @@ public class RecycleBinEntityInfoDS extends AbstractAdminDataSource {
 
 				response.setStatus(RPCResponse.STATUS_FAILURE);
 				processResponse(requestId, response);
+				fetchHandler.onFetchComplete(false);
 			}
 		});
 
