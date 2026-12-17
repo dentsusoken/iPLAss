@@ -637,6 +637,14 @@
 			<property name="status" value="413" />
 		</property>
 		<property name="statusMap">
+			<property name="exception" value="org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnInvalidRequestException" />
+			<property name="status" value="400" />
+		</property>
+		<property name="statusMap">
+			<property name="exception" value="org.iplass.mtp.impl.auth.authenticate.webauthn.WebAuthnNotFoundException" />
+			<property name="status" value="404" />
+		</property>
+		<property name="statusMap">
 			<property name="exception" value="org.iplass.mtp.ApplicationException" />
 			<property name="status" value="500" />
 		</property>
