@@ -15,7 +15,7 @@ import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.data.DSRequest;
 import com.smartgwt.client.data.DSResponse;
-import com.smartgwt.client.data.fields.DataSourceDateField;
+import com.smartgwt.client.data.fields.DataSourceDateTimeField;
 import com.smartgwt.client.data.fields.DataSourceTextField;
 import com.smartgwt.client.rpc.RPCResponse;
 import com.smartgwt.client.util.SC;
@@ -48,7 +48,7 @@ public class RecycleBinDataInfoDS extends AbstractAdminDataSource {
 
 		setFields(new DataSourceTextField(FIELD_NAME.RECYCLE_BIN_ID.name()).setPrimaryKey(true),
 				new DataSourceTextField(FIELD_NAME.NAME.name()),
-				new DataSourceDateField(FIELD_NAME.RECYCLE_DATE.name()));
+				new DataSourceDateTimeField(FIELD_NAME.RECYCLE_DATE.name()));
 	}
 
 	@Override
