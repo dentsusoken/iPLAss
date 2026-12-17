@@ -143,6 +143,9 @@ public class WebApiDefinition implements Definition {
 	private Long maxRequestBodySize;
 	private Long maxFileSize;
 
+	/** カスタマイズされたCSPヘッダーを利用するか否か */
+	private boolean useCustomContentSecurityPolicy;
+
 	/** スタブレスポンスを返却するか */
 	private boolean returnStubResponse;
 	/** スタブデフォルトコンテンツ */
@@ -583,6 +586,53 @@ public class WebApiDefinition implements Definition {
 	 */
 	public void setCheckXRequestedWithHeader(boolean isCheckXRequestedWithHeader) {
 		this.isCheckXRequestedWithHeader = isCheckXRequestedWithHeader;
+	}
+
+	/**
+	 * <% if (doclang == "ja") {%>
+	 * カスタマイズされたCSPヘッダーを利用するか否かを取得します。
+	 * <p>
+	 * 設定値の動作は {@link #setUseCustomContentSecurityPolicy(boolean)} の説明を参照してください。
+	 * </p>
+	 * <% } else { %>
+	 * Get whether to use a customized CSP header.
+	 * <p>
+	 * See the description of {@link #setUseCustomContentSecurityPolicy(boolean)} for the behavior of the setting value.
+	 * </p>
+	 * <% } %>
+	 * @return <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用するか否か<% } else { %>Whether to use a customized CSP header<% } %>
+	 */
+	public boolean isUseCustomContentSecurityPolicy() {
+		return useCustomContentSecurityPolicy;
+	}
+
+	/**
+	 * <% if (doclang == "ja") {%>
+	 * カスタマイズされたCSPヘッダーを利用するか否かを設定します。
+	 * <p>
+	 * true の場合、フレームワークは既定の Content-Security-Policy ヘッダーを付与しません。<br>
+	 * コマンドが CSP ヘッダーを設定している場合は、そのポリシーが適用されます。<br>
+	 * アップロードファイルなど信頼できない内容を返す場合は、コマンドで適切な CSP（<code>sandbox</code> など）を設定してください。<br>
+	 * false の場合、既定CSPヘッダーの付与対象となります。実際に付与されるかは、実行時の設定およびレスポンスのContent-Typeに依存します。<br>
+	 * コマンドが独自の CSP ヘッダーを設定している場合、既定 CSP はそのヘッダーを置き換えずに追加され、両方のポリシーが適用されます。<br>
+	 * 既定値は false です。
+	 * </p>
+	 * <% } else { %>
+	 * Set whether to use a customized CSP header.
+	 * <p>
+	 * If true, the framework does not add the default Content-Security-Policy header.<br>
+	 * If the command has set a CSP header, that policy will be applied.<br>
+	 * For untrusted content such as uploaded files, set an appropriate CSP header (for example, <code>sandbox</code>) in the command.<br>
+	 * If false, the default CSP header may be added. Whether it is actually added depends on the settings at runtime and the Content-Type of the response.<br>
+	 * If the command has set its own CSP header, the default CSP will be added without replacing that header, and both policies will be applied.<br>
+	 * The default value is false.
+	 * </p>
+	 * <% } %>
+	 *
+	 * @param useCustomContentSecurityPolicy <% if (doclang == "ja") {%>カスタマイズされたCSPヘッダーを利用する場合は true を設定する<% } else { %>Set true to use a customized CSP header.<% } %>
+	 */
+	public void setUseCustomContentSecurityPolicy(boolean useCustomContentSecurityPolicy) {
+		this.useCustomContentSecurityPolicy = useCustomContentSecurityPolicy;
 	}
 
 	/**
