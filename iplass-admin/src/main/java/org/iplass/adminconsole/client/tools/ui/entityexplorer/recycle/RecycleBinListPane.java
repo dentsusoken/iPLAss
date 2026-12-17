@@ -408,7 +408,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private void finishClean() {
-		if (messageTabSet != null) {
+		if (messageTabSet != null && !isCleaning && !isRefreshing) {
 			messageTabSet.setTabTitleNormal();
 		}
 	}
