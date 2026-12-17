@@ -902,7 +902,7 @@ function typeInvalid(event, element) {
 
 		var message = event.target.validationMessage;
 
-			const key = $parent.attr("data-editor-id")
+		const key = $parent.attr("data-editor-id");
 		var customMessageMap = scriptContext.gem.html_validation && scriptContext.gem.html_validation[key];
 		if (customMessageMap) {
 			if (event.target.validity.patternMismatch && customMessageMap.get("patternMismatch")) {

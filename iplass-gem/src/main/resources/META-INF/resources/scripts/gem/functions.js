@@ -2268,11 +2268,6 @@ const UNRESIZABLE_CLASS = "unresizable";
 
 			function search() {
 				searchNameList(webapiName, defName, viewName, filterName, offset, function(list) {
-					if (!Array.isArray(list)) {
-						$pager.setPage(offset, 0, null);
-						showError(scriptContext.gem.locale.error.errOccurred);
-						return;
-					}
 					clearError();
 					$pager.setPage(offset, list.length, null);
 					// listのサイズを表示件数設定に従い補正

@@ -123,6 +123,8 @@ public final class EntityFileUploadCommand extends DetailCommandBase {
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 		if (!ViewOperationCheckUtil.isCsvUploadEnabled(searchFormView)) {
+			request.setAttribute(Constants.MESSAGE,
+					GemResourceBundleUtil.resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

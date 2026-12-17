@@ -90,6 +90,8 @@ public final class EntityFileUploadIndexCommand extends DetailCommandBase {
 		EntityView view = context.getEntityView();
 		SearchFormView searchFormView = FormViewUtil.getSearchFormView(ed, view, context.getViewName());
 		if (!ViewOperationCheckUtil.isCsvUploadEnabled(searchFormView)) {
+			request.setAttribute(Constants.MESSAGE,
+					GemResourceBundleUtil.resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 
