@@ -42,6 +42,7 @@ public class MtpApplication extends Application {
 		s.add(RestCommandInvoker.class);
 		s.add(MtpExceptionMapper.class);
 		s.add(MtpContainerRequestFilter.class);
+		s.add(MtpContainerResponseFilter.class);
 
 		s.add(ObjectMapperProvider.class);
 		s.add(JAXBContextProvider.class);
