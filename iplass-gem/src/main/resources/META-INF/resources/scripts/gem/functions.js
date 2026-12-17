@@ -2256,7 +2256,6 @@ const UNRESIZABLE_CLASS = "unresizable";
 				$linkList.empty().append(
 					$('<li />').addClass("widget-error-message").attr("role", "alert").text(message)
 				);
-				$listPaging.hide();
 			}
 
 			function clearError() {

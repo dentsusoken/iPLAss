@@ -163,6 +163,9 @@ ${m:esc(MetaEntityListParts_title)}
 </form>
 <script type="text/javascript">
 $(function() {
+	var $errorMessage = $("<span />").addClass("error").attr("role", "alert").hide();
+	$("#form_<%=id%>").after($errorMessage);
+
 	var cellAttrFunc = function (rowId, val, rowObject, colModel, rdata) {
 <%
 	if (section.isGroupingData()) {
@@ -451,6 +454,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 		var sortKey = $table.attr("data-sortKey");
 		var sortType = $table.attr("data-sortType");
 		searchEntityList("<%=SearchListCommand.WEBAPI_NAME%>", "${m:escJs(MetaEntityListParts_entityListParts.defName)}", "${m:escJs(MetaEntityListParts_entityListParts.viewName)}", "${m:escJs(MetaEntityListParts_entityListParts.filterName)}", offset, sortKey, sortType, "<%=searchAsync%>", function(list) {
+			$errorMessage.empty().hide();
 			$pager.setPage(offset, list.length, null);
 			// listのサイズを表示件数設定に従い補正
 			if (list.length > limit) {
@@ -544,15 +548,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 				$("#load_searchResult_<%=id%>").hide();
 				entityListLink.show();
 			}
-			if (error && typeof error.status === "string") {
-				if (error.message != null && error.message !== "") {
-					alert(error.message);
-				} else {
-					alert(scriptContext.gem.locale.error.errOccurred);
-				}
-			} else {
-				alertErrMessage(error);
-			}
+			$errorMessage.text(getWebApiErrorInfo(error).message).show();
 		});
 	}
 });

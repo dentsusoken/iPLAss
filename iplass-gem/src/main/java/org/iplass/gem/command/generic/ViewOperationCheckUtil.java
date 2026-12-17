@@ -66,7 +66,7 @@ public final class ViewOperationCheckUtil {
 
 	public static Condition getDefaultCondition(EntityViewManager entityViewManager, String definitionName,
 			SearchConditionSection section) {
-		if (section == null || StringUtil.isEmpty(section.getDefaultCondition())) {
+		if (section == null || StringUtil.isBlank(section.getDefaultCondition())) {
 			return null;
 		}
 		return entityViewManager.getSearchConditionSectionDefaultCondition(definitionName, section);
