@@ -52,15 +52,17 @@ public class RecycleBinDataListPane extends VLayout {
 
 	private final RecycleBinMainPane mainPane;
 	private final String entityName;
-	private final Date purgeTargetDate;
+	private final Timestamp from;
+	private final Timestamp to;
 	private final ListGrid grid;
 	private final Label countLabel;
 	private final MessageTabSet messageTabSet;
 
-	public RecycleBinDataListPane(RecycleBinMainPane mainPane, String entityName, Date purgeTargetDate) {
+	public RecycleBinDataListPane(RecycleBinMainPane mainPane, String entityName, Timestamp from, Timestamp to) {
 		this.mainPane = mainPane;
 		this.entityName = entityName;
-		this.purgeTargetDate = purgeTargetDate;
+		this.from = from;
+		this.to = to;
 
 		setWidth100();
 		setHeight100();
@@ -108,9 +110,8 @@ public class RecycleBinDataListPane extends VLayout {
 		toolStrip.addButton(clearButton);
 		toolStrip.addSeparator();
 
-		Label entityLabel = new Label("Entity: " + entityName + "  Purge target date (To): "
-				+ SmartGWTUtil.createInputDateFormat()
-						.format(purgeTargetDate));
+		Label entityLabel = new Label("Entity: " + entityName + "  Purge target date (From): "
+				+ (from == null ? "-" : SmartGWTUtil.formatDateTimeItem(from)) + "  (To): " + SmartGWTUtil.formatDateTimeItem(to));
 		entityLabel.setAutoWidth();
 		entityLabel.setWrap(false);
 		toolStrip.addMember(entityLabel);
@@ -166,19 +167,19 @@ public class RecycleBinDataListPane extends VLayout {
 	}
 
 	private void refreshGrid() {
-		grid.setDataSource(new RecycleBinDataInfoDS(entityName, getPurgeTargetCutoff(purgeTargetDate)));
+		grid.setDataSource(new RecycleBinDataInfoDS(entityName, from, to));
 
 		ListGridField nameField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.NAME.name(), "Name");
 		nameField.setEscapeHTML(true);
+		ListGridField recycleDateField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date");
+		recycleDateField.setWidth(130);
+		recycleDateField.setCellFormatter((value, record, rowNum, colNum) -> {
+			Date recycleDate = (Date) value;
+			return recycleDate == null ? "" : SmartGWTUtil.formatTimestamp(new Timestamp(recycleDate.getTime()));
+		});
 		grid.setFields(nameField,
-				new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date"));
+				recycleDateField);
 		grid.fetchData();
-	}
-
-	private static Timestamp getPurgeTargetCutoff(Date purgeTargetDate) {
-		Date purgeTargetCutoff = new Date(purgeTargetDate.getTime());
-		purgeTargetCutoff.setDate(purgeTargetCutoff.getDate() + 1);
-		return new Timestamp(purgeTargetCutoff.getTime());
 	}
 
 	private void restore() {

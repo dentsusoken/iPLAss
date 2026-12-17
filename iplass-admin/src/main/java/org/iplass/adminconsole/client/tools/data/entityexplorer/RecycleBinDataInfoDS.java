@@ -7,7 +7,6 @@ import java.util.List;
 import org.iplass.adminconsole.client.base.data.AbstractAdminDataSource;
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.tenant.TenantInfoHolder;
-import org.iplass.adminconsole.client.base.util.SmartGWTUtil;
 import org.iplass.adminconsole.shared.tools.dto.entityexplorer.RecycleBinDataInfo;
 import org.iplass.adminconsole.shared.tools.rpc.entityexplorer.EntityExplorerServiceAsync;
 import org.iplass.adminconsole.shared.tools.rpc.entityexplorer.EntityExplorerServiceFactory;
@@ -16,6 +15,7 @@ import com.google.gwt.core.client.GWT;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.smartgwt.client.data.DSRequest;
 import com.smartgwt.client.data.DSResponse;
+import com.smartgwt.client.data.fields.DataSourceDateTimeField;
 import com.smartgwt.client.data.fields.DataSourceTextField;
 import com.smartgwt.client.rpc.RPCResponse;
 import com.smartgwt.client.util.SC;
@@ -38,20 +38,22 @@ public class RecycleBinDataInfoDS extends AbstractAdminDataSource {
 	}
 
 	private final String entityName;
-	private final Timestamp purgeTargetDate;
+	private final Timestamp from;
+	private final Timestamp to;
 
-	public RecycleBinDataInfoDS(String entityName, Timestamp purgeTargetDate) {
+	public RecycleBinDataInfoDS(String entityName, Timestamp from, Timestamp to) {
 		this.entityName = entityName;
-		this.purgeTargetDate = purgeTargetDate;
+		this.from = from;
+		this.to = to;
 
 		setFields(new DataSourceTextField(FIELD_NAME.RECYCLE_BIN_ID.name()).setPrimaryKey(true),
 				new DataSourceTextField(FIELD_NAME.NAME.name()),
-				new DataSourceTextField(FIELD_NAME.RECYCLE_DATE.name()));
+				new DataSourceDateTimeField(FIELD_NAME.RECYCLE_DATE.name()));
 	}
 
 	@Override
 	protected void executeFetch(final String requestId, final DSRequest request, final DSResponse response) {
-		service.getRecycleBinDataList(TenantInfoHolder.getId(), entityName, purgeTargetDate, new AsyncCallback<List<RecycleBinDataInfo>>() {
+		service.getRecycleBinDataList(TenantInfoHolder.getId(), entityName, from, to, new AsyncCallback<List<RecycleBinDataInfo>>() {
 
 			@Override
 			public void onSuccess(List<RecycleBinDataInfo> dataList) {
@@ -93,7 +95,7 @@ public class RecycleBinDataInfoDS extends AbstractAdminDataSource {
 				record.setAttribute(FIELD_NAME.RECYCLE_BIN_ID.name(), data.getRecycleBinId());
 				record.setAttribute(FIELD_NAME.NAME.name(), data.getName());
 				if (data.getRecycleDate() != null) {
-					record.setAttribute(FIELD_NAME.RECYCLE_DATE.name(), SmartGWTUtil.formatTimestamp(data.getRecycleDate()));
+					record.setAttribute(FIELD_NAME.RECYCLE_DATE.name(), data.getRecycleDate());
 				}
 				records.add(record);
 			}

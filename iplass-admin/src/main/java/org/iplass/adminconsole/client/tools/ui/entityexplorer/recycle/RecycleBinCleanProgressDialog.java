@@ -31,8 +31,10 @@ public class RecycleBinCleanProgressDialog extends Window {
 
 	private Label progressLabel;
 	private Progressbar progress;
+	private boolean isClosed;
 
-	public RecycleBinCleanProgressDialog(RecycleBinListPane owner, final List<String> defNames, final Timestamp ts) {
+	public RecycleBinCleanProgressDialog(RecycleBinListPane owner, final List<String> defNames,
+			final Timestamp from, final Timestamp to) {
 		this.owner = owner;
 
 		setWidth(400);
@@ -46,6 +48,7 @@ public class RecycleBinCleanProgressDialog extends Window {
 		addCloseClickHandler(new CloseClickHandler() {
 			@Override
 			public void onCloseClick(CloseClickEvent event) {
+				isClosed = true;
 				destroy();
 			}
 		});
@@ -79,21 +82,20 @@ public class RecycleBinCleanProgressDialog extends Window {
 		addItem(header);
 		addItem(horizontalBars);
 
-		startClean(defNames, ts);
-
+		startClean(defNames, from, to);
 	}
 
-	private void startClean(List<String> defNames, Timestamp ts) {
+	private void startClean(List<String> defNames, Timestamp from, Timestamp to) {
 		owner.startCallback();
 		statusRefresh(defNames.size(), 0);
-		cleanExecute(defNames, ts, 0);
+		cleanExecute(defNames, from, to, 0);
 	}
 
-	private void cleanExecute(final List<String> defNames, final Timestamp ts, final int index) {
+	private void cleanExecute(final List<String> defNames, final Timestamp from, final Timestamp to, final int index) {
 
 		String defName = defNames.get(index);
 
-		service.cleanRecycleBin(TenantInfoHolder.getId(), defName, ts, new AsyncCallback<List<String>>() {
+		service.cleanRecycleBin(TenantInfoHolder.getId(), defName, from, to, new AsyncCallback<List<String>>() {
 
 			@Override
 			public void onSuccess(List<String> result) {
@@ -104,15 +106,15 @@ public class RecycleBinCleanProgressDialog extends Window {
 				int next = index + 1;
 				if (defNames.size() > next) {
 					statusRefresh(defNames.size(), next);
-					cleanExecute(defNames, ts, next);
+					cleanExecute(defNames, from, to, next);
 				} else {
 					// 終了
 					statusRefresh(defNames.size(), defNames.size());
 
 					List<String> message = new ArrayList<String>();
 					message.add("");
-					message.add(
-							AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBin"));
+					message.add(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBinLogLine1"));
+					message.add(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBinLogLine2"));
 					owner.executeStatusCallback(message);
 
 					SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completed"),
@@ -146,6 +148,10 @@ public class RecycleBinCleanProgressDialog extends Window {
 	}
 
 	private void statusRefresh(final int allCount, final int execCount) {
+		if (isClosed) {
+			return;
+		}
+
 		int percent = (int) (((double) execCount / (double) allCount) * 100.0);
 
 		GWT.log(percent + "% execute." + execCount + "/" + allCount);
@@ -155,6 +161,9 @@ public class RecycleBinCleanProgressDialog extends Window {
 
 	private void finishClean() {
 		owner.finishCallback();
-		destroy();
+		if (!isClosed) {
+			isClosed = true;
+			destroy();
+		}
 	}
 }

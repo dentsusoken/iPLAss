@@ -318,10 +318,10 @@ public class RecycleBinSql extends UpdateSqlHandler {
 	}
 
 	public String searchRB(int tenantId, EntityHandler eh, Long rbid, RdbAdapter rdb) {
-		return searchRB(tenantId, eh, rbid, null, rdb);
+		return searchRB(tenantId, eh, rbid, null, null, rdb);
 	}
 
-	public String searchRB(int tenantId, EntityHandler eh, Long rbid, Timestamp ts, RdbAdapter rdb) {
+	public String searchRB(int tenantId, EntityHandler eh, Long rbid, Timestamp from, Timestamp to, RdbAdapter rdb) {
 		StringBuilder sb = new StringBuilder();
 		sb.append("SELECT "
 				+ ObjStoreTable.TENANT_ID
@@ -344,9 +344,13 @@ public class RecycleBinSql extends UpdateSqlHandler {
 			sb.append(" AND " + ObjStoreTable.RB_ID + "=")
 					.append(rbid);
 		}
-		if (ts != null) {
-			sb.append(" AND " + ObjStoreTable.RB_DATE + "<")
-					.append(rdb.toTimeStampExpression(ts));
+		if (from != null) {
+			sb.append(" AND " + ObjStoreTable.RB_DATE + ">=")
+					.append(rdb.toTimeStampExpression(from));
+		}
+		if (to != null) {
+			sb.append(" AND " + ObjStoreTable.RB_DATE + "<=")
+					.append(rdb.toTimeStampExpression(to));
 		}
 		sb.append(" AND " + ObjStoreTable.PG_NO + "=0");
 		sb.append(" AND " + ObjStoreTable.OBJ_VER
