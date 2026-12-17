@@ -24,7 +24,6 @@ import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Label;
 import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
-import com.smartgwt.client.widgets.grid.CellFormatter;
 import com.smartgwt.client.widgets.grid.ListGrid;
 import com.smartgwt.client.widgets.grid.ListGridField;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
@@ -174,12 +173,9 @@ public class RecycleBinDataListPane extends VLayout {
 		nameField.setEscapeHTML(true);
 		ListGridField recycleDateField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date");
 		recycleDateField.setWidth(130);
-		recycleDateField.setCellFormatter(new CellFormatter() {
-			@Override
-			public String format(Object value, ListGridRecord record, int rowNum, int colNum) {
-				Date recycleDate = record.getAttributeAsDate(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name());
-				return recycleDate == null ? "" : SmartGWTUtil.formatTimestamp(new Timestamp(recycleDate.getTime()));
-			}
+		recycleDateField.setCellFormatter((value, record, rowNum, colNum) -> {
+			Date recycleDate = (Date) value;
+			return recycleDate == null ? "" : SmartGWTUtil.formatTimestamp(new Timestamp(recycleDate.getTime()));
 		});
 		grid.setFields(nameField,
 				recycleDateField);
