@@ -1219,8 +1219,6 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 
 	@Override
 	public List<RecycleBinEntityInfo> getRecycleBinInfoList(int tenantId, Timestamp from, Timestamp to, boolean isGetCount) {
-		validateRecycleBinRange(from, to);
-
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<RecycleBinEntityInfo>>() {
 
@@ -1283,7 +1281,6 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 
 	@Override
 	public List<String> cleanRecycleBin(int tenantId, String defName, Timestamp from, Timestamp to) {
-		validateRecycleBinRange(from, to);
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<String>>() {
 					@Override
@@ -1312,7 +1309,6 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 
 	@Override
 	public List<RecycleBinDataInfo> getRecycleBinDataList(int tenantId, String defName, Timestamp from, Timestamp to) {
-		validateRecycleBinRange(from, to);
 		return authCheckAndInvoke(tenantId,
 				new AuthUtil.Callable<List<RecycleBinDataInfo>>() {
 
@@ -1412,15 +1408,6 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 		RecycleBinCleanService rbcs = ServiceRegistry.getRegistry()
 				.getService(RecycleBinCleanService.class);
 		rbcs.clean(from, to, new String[] { defName });
-	}
-
-	private static void validateRecycleBinRange(Timestamp from, Timestamp to) {
-		if (to == null) {
-			throw new IllegalArgumentException("Purge target To date must not be null.");
-		}
-		if (from != null && from.after(to)) {
-			throw new IllegalArgumentException("Purge target From date must not be after To date.");
-		}
 	}
 
 	private static String resourceString(String suffix, Object... arguments) {

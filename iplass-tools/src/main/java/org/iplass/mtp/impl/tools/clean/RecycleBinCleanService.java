@@ -113,6 +113,6 @@ public class RecycleBinCleanService implements Service {
 	public static boolean isPurgeTargetDateInRange(Timestamp recycleDate, Timestamp from, Timestamp to) {
 		return recycleDate != null
 				&& (from == null || !recycleDate.before(from))
-				&& !recycleDate.after(to);
+				&& (to == null || !recycleDate.after(to));
 	}
 }
