@@ -121,6 +121,7 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 		SearchFormView searchView = FormViewUtil.getSearchFormView(context.getEntityDefinition(), context.getEntityView(),
 				request.getParam(Constants.VIEW_NAME));
 		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(searchView)) {
+			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 
@@ -142,7 +143,8 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 				setSelectedData(data, entities, context);
 				if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), searchView,
 						context.isVersioned(), entities)) {
-					throw new ApplicationException(resourceString("command.generic.bulk.BulkUpdateListCommand.inputErr"));
+					throw new ApplicationException(
+							resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
 				}
 				//一括更新する前の処理を呼び出します。
 				BulkOperationContext bulkContext = context.getBulkUpdateInterrupterHandler()

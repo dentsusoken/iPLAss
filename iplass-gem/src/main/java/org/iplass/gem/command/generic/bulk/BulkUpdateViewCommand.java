@@ -104,6 +104,7 @@ public class BulkUpdateViewCommand extends BulkCommandBase {
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(view)) {
+			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

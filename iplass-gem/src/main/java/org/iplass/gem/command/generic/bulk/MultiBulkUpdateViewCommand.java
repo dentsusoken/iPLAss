@@ -111,6 +111,7 @@ public class MultiBulkUpdateViewCommand extends MultiBulkCommandBase {
 		SearchFormView searchView = FormViewUtil.getSearchFormView(context.getEntityDefinition(), context.getEntityView(),
 				request.getParam(Constants.VIEW_NAME));
 		if (!ViewOperationCheckUtil.isBulkUpdateEnabled(searchView)) {
+			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
 

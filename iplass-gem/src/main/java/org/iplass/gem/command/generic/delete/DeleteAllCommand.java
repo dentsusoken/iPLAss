@@ -90,7 +90,7 @@ public final class DeleteAllCommand extends DeleteCommandBase {
 
 			SearchFormView form = context.getView();
 			if (!ViewOperationCheckUtil.isDeleteEnabled(form)) {
-				request.setAttribute(Constants.MESSAGE, resourceString("command.generic.delete.DeleteAllCommand.inputErr"));
+				request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 				return Constants.CMD_EXEC_ERROR;
 			}
 
