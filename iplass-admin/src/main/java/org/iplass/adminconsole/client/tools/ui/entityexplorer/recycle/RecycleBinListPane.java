@@ -76,7 +76,7 @@ public class RecycleBinListPane extends VLayout {
 		purgeTargetFromItem.addChangedHandler(new ChangedHandler() {
 			@Override
 			public void onChanged(ChangedEvent event) {
-				refreshGrid(false);
+				refreshGrid(true);
 			}
 		});
 		toolStrip.addFormItem(purgeTargetFromItem);
@@ -89,7 +89,7 @@ public class RecycleBinListPane extends VLayout {
 		purgeTargetToItem.addChangedHandler(new ChangedHandler() {
 			@Override
 			public void onChanged(ChangedEvent event) {
-				refreshGrid(false);
+				refreshGrid(true);
 			}
 		});
 		toolStrip.addFormItem(purgeTargetToItem);
@@ -426,7 +426,6 @@ public class RecycleBinListPane extends VLayout {
 
 	private boolean isPurgeTargetDateInputValid() {
 		if (!isPurgeTargetDateInputValid(purgeTargetFromItem) || !isPurgeTargetDateInputValid(purgeTargetToItem)) {
-			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
 			return false;
 		}
 		return true;
