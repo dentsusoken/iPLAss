@@ -51,7 +51,7 @@ public class RecycleBinCleanService implements Service {
 			public void accept(Transaction t) {
 				if (purgeTargetDate == null) {
 					logger.error("Purge target date is null.");
-					throw new EntityDataPortingRuntimeException("Purge target date can not be null.");
+					throw new EntityDataPortingRuntimeException("Purge target date cannot be null.");
 				}
 				cleanRecycleBin(entityDefinitionNames, recycleDate -> recycleDate.before(purgeTargetDate),
 						"purgeTargetDate=" + purgeTargetDate);
@@ -75,7 +75,7 @@ public class RecycleBinCleanService implements Service {
 			public void accept(Transaction t) {
 				if (to == null) {
 					logger.error("Purge target To date is null.");
-					throw new EntityDataPortingRuntimeException("Purge target To date can not be null.");
+					throw new EntityDataPortingRuntimeException("Purge target To date cannot be null.");
 				}
 				if (from != null && from.after(to)) {
 					throw new EntityDataPortingRuntimeException("Purge target From date must not be after To date.");
