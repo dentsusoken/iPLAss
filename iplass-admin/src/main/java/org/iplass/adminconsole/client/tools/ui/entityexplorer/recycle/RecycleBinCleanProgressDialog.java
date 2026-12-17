@@ -114,9 +114,8 @@ public class RecycleBinCleanProgressDialog extends Window {
 					List<String> message = new ArrayList<String>();
 					message.add("");
 					String completedMessage = AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBin");
-					for (String completedMessageLine : completedMessage.split("<br/>")) {
-						message.add(completedMessageLine);
-					}
+					message.add(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBinLogLine1"));
+					message.add(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completedToCleanRecycleBinLogLine2"));
 					owner.executeStatusCallback(message);
 
 					SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "completed"),
