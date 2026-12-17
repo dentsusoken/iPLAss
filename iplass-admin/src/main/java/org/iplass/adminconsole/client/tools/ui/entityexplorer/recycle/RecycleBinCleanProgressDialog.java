@@ -17,8 +17,6 @@ import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Label;
 import com.smartgwt.client.widgets.Progressbar;
 import com.smartgwt.client.widgets.Window;
-import com.smartgwt.client.widgets.events.CloseClickEvent;
-import com.smartgwt.client.widgets.events.CloseClickHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
 
 public class RecycleBinCleanProgressDialog extends Window {
@@ -40,16 +38,10 @@ public class RecycleBinCleanProgressDialog extends Window {
 		setHeight(150);
 		setTitle("Clean Recycle Bin...");
 		setShowMinimizeButton(false);
+		setShowCloseButton(false);
 		setIsModal(true);
 		setShowModalMask(true);
 		centerInPage();
-
-		addCloseClickHandler(new CloseClickHandler() {
-			@Override
-			public void onCloseClick(CloseClickEvent event) {
-				destroy();
-			}
-		});
 
 		VLayout header = new VLayout(5);
 		header.setMargin(5);
