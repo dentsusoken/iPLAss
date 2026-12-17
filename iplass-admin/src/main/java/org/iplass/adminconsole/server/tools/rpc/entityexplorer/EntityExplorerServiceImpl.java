@@ -1321,9 +1321,7 @@ public class EntityExplorerServiceImpl extends XsrfProtectedServiceServlet imple
 						List<RecycleBinDataInfo> dataList = new ArrayList<>();
 						em.getRecycleBin(defName, entity -> {
 							Timestamp recycleDate = entity.getUpdateDate();
-							if (recycleDate != null
-									&& (from == null || !recycleDate.before(from))
-									&& !recycleDate.after(to)) {
+							if (RecycleBinCleanService.isPurgeTargetDateInRange(recycleDate, from, to)) {
 								RecycleBinDataInfo info = new RecycleBinDataInfo();
 								info.setRecycleBinId(entity.getRecycleBinId());
 								info.setName(entity.getName());

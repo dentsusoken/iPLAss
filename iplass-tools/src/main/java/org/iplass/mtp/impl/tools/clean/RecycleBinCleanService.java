@@ -53,32 +53,8 @@ public class RecycleBinCleanService implements Service {
 					logger.error("Purge target date is null.");
 					throw new EntityDataPortingRuntimeException("Purge target date can not be null.");
 				}
-				String[] definitionNames = entityDefinitionNames;
-				if (definitionNames == null) {
-					definitionNames = edm.definitionList()
-							.toArray(new String[] {});
-				}
-
-				for (final String definitionName : definitionNames) {
-
-					em.getRecycleBin(definitionName, new Predicate<Entity>() {
-
-						@Override
-						public boolean test(Entity dataModel) {
-							// getRecycleBinで取得するUpdateDateにはrbDateがセットされている
-							if (dataModel.getUpdateDate()
-									.before(purgeTargetDate)) {
-
-								if (logger.isDebugEnabled()) {
-									logger.debug("purge " + definitionName + " data. purgeTargetDate=" + purgeTargetDate);
-								}
-
-								em.purge(dataModel.getRecycleBinId(), definitionName);
-							}
-							return true;
-						}
-					});
-				}
+				cleanRecycleBin(entityDefinitionNames, recycleDate -> recycleDate.before(purgeTargetDate),
+						"purgeTargetDate=" + purgeTargetDate);
 			}
 		});
 	}
@@ -104,32 +80,39 @@ public class RecycleBinCleanService implements Service {
 					throw new EntityDataPortingRuntimeException("Purge target From date must not be after To date.");
 				}
 
-				String[] definitionNames = entityDefinitionNames;
-				if (definitionNames == null) {
-					definitionNames = edm.definitionList()
-							.toArray(new String[] {});
-				}
-
-				for (final String definitionName : definitionNames) {
-					em.getRecycleBin(definitionName, new Predicate<Entity>() {
-
-						@Override
-						public boolean test(Entity dataModel) {
-							Timestamp recycleDate = dataModel.getUpdateDate();
-							if (recycleDate != null
-									&& (from == null || !recycleDate.before(from))
-									&& !recycleDate.after(to)) {
-								if (logger.isDebugEnabled()) {
-									logger.debug("purge " + definitionName + " data. from=" + from + ", to=" + to);
-								}
-
-								em.purge(dataModel.getRecycleBinId(), definitionName);
-							}
-							return true;
-						}
-					});
-				}
+				cleanRecycleBin(entityDefinitionNames, recycleDate -> isPurgeTargetDateInRange(recycleDate, from, to),
+						"from=" + from + ", to=" + to);
 			}
 		});
+	}
+
+	private void cleanRecycleBin(String[] entityDefinitionNames, Predicate<Timestamp> shouldPurge, String targetDateDescription) {
+		String[] definitionNames = entityDefinitionNames;
+		if (definitionNames == null) {
+			definitionNames = edm.definitionList()
+					.toArray(new String[] {});
+		}
+
+		for (final String definitionName : definitionNames) {
+			em.getRecycleBin(definitionName, new Predicate<Entity>() {
+				@Override
+				public boolean test(Entity dataModel) {
+					// getRecycleBinで取得するUpdateDateにはrbDateがセットされている
+					if (shouldPurge.test(dataModel.getUpdateDate())) {
+						if (logger.isDebugEnabled()) {
+							logger.debug("purge " + definitionName + " data. " + targetDateDescription);
+						}
+						em.purge(dataModel.getRecycleBinId(), definitionName);
+					}
+					return true;
+				}
+			});
+		}
+	}
+
+	public static boolean isPurgeTargetDateInRange(Timestamp recycleDate, Timestamp from, Timestamp to) {
+		return recycleDate != null
+				&& (from == null || !recycleDate.before(from))
+				&& !recycleDate.after(to);
 	}
 }

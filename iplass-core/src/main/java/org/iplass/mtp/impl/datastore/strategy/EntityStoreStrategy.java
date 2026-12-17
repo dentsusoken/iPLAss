@@ -62,8 +62,6 @@ public interface EntityStoreStrategy extends StoreStrategy {
 
 	public RecycleBinIterator getRecycleBin(EntityContext context, EntityHandler handler, Long rbid);
 
-	public int countRecycleBin(EntityContext context, EntityHandler handler, Timestamp ts);
-
 	public int countRecycleBin(EntityContext context, EntityHandler handler, Timestamp from, Timestamp to);
 
 	public void bulkUpdate(BulkUpdatable bulkUpdatable, EntityContext entityContext, EntityHandler entityHandler, String clientId);

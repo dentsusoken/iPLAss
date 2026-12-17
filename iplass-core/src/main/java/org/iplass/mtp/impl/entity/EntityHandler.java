@@ -1348,13 +1348,6 @@ public class EntityHandler extends BaseMetaDataRuntime {
 		}
 	}
 
-	public int countRecycleBin(Timestamp ts) {
-		checkState();
-
-		EntityContext entityContext = EntityContext.getCurrentContext();
-		return getStrategy().countRecycleBin(entityContext, this, ts);
-	}
-
 	public int countRecycleBin(Timestamp from, Timestamp to) {
 		checkState();
 
