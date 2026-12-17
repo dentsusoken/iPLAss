@@ -515,6 +515,21 @@
 		<!-- 
 		<property name="maxMultipartParameterCount" value="10000" />
 		 -->
+
+		<!-- StreamResult におけるセキュリティヘッダー設定 -->
+		<!-- セキュリティヘッダー設定を有効にするか -->
+		<!--
+		<property name="enableStreamResultSecurityHeaders" value="true" />
+		-->
+		<!-- 設定するCSPの値 -->
+		<!--
+		<property name="streamResultContentSecurityPolicy" value="sandbox; default-src 'none'; style-src 'unsafe-inline'" />
+		-->
+		<!-- CSP設定が有効な場合に、設定対象外とするcontent-type。複数設定可能。 -->
+		<!--
+		<property name="contentSecurityPolicyExcludedContentTypes" value="content/type1" />
+		<property name="contentSecurityPolicyExcludedContentTypes" value="content/type2" />
+		-->
 	</service>
 
 	<!-- Entity関連 -->
@@ -629,6 +644,21 @@
 			<property name="exception" value="org.iplass.mtp.SystemException" />
 			<property name="status" value="500" />
 		</property>
+
+		<!-- WebApi におけるセキュリティヘッダー設定 -->
+		<!-- セキュリティヘッダー設定を有効にするか -->
+		<!--
+		<property name="enableDefaultSecurityHeaders" value="true" />
+		-->
+		<!-- 設定するCSPの値 -->
+		<!--
+		<property name="defaultContentSecurityPolicy" value="sandbox; default-src 'none'; style-src 'unsafe-inline'" />
+		-->
+		<!-- セキュリティヘッダー設定が有効な場合に、設定対象外とするcontent-type。複数設定可能。 -->
+		<!--
+		<property name="contentSecurityPolicyExcludedContentTypes" value="content/type1" />
+		<property name="contentSecurityPolicyExcludedContentTypes" value="content/type2" />
+		-->
 	</service>
 	<service>
 		<interface>org.iplass.mtp.impl.webapi.jaxb.WebApiJaxbService</interface>
