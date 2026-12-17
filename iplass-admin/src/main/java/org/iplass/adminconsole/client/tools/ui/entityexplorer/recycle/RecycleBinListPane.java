@@ -14,13 +14,13 @@ import org.iplass.adminconsole.client.base.util.SmartGWTUtil;
 import org.iplass.adminconsole.client.tools.data.entityexplorer.RecycleBinEntityInfoDS;
 import org.iplass.mtp.entity.definition.EntityDefinition;
 
-import com.smartgwt.client.types.SelectionAppearance;
-import com.smartgwt.client.types.SelectionStyle;
-import com.smartgwt.client.types.VerticalAlignment;
 import com.smartgwt.client.data.Criteria;
 import com.smartgwt.client.data.DSCallback;
 import com.smartgwt.client.data.DSRequest;
 import com.smartgwt.client.data.DSResponse;
+import com.smartgwt.client.types.SelectionAppearance;
+import com.smartgwt.client.types.SelectionStyle;
+import com.smartgwt.client.types.VerticalAlignment;
 import com.smartgwt.client.util.BooleanCallback;
 import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Canvas;
@@ -334,20 +334,20 @@ public class RecycleBinListPane extends VLayout {
 		grid.setFields(explorerField, errorField, nameField, displayNameField, countField);
 
 		grid.fetchData(new Criteria(), new DSCallback() {
-					@Override
-					public void execute(DSResponse dsResponse, Object data, DSRequest dsRequest) {
-						boolean success = dsResponse.getStatus() == 0;
-						isRefreshing = false;
-						isRefreshSuccessful = success;
-						if (success) {
-							displayedFrom = from;
-							displayedTo = to;
-						}
-						setRefreshControlsDisabled(false);
-						updateCleanButtonState();
-						finishClean();
-					}
-				});
+			@Override
+			public void execute(DSResponse dsResponse, Object data, DSRequest dsRequest) {
+				boolean success = dsResponse.getStatus() == 0;
+				isRefreshing = false;
+				isRefreshSuccessful = success;
+				if (success) {
+					displayedFrom = from;
+					displayedTo = to;
+				}
+				setRefreshControlsDisabled(false);
+				updateCleanButtonState();
+				finishClean();
+			}
+		});
 	}
 
 	private boolean isRefreshSuccessfulForCurrentRange() {
