@@ -4,6 +4,7 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.ui.widget.GridActionImgButton;
@@ -17,6 +18,10 @@ import org.iplass.mtp.entity.definition.EntityDefinition;
 import com.smartgwt.client.types.SelectionAppearance;
 import com.smartgwt.client.types.SelectionStyle;
 import com.smartgwt.client.types.VerticalAlignment;
+import com.smartgwt.client.data.Criteria;
+import com.smartgwt.client.data.DSCallback;
+import com.smartgwt.client.data.DSRequest;
+import com.smartgwt.client.data.DSResponse;
 import com.smartgwt.client.util.BooleanCallback;
 import com.smartgwt.client.util.SC;
 import com.smartgwt.client.widgets.Canvas;
@@ -332,21 +337,7 @@ public class RecycleBinListPane extends VLayout {
 		startRefresh();
 
 		boolean isGetDataCount = showCountItem.getValueAsBoolean();
-		RecycleBinEntityInfoDS ds = RecycleBinEntityInfoDS.getInstance(from, to, isGetDataCount,
-				new RecycleBinEntityInfoDS.FetchHandler() {
-					@Override
-					public void onFetchComplete(boolean success) {
-						isRefreshing = false;
-						isRefreshSuccessful = success;
-						if (success) {
-							displayedFrom = from;
-							displayedTo = to;
-						}
-						setRefreshControlsDisabled(false);
-						updateCleanButtonState();
-						finishClean();
-					}
-				});
+		RecycleBinEntityInfoDS ds = RecycleBinEntityInfoDS.getInstance(from, to, isGetDataCount);
 		grid.setDataSource(ds);
 
 		// （参考）setFieldsは、setDataSource後に指定しないと効かない
@@ -363,7 +354,21 @@ public class RecycleBinListPane extends VLayout {
 
 		grid.setFields(explorerField, errorField, nameField, displayNameField, countField);
 
-		grid.fetchData();
+		grid.fetchData(new Criteria(), new DSCallback() {
+					@Override
+					public void execute(DSResponse dsResponse, Object data, DSRequest dsRequest) {
+						boolean success = dsResponse.getStatus() == 0;
+						isRefreshing = false;
+						isRefreshSuccessful = success;
+						if (success) {
+							displayedFrom = from;
+							displayedTo = to;
+						}
+						setRefreshControlsDisabled(false);
+						updateCleanButtonState();
+						finishClean();
+					}
+				});
 	}
 
 	private boolean isRefreshSuccessfulForCurrentRange() {
@@ -373,7 +378,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private boolean timestampEquals(Timestamp first, Timestamp second) {
-		return first == null ? second == null : first.equals(second);
+		return Objects.equals(first, second);
 	}
 
 	private void updateCleanButtonState() {
