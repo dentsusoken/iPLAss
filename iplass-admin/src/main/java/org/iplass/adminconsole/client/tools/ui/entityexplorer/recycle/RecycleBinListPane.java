@@ -4,7 +4,6 @@ import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.ui.widget.GridActionImgButton;
@@ -352,13 +351,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private boolean isRefreshSuccessfulForCurrentRange() {
-		return !isRefreshing && isRefreshSuccessful
-				&& timestampEquals(displayedFrom, getPurgeTargetFrom())
-				&& timestampEquals(displayedTo, getPurgeTargetTo());
-	}
-
-	private boolean timestampEquals(Timestamp first, Timestamp second) {
-		return Objects.equals(first, second);
+		return !isRefreshing && isRefreshSuccessful;
 	}
 
 	private void updateCleanButtonState() {
