@@ -2,6 +2,7 @@ package org.iplass.adminconsole.client.tools.ui.entityexplorer.recycle;
 
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
@@ -26,6 +27,7 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.grid.ListGrid;
 import com.smartgwt.client.widgets.grid.ListGridField;
 import com.smartgwt.client.widgets.grid.ListGridRecord;
+import com.smartgwt.client.widgets.grid.CellFormatter;
 import com.smartgwt.client.widgets.grid.events.DataArrivedEvent;
 import com.smartgwt.client.widgets.grid.events.DataArrivedHandler;
 import com.smartgwt.client.widgets.layout.VLayout;
@@ -170,8 +172,16 @@ public class RecycleBinDataListPane extends VLayout {
 
 		ListGridField nameField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.NAME.name(), "Name");
 		nameField.setEscapeHTML(true);
+		ListGridField recycleDateField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date");
+		recycleDateField.setCellFormatter(new CellFormatter() {
+			@Override
+			public String format(Object value, ListGridRecord record, int rowNum, int colNum) {
+				Date recycleDate = record.getAttributeAsDate(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name());
+				return recycleDate == null ? "" : SmartGWTUtil.formatTimestamp(new Timestamp(recycleDate.getTime()));
+			}
+		});
 		grid.setFields(nameField,
-				new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date"));
+				recycleDateField);
 		grid.fetchData();
 	}
 
