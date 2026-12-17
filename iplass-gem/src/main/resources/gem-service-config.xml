@@ -128,9 +128,6 @@
 		<!-- 検索画面で表示する検索結果の件数 -->
 		<property name="searchResultDispRowCount" value="10"/>
 
-		<!-- 検索画面で画面内スクロールを有効にするか（既定値: false） -->
-		<!-- <property name="searchResultAutoHeightAdjust" value="true"/> -->
-
 		<!-- 詳細検索における検索項目の上限数 -->
 		<property name="maxOfDetailSearchItems" value="100"/>
 

@@ -124,9 +124,8 @@ public class SearchResultSection extends Section {
 			displayName = "検索結果TABLEの画面内スクロールを有効化",
 			displayNameKey = "generic_element_section_SearchResultSection_autoHeightAdjustDisplayNameKey",
 			inputType = InputType.CHECKBOX,
-			nullable = true,
 			displayOrder = 206,
-			description = "「サービス設定を継承」を選択するとサービス設定の値を使用します。「有効」の場合、「検索結果TABLEの高さ」が 0 のとき画面内に表示できる高さを上限として自動調節し、検索結果が少ない場合は内容に合わせ、多い場合はテーブル内で縦スクロールします。「無効」の場合は検索結果に合わせて高さを調節します。",
+			description = "「検索結果TABLEの高さ」が 0 の場合、画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。",
 			descriptionKey = "generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey"
 	)
 	private Boolean autoHeightAdjust;

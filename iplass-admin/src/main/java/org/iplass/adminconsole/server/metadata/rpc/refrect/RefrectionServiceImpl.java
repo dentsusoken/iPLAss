@@ -328,7 +328,6 @@ public class RefrectionServiceImpl extends XsrfProtectedServiceServlet implement
 //				info.setDisplayName(getDisplayName(annotation));
 				info.setDisplayNameKey(annotation.displayNameKey());
 				info.setInputType(annotation.inputType());
-				info.setNullable(annotation.nullable());
 				info.setDisplayOrder(annotation.displayOrder());
 				info.setRequired(annotation.required());
 				info.setRangeCheck(annotation.rangeCheck());

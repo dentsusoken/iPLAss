@@ -51,11 +51,6 @@ public @interface MetaFieldInfo {
 	InputType inputType() default InputType.TEXT;
 
 	/**
-	 * nullを有効な値として扱うか。CHECKBOXの場合は継承/有効/無効の3状態で表示する。
-	 */
-	boolean nullable() default false;
-
-	/**
 	 * フィールドの表示順
 	 */
 	int displayOrder() default -1;

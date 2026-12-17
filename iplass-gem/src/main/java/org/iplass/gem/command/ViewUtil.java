@@ -420,7 +420,7 @@ public class ViewUtil {
 
 	/**
 	 * 検索結果TABLEの画面内スクロールを有効にするかを返します。
-	 * SearchResultSection で未設定の場合は GemConfigService の既定値を返します。
+	 * SearchResultSection で未設定の場合は無効とします。
 	 *
 	 * @param resultSection SearchResultSection
 	 * @return 画面内スクロールを有効にする場合 true
@@ -430,9 +430,7 @@ public class ViewUtil {
 		if (autoHeightAdjust != null) {
 			return autoHeightAdjust.booleanValue();
 		}
-		return ServiceRegistry.getRegistry()
-				.getService(GemConfigService.class)
-				.isSearchResultAutoHeightAdjust();
+		return false;
 	}
 
 	/**

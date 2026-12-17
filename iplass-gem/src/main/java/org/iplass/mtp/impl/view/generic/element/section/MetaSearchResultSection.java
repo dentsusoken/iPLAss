@@ -710,7 +710,7 @@ public class MetaSearchResultSection extends MetaSection {
 		section.setDispHeight(this.dispHeight);
 		// 明示的な旧値が存在する場合のみ旧 API/Definition XML 向けに保持します。
 		section.setAutoHeightAdjustMode(autoHeightAdjustMode);
-		// 未設定は null のまま返し、グローバル設定の継承状態を保持します。
+		// 未設定値はそのまま保持します（実行時は無効として扱います）。
 		section.setAutoHeightAdjust(getAutoHeightAdjust());
 		section.setGroupingData(this.isGroupingData());
 		section.setFrozenEnabled(this.frozenEnabled);

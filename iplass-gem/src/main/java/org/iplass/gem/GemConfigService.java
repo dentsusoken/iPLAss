@@ -37,16 +37,12 @@ import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.generic.editor.StringPropertyEditor.RichTextLibrary;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection.FileSupportType;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection.AutoHeightAdjustMode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * gem固有の設定など
  * @author lis3wg
  */
 public class GemConfigService implements Service {
-	private static final Logger logger = LoggerFactory.getLogger(GemConfigService.class);
-
 	/** リクエストのパラメータをもとに参照データを更新する際に、参照データをロードしなおすか。*/
 	private boolean mustLoadWithReference;
 
@@ -104,9 +100,6 @@ public class GemConfigService implements Service {
 
 	/** 検索画面で表示する検索結果の件数*/
 	private int searchResultDispRowCount;
-
-	/** 検索画面で画面内スクロールを有効にするか */
-	private boolean searchResultAutoHeightAdjust;
 
 	/** 詳細検索における検索項目の上限数 */
 	private int maxOfDetailSearchItems;
@@ -187,7 +180,6 @@ public class GemConfigService implements Service {
 	private List<String> permitRolesToNoView;
 
 	@Override
-	@SuppressWarnings("deprecation")
 	public void init(Config config) {
 		binaryDownloadLoggingTargetProperty = config.getValues("binaryDownloadLoggingTargetProperty", BinaryDownloadLoggingTargetProperty.class);
 		String binaryUploadAcceptMimeTypesPattern = config.getValue("binaryUploadAcceptMimeTypesPattern");
@@ -232,21 +224,6 @@ public class GemConfigService implements Service {
 		showSeachCondResetButton = Boolean.valueOf(config.getValue("showSeachCondResetButton"));
 
 		searchResultDispRowCount = config.getValue("searchResultDispRowCount", Integer.class, 10);
-
-		Boolean searchResultAutoHeightAdjust = config.getValue("searchResultAutoHeightAdjust", Boolean.class);
-		if (searchResultAutoHeightAdjust != null) {
-			this.searchResultAutoHeightAdjust = searchResultAutoHeightAdjust.booleanValue();
-		} else {
-			String legacyAutoHeightAdjustMode = config.getValue("searchResultAutoHeightAdjustMode");
-			if (legacyAutoHeightAdjustMode != null) {
-				logger.warn(
-						"Configuration property 'searchResultAutoHeightAdjustMode' is deprecated; use 'searchResultAutoHeightAdjust' instead.");
-				this.searchResultAutoHeightAdjust = AutoHeightAdjustMode
-						.valueOf(legacyAutoHeightAdjustMode) == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
-			} else {
-				this.searchResultAutoHeightAdjust = false;
-			}
-		}
 
 		maxOfDetailSearchItems = config.getValue("maxOfDetailSearchItems", Integer.class, 100);
 
@@ -485,25 +462,12 @@ public class GemConfigService implements Service {
 	}
 
 	/**
-	 * 検索画面で画面内スクロールを有効にするかを取得します。
-	 * 
-	 * @return 有効にする場合 true
-	 */
-	public boolean isSearchResultAutoHeightAdjust() {
-		return searchResultAutoHeightAdjust;
-	}
-
-	/**
-	 * 旧検索画面テーブル高さ自動調節モードを取得します。
-	 * 
-	 * @return 旧モードに変換した値
-	 * @deprecated {@link #isSearchResultAutoHeightAdjust()} を利用してください。
+	 * @deprecated サービスレベル設定は廃止されました。未設定時は
+	 *             {@link AutoHeightAdjustMode#FIT_TO_ROW_COUNT} を返します。
 	 */
 	@Deprecated
 	public AutoHeightAdjustMode getSearchResultAutoHeightAdjustMode() {
-		return searchResultAutoHeightAdjust
-				? AutoHeightAdjustMode.FIT_TO_VIEWPORT
-				: AutoHeightAdjustMode.FIT_TO_ROW_COUNT;
+		return AutoHeightAdjustMode.FIT_TO_ROW_COUNT;
 	}
 
 	/**

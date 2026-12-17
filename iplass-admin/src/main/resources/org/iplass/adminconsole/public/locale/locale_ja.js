@@ -362,9 +362,6 @@ LocaleInfo.ui_metadata_common_MetaFieldSettingPane_delete = "削除";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_name = "名前";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_dispName = "表示名";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_type = "型";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_inherit = "サービス設定を継承";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_enabled = "有効";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_disabled = "無効";
 LocaleInfo.ui_metadata_common_StatusCheckUtil_failed = "失敗";
 LocaleInfo.ui_metadata_common_StatusCheckUtil_failedToCheckStatusMetaData = "MetaDataのステータスチェックに失敗しました。";
 LocaleInfo.ui_metadata_common_StatusErrorPane_errComment = "以下のエラーが発生しています。設定を確認してください。";
@@ -2647,8 +2644,7 @@ LocaleInfo.generic_element_section_SearchResultSection_dispRowCountDescriptionKe
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDisplayNameKey = "検索結果TABLEの高さ";
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDescriptionKey = "検索結果TABLEの高さを指定します。<br>0を指定した場合、高さを自動とします。";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDisplayNameKey = "検索結果TABLEの画面内スクロールを有効化";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey =
-  "「サービス設定を継承」を選択するとサービス設定の値を使用します。「有効」の場合、「検索結果TABLEの高さ」が 0 のとき画面内に表示できる高さを上限として自動調節し、検索結果が少ない場合は内容に合わせ、多い場合はテーブル内で縦スクロールします。「無効」の場合は検索結果に合わせて高さを調節します。";
+LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey = "チェックすると、「検索結果TABLEの高さ」が 0 の場合に画面内スクロールを有効にします。検索結果が少ない場合は内容に合わせ、多い場合はテーブル内で縦スクロールします。";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey = "検索結果TABLEの高さ自動調節（旧設定）";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "互換性のために保持されている旧設定です。FIT_TO_VIEWPORT は画面内スクロール有効、FIT_TO_ROW_COUNT は無効として読み込まれます。新しい設定項目をご利用ください。";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDisplayNameKey = "検索結果をまとめる";

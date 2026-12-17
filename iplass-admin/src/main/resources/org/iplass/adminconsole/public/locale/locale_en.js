@@ -362,9 +362,6 @@ LocaleInfo.ui_metadata_common_MetaFieldSettingPane_delete = "Delete";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_name = "Name";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_dispName = "Display Name";
 LocaleInfo.ui_metadata_common_MetaFieldSettingPane_type = "Type";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_inherit = "Inherit service setting";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_enabled = "Enabled";
-LocaleInfo.ui_metadata_common_MetaFieldSettingPane_disabled = "Disabled";
 LocaleInfo.ui_metadata_common_StatusCheckUtil_failed = "Failed";
 LocaleInfo.ui_metadata_common_StatusCheckUtil_failedToCheckStatusMetaData = "Failed to check status of MetaData.";
 LocaleInfo.ui_metadata_common_StatusErrorPane_errComment = "The following error has occurred. Please check your settings.";
@@ -2647,8 +2644,7 @@ LocaleInfo.generic_element_section_SearchResultSection_dispRowCountDescriptionKe
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDisplayNameKey = "Display height of search results table";
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDescriptionKey = "Specify the display height of the search results table.<br>If set to 0, the height will be adjusted automatically.";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDisplayNameKey = "Enable viewport-limited scrolling for search results";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey =
-  "Select 'Inherit service setting' to use the service-level value. When enabled and the display height of the search results table is 0, its height is capped at the available viewport space: few results use their content height, while many results scroll inside the table. When disabled, the table uses its content height.";
+LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey = "Check to enable viewport-limited scrolling when the display height of the search results table is 0. Few results use their content height; many results scroll inside the table.";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey = "Auto adjust table height (legacy setting)";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "This legacy setting is retained for compatibility. FIT_TO_VIEWPORT is read as viewport-limited scrolling enabled; FIT_TO_ROW_COUNT is read as disabled. Use the new setting instead.";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDisplayNameKey = "Summarize search results";
