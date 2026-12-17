@@ -65,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "復原";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "發生錯誤";
 scriptContext.gem.locale.error.permissionErrOccurred = "您沒有權限或（會話超時）未登錄";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "這個網站正在系統維護，暫時不能夠提供服務。 \n請稍等片刻後重新訪問。";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "件";

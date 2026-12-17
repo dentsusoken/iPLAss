@@ -41,7 +41,7 @@ import org.iplass.mtp.webapi.definition.RequestType;
 		displayName = "選択対象検索",
 		accepts = RequestType.REST_FORM,
 		methods = MethodType.POST,
-		results = { "data", "message" },
+		results = { "data", Constants.MESSAGE },
 		checkXRequestedWithHeader = true
 )
 @CommandClass(name = "gem/generic/search/SearchSelectListCommand", displayName = "選択対象")

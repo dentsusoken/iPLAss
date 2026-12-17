@@ -92,6 +92,7 @@ import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.editor.UserPropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
+import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint;
@@ -436,6 +437,12 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	protected SearchConditionSection getConditionSection() {
 		// TODO: これはnullを返すことがあるのか？ 利用側を見ると、nullチェックをしてないものがある。
 		return getForm() != null ? getForm().getCondSection() : null;
+	}
+
+	protected final boolean isFilterNameAllowedByConditionSection(String filterName, SearchConditionSection conditionSection) {
+		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
+		return filterSettings.isEmpty() || filterSettings.stream()
+				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
 	}
 
 	/**

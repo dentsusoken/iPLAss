@@ -65,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "หน้าต่างขนา�
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "เกิดข้อผิดพลาด";
 scriptContext.gem.locale.error.permissionErrOccurred = "ไม่ได้เข้าสู่ระบบ หรือคุณไม่ได้รับอนุญาต";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "ขณะนี้ระบบอยู่ระหว่างการปรับปรุง\nกรุณาลองใหม่ภายหลัง";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "รายการ";

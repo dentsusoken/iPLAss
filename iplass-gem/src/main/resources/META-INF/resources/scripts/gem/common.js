@@ -709,7 +709,7 @@ function resetNormalCondition() {
  * 詳細検索 行追加
  */
 function addDetailCondition() {
-	var maxOfDetailSearchItems = $("#maxOfDetailSearchItems").val()
+	const maxOfDetailSearchItems = $("#maxOfDetailSearchItems").val()
 
 	if (!isNaN(maxOfDetailSearchItems)) {
 		if($(".data-deep-search tbody").children("tr").length >= maxOfDetailSearchItems) {
@@ -902,7 +902,7 @@ function typeInvalid(event, element) {
 
 		var message = event.target.validationMessage;
 
-		var key=$parent.attr("data-editor-id")
+			const key = $parent.attr("data-editor-id")
 		var customMessageMap = scriptContext.gem.html_validation && scriptContext.gem.html_validation[key];
 		if (customMessageMap) {
 			if (event.target.validity.patternMismatch && customMessageMap.get("patternMismatch")) {

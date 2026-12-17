@@ -65,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "Restore";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "Error occurred";
 scriptContext.gem.locale.error.permissionErrOccurred = "Not logged in (session timeout), or you do not have permission";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "This site is for system maintenance, will not be able to provide the service temporarily. \n Please re-accessed from Wait a while.";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "item";

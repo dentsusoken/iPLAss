@@ -38,7 +38,6 @@ import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
-import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 
 public class SearchNameListContext extends SearchContextBase {
@@ -117,18 +116,11 @@ public class SearchNameListContext extends SearchContextBase {
 
 		SearchConditionSection conditionSection = getConditionSection();
 		if (conditionSection == null) {
-			return rejectParameter("command.generic.search.SearchListContext.targetFilterSettingNotFoundErr");
+			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
 		}
 
-		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
-		if (filterSettings.isEmpty()) {
-			return true;
-		}
-
-		boolean isAllowed = filterSettings.stream()
-				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
-		if (!isAllowed) {
-			return rejectParameter("command.generic.search.SearchListContext.targetFilterSettingNotFoundErr");
+		if (!isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
 		}
 		return true;
 	}

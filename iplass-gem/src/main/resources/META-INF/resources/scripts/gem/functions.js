@@ -2216,7 +2216,7 @@ const UNRESIZABLE_CLASS = "unresizable";
 
 			var $linkList = $(options.linkList, $this);
 			var $all = $(options.all, $this);
-			var $listPaging = $(".list-paging", $this);
+			const $listPaging = $(".list-paging", $this);
 
 			//ページング
 			var $pager = $(".result-nav", $this).pager({
@@ -2264,28 +2264,6 @@ const UNRESIZABLE_CLASS = "unresizable";
 				$listPaging.show();
 			}
 
-			function getErrorMessage(error) {
-				var defaultMessage = scriptContext.gem.locale.error.errOccurred;
-				if (error && typeof error.status === "string") {
-					return error.message != null && error.message !== "" ? error.message : defaultMessage;
-				}
-
-				if (error && typeof error.responseText === "string") {
-					try {
-						var response = JSON.parse(error.responseText);
-						if (response.exceptionType === "org.iplass.mtp.auth.NoPermissionException") {
-							return scriptContext.gem.locale.error.permissionErrOccurred;
-						}
-						if (response.exceptionType === "org.iplass.mtp.tenant.available.UnavailableException") {
-							return scriptContext.gem.locale.error.maintenanceErrOccurred;
-						}
-					} catch (e) {
-					}
-				}
-
-				return defaultMessage;
-			}
-
 			search();
 
 			function search() {
@@ -2320,7 +2298,7 @@ const UNRESIZABLE_CLASS = "unresizable";
 					});
 				}, function(error) {
 					$pager.setPage(offset, 0, null);
-					showError(getErrorMessage(error));
+					showError(getWebApiErrorInfo(error).message);
 				});
 			}
 		});

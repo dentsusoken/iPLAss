@@ -149,19 +149,35 @@ $(window).on('beforeunload', function(){
     isPageBeingRefreshed = true;
 });
 
-function alertErrMessage(XMLHttpRequest) {
-	var res = null;
-	try {
-		res = JSON.parse(XMLHttpRequest.responseText);
-	} catch (e) {
+function getWebApiErrorInfo(error) {
+	const defaultMessage = scriptContext.gem.locale.error.errOccurred;
+	let response = error;
+	if (error && typeof error.responseText === "string") {
+		try {
+			response = JSON.parse(error.responseText);
+		} catch (e) {
+			response = null;
+		}
 	}
 
-	if (typeof res !== "undefined" && res != null
-			&& res.exceptionType == "org.iplass.mtp.auth.NoPermissionException") {
-		alert(scriptContext.gem.locale.error.permissionErrOccurred);
-	} else {
-		alert(scriptContext.gem.locale.error.errOccurred);
+	const exceptionType = response != null ? response.exceptionType : null;
+	if (exceptionType === "org.iplass.mtp.auth.NoPermissionException") {
+		return { message: scriptContext.gem.locale.error.permissionErrOccurred, isPermissionError: true, isMaintenanceError: false };
 	}
+	if (exceptionType === "org.iplass.mtp.tenant.available.UnavailableException") {
+		return { message: scriptContext.gem.locale.error.maintenanceErrOccurred, isPermissionError: false, isMaintenanceError: true };
+	}
+
+	const message = response != null && typeof response.status === "string"
+			&& response.message != null && response.message !== ""
+		? response.message
+		: defaultMessage;
+	return { message: message, isPermissionError: false, isMaintenanceError: false };
+}
+
+function alertErrMessage(XMLHttpRequest) {
+	const errorInfo = getWebApiErrorInfo(XMLHttpRequest);
+	alert(errorInfo.isPermissionError ? errorInfo.message : scriptContext.gem.locale.error.errOccurred);
 }
 
 /**
@@ -317,7 +333,7 @@ function count(webapi, searchType, formName, func) {
 		data: data,
 		success: function(response) {
 			if (response.status == "SUCCESS") {
-				var count = response.count;
+				const count = response.count;
 				if (func && $.isFunction(func)) func.call(this, count);
 			} else {
 				if (response.message != null && response.message != "") {
@@ -353,7 +369,7 @@ function searchSelectList(webapi, searchType, formName, func) {
 		data: data,
 		success: function(response) {
 			if (response.status == "SUCCESS") {
-				var data = response.data;
+				const data = response.data;
 				if (func && $.isFunction(func)) func.call(this, data);
 			} else {
 				if (response.message != null && response.message != "") {

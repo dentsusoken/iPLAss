@@ -39,7 +39,6 @@ import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.filter.EntityFilterManager;
-import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 
 public class FixedSearchContext extends SearchContextBase {
@@ -88,15 +87,8 @@ public class FixedSearchContext extends SearchContextBase {
 			return rejectParameter("command.generic.search.FixedSearchContext.invalidParam");
 		}
 
-		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
-		if (filterSettings.isEmpty()) {
-			return true;
-		}
-
-		boolean isAllowed = filterSettings.stream()
-				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
-		if (!isAllowed) {
-			return rejectParameter("command.generic.search.FixedSearchContext.targetFilterSettingNotFoundErr");
+		if (!isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+			return rejectParameter("command.generic.search.FixedSearchContext.filterSettingNotFoundErr");
 		}
 		return true;
 	}

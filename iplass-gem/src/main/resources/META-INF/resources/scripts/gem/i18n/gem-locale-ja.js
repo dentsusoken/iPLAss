@@ -65,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "元に戻す";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "エラーが発生しました";
 scriptContext.gem.locale.error.permissionErrOccurred = "未ログイン（セッションのタイムアウト）、もしくは権限がありません";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "当サイトはシステムメンテナンスのため、一時的にサービスを提供することができません。\nしばらく時間をおいてから再度アクセスして下さい。 ";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "件";
