@@ -2643,10 +2643,8 @@ LocaleInfo.generic_element_section_SearchResultSection_dispRowCountDisplayNameKe
 LocaleInfo.generic_element_section_SearchResultSection_dispRowCountDescriptionKey = "Specify the number of documents to be displayed in the list of search results.";
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDisplayNameKey = "Display height of search results table";
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDescriptionKey = "Specify the display height of the search results table.<br>If set to 0, the height will be adjusted automatically.";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDisplayNameKey = "Enable viewport-limited scrolling for search results";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey = "Check to enable viewport-limited scrolling when the display height of the search results table is 0. Few results use their content height; many results scroll inside the table.";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey = "Auto adjust table height (legacy setting)";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "This legacy setting is retained for compatibility. FIT_TO_VIEWPORT is read as viewport-limited scrolling enabled; FIT_TO_ROW_COUNT is read as disabled. Use the new setting instead.";
+LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey = "Auto adjust mode of table height";
+LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "Leave blank to inherit the service configuration. FIT_TO_ROW_COUNT adjusts to the number of results; FIT_TO_VIEWPORT caps the table height at the available viewport space. Viewport scrolling is only applied when the search result table height is 0.";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDisplayNameKey = "Summarize search results";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDescriptionKey = "Summarize search results to display.<br>Summarize records with same OID and Version.";
 LocaleInfo.generic_element_section_SearchResultSection_frozenEnabledDisplayNameKey = "Allow Freezing Columns";

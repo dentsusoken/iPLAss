@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2013 DENTSU SOKEN INC. All Rights Reserved.
+	 *
  *
  * Unless you have purchased a commercial license,
  * the following license terms apply:
@@ -100,6 +101,9 @@ public class GemConfigService implements Service {
 
 	/** 検索画面で表示する検索結果の件数*/
 	private int searchResultDispRowCount;
+
+	/** 検索画面で表示する検索結果TABLEの高さ自動調節モード */
+	private AutoHeightAdjustMode searchResultAutoHeightAdjustMode;
 
 	/** 詳細検索における検索項目の上限数 */
 	private int maxOfDetailSearchItems;
@@ -224,6 +228,9 @@ public class GemConfigService implements Service {
 		showSeachCondResetButton = Boolean.valueOf(config.getValue("showSeachCondResetButton"));
 
 		searchResultDispRowCount = config.getValue("searchResultDispRowCount", Integer.class, 10);
+
+		searchResultAutoHeightAdjustMode = config.getValue("searchResultAutoHeightAdjustMode",
+				AutoHeightAdjustMode.class, AutoHeightAdjustMode.FIT_TO_ROW_COUNT);
 
 		maxOfDetailSearchItems = config.getValue("maxOfDetailSearchItems", Integer.class, 100);
 
@@ -462,12 +469,12 @@ public class GemConfigService implements Service {
 	}
 
 	/**
-	 * @deprecated サービスレベル設定は廃止されました。未設定時は
-	 *             {@link AutoHeightAdjustMode#FIT_TO_ROW_COUNT} を返します。
+	 * 検索結果TABLEの高さ自動調節モードを取得します。
+	 *
+	 * @return サービスレベルの高さ自動調節モード
 	 */
-	@Deprecated
 	public AutoHeightAdjustMode getSearchResultAutoHeightAdjustMode() {
-		return AutoHeightAdjustMode.FIT_TO_ROW_COUNT;
+		return searchResultAutoHeightAdjustMode;
 	}
 
 	/**

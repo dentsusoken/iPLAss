@@ -39,6 +39,7 @@
 <%@ page import="org.iplass.mtp.view.generic.editor.ReferencePropertyEditor"%>
 <%@ page import="org.iplass.mtp.view.generic.element.property.PropertyColumn"%>
 <%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection"%>
+<%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection.AutoHeightAdjustMode" %>
 <%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint"%>
 <%@ page import="org.iplass.mtp.view.generic.element.Element"%>
 <%@ page import="org.iplass.mtp.view.generic.element.VirtualPropertyItem"%>
@@ -159,7 +160,7 @@
 
 	//画面内スクロールは「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
 	boolean fitToViewport = section.getDispHeight() == 0
-			&& ViewUtil.isAutoHeightAdjust(section)
+			&& ViewUtil.getAutoHeightAdjustMode(section) == AutoHeightAdjustMode.FIT_TO_VIEWPORT
 			&& OutputType.SEARCHRESULT == type;
 
 	// カラム固定の永続化キー接頭辞(tenant/user 単位で分離)

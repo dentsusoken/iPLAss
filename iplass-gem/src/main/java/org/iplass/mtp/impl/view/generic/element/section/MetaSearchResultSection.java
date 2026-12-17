@@ -66,11 +66,7 @@ public class MetaSearchResultSection extends MetaSection {
 	/** 表示TABLEの高さ */
 	private int dispHeight;
 
-	/** 検索結果TABLEの画面内スクロールを有効にするか */
-	private Boolean autoHeightAdjust;
-
-	/** 旧検索結果TABLEの高さ自動調節モード（Metadata XML 読み込み互換用） */
-	@Deprecated
+	/** 検索結果TABLEの高さ自動調節モード（nullの場合はサービス設定を使用） */
 	private AutoHeightAdjustMode autoHeightAdjustMode;
 
 	/** 検索結果をまとめる設定 */
@@ -184,52 +180,21 @@ public class MetaSearchResultSection extends MetaSection {
 	}
 
 	/**
-	 * 画面内スクロール設定を取得します。旧 enum のみ保存されている場合は boolean に変換します。
-	 * 
-	 * @return 画面内スクロール設定（未設定の場合 null）
+	 * 検索結果TABLEの高さ自動調節モードを取得します。
+	 *
+	 * @return 高さ自動調節モード（未設定の場合はサービス設定を使用）
 	 */
-	public Boolean getAutoHeightAdjust() {
-		if (autoHeightAdjust != null) {
-			return autoHeightAdjust;
-		}
-		if (autoHeightAdjustMode != null) {
-			return autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
-		}
-		return null;
-	}
-
-	/**
-	 * 画面内スクロール設定を設定します。
-	 * 
-	 * @param autoHeightAdjust 画面内スクロールを有効にする場合 true
-	 */
-	public void setAutoHeightAdjust(Boolean autoHeightAdjust) {
-		this.autoHeightAdjust = autoHeightAdjust;
-	}
-
-	/**
-	 * 旧テーブル高さ自動調節モードを取得します。
-	 * 
-	 * @return 旧テーブル高さ自動調節モード
-	 * @deprecated boolean の {@link #getAutoHeightAdjust()} を利用してください。
-	 */
-	@Deprecated
 	public AutoHeightAdjustMode getAutoHeightAdjustMode() {
 		return autoHeightAdjustMode;
 	}
 
 	/**
-	 * 旧テーブル高さ自動調節モードを設定します。
-	 * 
-	 * @param autoHeightAdjustMode 旧テーブル高さ自動調節モード
-	 * @deprecated boolean の {@link #setAutoHeightAdjust(Boolean)} を利用してください。
+	 * 検索結果TABLEの高さ自動調節モードを設定します。
+	 *
+	 * @param autoHeightAdjustMode 高さ自動調節モード（nullの場合はサービス設定を使用）
 	 */
-	@Deprecated
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;
-		this.autoHeightAdjust = autoHeightAdjustMode == null
-				? null
-				: autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
 	}
 
 	/**
@@ -655,9 +620,7 @@ public class MetaSearchResultSection extends MetaSection {
 		SearchResultSection section = (SearchResultSection) element;
 		this.dispRowCount = section.getDispRowCount();
 		this.dispHeight = section.getDispHeight();
-		this.autoHeightAdjust = section.getAutoHeightAdjust();
-		// 新しい boolean を保存し、旧 enum は再保存時に段階的に除去します。
-		this.autoHeightAdjustMode = null;
+		this.autoHeightAdjustMode = section.getAutoHeightAdjustMode();
 		this.groupingData = section.isGroupingData();
 		this.frozenEnabled = section.isFrozenEnabled();
 		this.hideDetailLink = section.isHideDetailLink();
@@ -708,10 +671,7 @@ public class MetaSearchResultSection extends MetaSection {
 		section.setScriptKey(scriptKey);
 		section.setDispRowCount(this.dispRowCount);
 		section.setDispHeight(this.dispHeight);
-		// 明示的な旧値が存在する場合のみ旧 API/Definition XML 向けに保持します。
 		section.setAutoHeightAdjustMode(autoHeightAdjustMode);
-		// 未設定値はそのまま保持します（実行時は無効として扱います）。
-		section.setAutoHeightAdjust(getAutoHeightAdjust());
 		section.setGroupingData(this.isGroupingData());
 		section.setFrozenEnabled(this.frozenEnabled);
 		section.setHideDetailLink(hideDetailLink);

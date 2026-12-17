@@ -46,7 +46,7 @@ import jakarta.xml.bind.annotation.XmlType;
 @Jsps({
 		@Jsp(path = "/jsp/gem/generic/element/section/SearchResultSection.jsp", key = ViewConst.DESIGN_TYPE_GEM)
 })
-@IgnoreField({ "dispFlag", "displayScript", "autoHeightAdjustMode" })
+@IgnoreField({ "dispFlag", "displayScript" })
 public class SearchResultSection extends Section {
 
 	/** シリアルバージョンUID */
@@ -64,17 +64,15 @@ public class SearchResultSection extends Section {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モード（旧設定）
-	 * @deprecated boolean の autoHeightAdjust を利用してください。
+	 * 検索結果TABLEの高さ自動調節モード
 	 */
-	@Deprecated
 	@XmlType(namespace = "http://mtp.iplass.org/xml/definition/view/generic")
 	public enum AutoHeightAdjustMode {
 
-		/** 検索結果の表示件数に応じて調節（既定・既存挙動） */
+		/** 検索結果の表示件数に応じて高さを調節 */
 		FIT_TO_ROW_COUNT,
 
-		/** 画面内にテーブル全体が表示されるよう調節 */
+		/** 画面内に表示できる高さを上限として調節 */
 		FIT_TO_VIEWPORT
 	}
 
@@ -119,19 +117,16 @@ public class SearchResultSection extends Section {
 	)
 	private int dispHeight;
 
-	/** 画面内スクロールを有効にするか（「検索結果TABLEの高さ」が 0 の場合のみ有効） */
+	/** 画面内スクロール設定（nullの場合はサービス設定に従う） */
 	@MetaFieldInfo(
-			displayName = "検索結果TABLEの画面内スクロールを有効化",
-			displayNameKey = "generic_element_section_SearchResultSection_autoHeightAdjustDisplayNameKey",
-			inputType = InputType.CHECKBOX,
+			displayName = "検索結果TABLEの高さ自動調節",
+			displayNameKey = "generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey",
+			inputType = InputType.ENUM,
+			enumClass = AutoHeightAdjustMode.class,
 			displayOrder = 206,
-			description = "「検索結果TABLEの高さ」が 0 の場合、画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。",
-			descriptionKey = "generic_element_section_SearchResultSection_autoHeightAdjustDescriptionKey"
+			description = "未選択の場合はサービス設定の値を使用します。FIT_TO_ROW_COUNTは検索結果件数に合わせて高さを調節し、FIT_TO_VIEWPORTは画面内に表示できる高さを上限として自動調節します。画面内スクロールは「検索結果TABLEの高さ」が0の場合のみ有効です。",
+			descriptionKey = "generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey"
 	)
-	private Boolean autoHeightAdjust;
-
-	/** 旧テーブル高さ自動調節モード（Metadata XML 読み込み互換用） */
-	@Deprecated
 	private AutoHeightAdjustMode autoHeightAdjustMode;
 
 	/** 検索結果をまとめる */
@@ -493,49 +488,19 @@ public class SearchResultSection extends Section {
 	}
 
 	/**
-	 * 画面内スクロールを有効にするかを取得します。
-	 * 旧 enum の値しか設定されていない場合は、その値を boolean に変換します。
-	 * @return 画面内スクロールを有効にする場合 true、無効または未設定の場合 false または null
+	 * 検索結果TABLEの高さ自動調節モードを取得します。
+	 * @return 高さ自動調節モード（未設定の場合はサービス設定を使用）
 	 */
-	public Boolean getAutoHeightAdjust() {
-		if (autoHeightAdjust != null) {
-			return autoHeightAdjust;
-		}
-		if (autoHeightAdjustMode != null) {
-			return autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
-		}
-		return null;
-	}
-
-	/**
-	 * 画面内スクロールを有効にするかを設定します。
-	 * @param autoHeightAdjust 画面内スクロールを有効にする場合 true
-	 */
-	public void setAutoHeightAdjust(Boolean autoHeightAdjust) {
-		this.autoHeightAdjust = autoHeightAdjust;
-	}
-
-	/**
-	 * 旧テーブル高さ自動調節モードを取得します。
-	 * @return 旧テーブル高さ自動調節モード（未設定の場合 null）
-	 * @deprecated boolean の {@link #getAutoHeightAdjust()} を利用してください。
-	 */
-	@Deprecated
 	public AutoHeightAdjustMode getAutoHeightAdjustMode() {
 		return autoHeightAdjustMode;
 	}
 
 	/**
-	 * 旧テーブル高さ自動調節モードを設定します。
-	 * @param autoHeightAdjustMode 旧テーブル高さ自動調節モード
-	 * @deprecated boolean の {@link #setAutoHeightAdjust(Boolean)} を利用してください。
+	 * 検索結果TABLEの高さ自動調節モードを設定します。
+	 * @param autoHeightAdjustMode 高さ自動調節モード（nullの場合はサービス設定を使用）
 	 */
-	@Deprecated
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;
-		this.autoHeightAdjust = autoHeightAdjustMode == null
-				? null
-				: autoHeightAdjustMode == AutoHeightAdjustMode.FIT_TO_VIEWPORT;
 	}
 
 	/**
