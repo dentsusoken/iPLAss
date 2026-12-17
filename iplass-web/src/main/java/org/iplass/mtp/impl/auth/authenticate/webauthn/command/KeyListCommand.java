@@ -119,6 +119,11 @@ public class KeyListCommand implements Command {
 		}
 
 		@Override
+		public String getKeyName() {
+			return info.getKeyName();
+		}
+
+		@Override
 		public Timestamp getLastLoginDate() {
 			return info.getLastLoginDate();
 		}
