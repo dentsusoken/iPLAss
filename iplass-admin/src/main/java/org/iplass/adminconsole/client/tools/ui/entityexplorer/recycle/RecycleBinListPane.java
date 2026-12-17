@@ -325,7 +325,7 @@ public class RecycleBinListPane extends VLayout {
 		isRefreshSuccessful = false;
 		updateCleanButtonState();
 		setRefreshControlsDisabled(true);
-		startClean();
+		startRefresh();
 
 		boolean isGetDataCount = showCountItem.getValueAsBoolean();
 		RecycleBinEntityInfoDS ds = RecycleBinEntityInfoDS.getInstance(from, to, isGetDataCount,
@@ -442,6 +442,12 @@ public class RecycleBinListPane extends VLayout {
 	private void startClean() {
 		if (messageTabSet != null) {
 			messageTabSet.clearMessage();
+			messageTabSet.setTabTitleProgress();
+		}
+	}
+
+	private void startRefresh() {
+		if (messageTabSet != null) {
 			messageTabSet.setTabTitleProgress();
 		}
 	}
