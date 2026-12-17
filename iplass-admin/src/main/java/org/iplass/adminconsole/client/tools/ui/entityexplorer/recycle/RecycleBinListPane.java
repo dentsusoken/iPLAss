@@ -269,10 +269,6 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private void clean() {
-		if (isCleaning || !isRefreshSuccessfulForCurrentRange()) {
-			return;
-		}
-
 		ListGridRecord[] records = grid.getSelectedRecords();
 		if (records == null || records.length == 0) {
 			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "selectEntityTarget"));
@@ -392,13 +388,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private boolean isPurgeTargetRangeValid(Timestamp from, Timestamp to) {
-		if (to == null) {
-			return false;
-		}
-		if (from != null && from.after(to)) {
-			return false;
-		}
-		return true;
+		return to != null && (from == null || !from.after(to));
 	}
 
 	private boolean validatePurgeTarget(boolean showMessage) {
@@ -421,10 +411,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	private boolean isPurgeTargetDateInputValid() {
-		if (!isPurgeTargetDateInputValid(purgeTargetFromItem) || !isPurgeTargetDateInputValid(purgeTargetToItem)) {
-			return false;
-		}
-		return true;
+		return isPurgeTargetDateInputValid(purgeTargetFromItem) && isPurgeTargetDateInputValid(purgeTargetToItem);
 	}
 
 	private boolean isPurgeTargetDateInputValid(DateTimeItem item) {
