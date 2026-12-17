@@ -190,16 +190,12 @@ public class RecycleBinListPane extends VLayout {
 					return;
 				}
 
-				if (!isPurgeTargetDateInputValid()) {
+				if (!validatePurgeTarget()) {
 					return;
 				}
 
 				Timestamp from = getPurgeTargetFrom();
 				Timestamp to = getPurgeTargetTo();
-				if (!isPurgeTargetRangeValid(from, to)) {
-					return;
-				}
-
 				String entityName = event.getRecord()
 						.getAttributeAsString(RecycleBinEntityInfoDS.FIELD_NAME.NAME.name());
 				mainPane.showDataListPane(entityName, from, to);
@@ -258,16 +254,12 @@ public class RecycleBinListPane extends VLayout {
 			defNames.add(record.getAttributeAsString(RecycleBinEntityInfoDS.FIELD_NAME.NAME.name()));
 		}
 
-		if (!isPurgeTargetDateInputValid()) {
+		if (!validatePurgeTarget()) {
 			return;
 		}
 
 		Timestamp from = getPurgeTargetFrom();
 		Timestamp to = getPurgeTargetTo();
-		if (!isPurgeTargetRangeValid(from, to)) {
-			return;
-		}
-
 		SC.ask(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "confirmTitle"), AdminClientMessageUtil.getString(RESOURCE_PREFIX + "cleanConfirm"),
 				new BooleanCallback() {
 
@@ -284,16 +276,12 @@ public class RecycleBinListPane extends VLayout {
 
 	private void refreshGrid() {
 
-		if (!isPurgeTargetDateInputValid()) {
+		if (!validatePurgeTarget()) {
 			return;
 		}
 
 		Timestamp from = getPurgeTargetFrom();
 		Timestamp to = getPurgeTargetTo();
-		if (!isPurgeTargetRangeValid(from, to)) {
-			return;
-		}
-
 		startClean();
 
 		boolean isGetDataCount = showCountItem.getValueAsBoolean();
@@ -319,7 +307,9 @@ public class RecycleBinListPane extends VLayout {
 
 	private Timestamp getPurgeTargetFrom() {
 		Date from = purgeTargetFromItem.getValueAsDate();
-		return from == null ? null : new Timestamp(from.getTime());
+		return from == null ? null
+				: new Timestamp(SmartGWTUtil.getDateTimeValue(from, from, false, "00:00", "00", "000")
+						.getTime());
 	}
 
 	private Timestamp getPurgeTargetTo() {
@@ -343,6 +333,13 @@ public class RecycleBinListPane extends VLayout {
 		return true;
 	}
 
+	private boolean validatePurgeTarget() {
+		if (!isPurgeTargetDateInputValid()) {
+			return false;
+		}
+		return isPurgeTargetRangeValid(getPurgeTargetFrom(), getPurgeTargetTo());
+	}
+
 	private boolean isPurgeTargetDateInputValid() {
 		if (!isPurgeTargetDateInputValid(purgeTargetFromItem) || !isPurgeTargetDateInputValid(purgeTargetToItem)) {
 			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
@@ -354,8 +351,7 @@ public class RecycleBinListPane extends VLayout {
 	private boolean isPurgeTargetDateInputValid(DateTimeItem item) {
 		item.clearErrors();
 		String enteredValue = item.getEnteredValue();
-		return enteredValue == null || enteredValue.trim()
-				.isEmpty()
+		return enteredValue == null || enteredValue.isBlank()
 				|| (item.validate() && item.getValueAsDate() != null);
 	}
 

@@ -109,10 +109,8 @@ public class RecycleBinDataListPane extends VLayout {
 		toolStrip.addButton(clearButton);
 		toolStrip.addSeparator();
 
-		String fromText = from == null ? "-" : SmartGWTUtil.formatDateTimeItem(from);
-		String toText = SmartGWTUtil.formatDateTimeItem(to);
 		Label entityLabel = new Label("Entity: " + entityName + "  Purge target date (From): "
-				+ fromText + "  (To): " + toText);
+				+ (from == null ? "-" : SmartGWTUtil.formatDateTimeItem(from)) + "  (To): " + SmartGWTUtil.formatDateTimeItem(to));
 		entityLabel.setAutoWidth();
 		entityLabel.setWrap(false);
 		toolStrip.addMember(entityLabel);
