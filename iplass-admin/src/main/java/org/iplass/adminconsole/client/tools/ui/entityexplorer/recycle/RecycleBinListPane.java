@@ -256,8 +256,9 @@ public class RecycleBinListPane extends VLayout {
 
 	public void finishCallback() {
 		isCleaning = false;
+		isRefreshSuccessful = false;
+		updateCleanButtonState();
 		finishClean();
-		refreshGrid(false);
 	}
 
 	public void executeStatusCallback(List<String> messages) {
