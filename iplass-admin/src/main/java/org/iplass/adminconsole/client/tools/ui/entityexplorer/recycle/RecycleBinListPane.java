@@ -123,7 +123,7 @@ public class RecycleBinListPane extends VLayout {
 
 			@Override
 			public void onChanged(ChangedEvent event) {
-				refreshGrid();
+				refreshGrid(true);
 			}
 		});
 		toolStrip.addFormItem(showCountItem);
@@ -143,7 +143,7 @@ public class RecycleBinListPane extends VLayout {
 
 			@Override
 			public void onClick(ClickEvent event) {
-				refreshGrid();
+				refreshGrid(true);
 			}
 		});
 		toolStrip.addButton(refreshButton);
@@ -214,7 +214,7 @@ public class RecycleBinListPane extends VLayout {
 					return;
 				}
 
-				if (!validatePurgeTarget() || !isRefreshSuccessfulForCurrentRange()) {
+				if (!validatePurgeTarget(true) || !isRefreshSuccessfulForCurrentRange()) {
 					return;
 				}
 
@@ -237,7 +237,7 @@ public class RecycleBinListPane extends VLayout {
 	}
 
 	public void refresh() {
-		refreshGrid();
+		refreshGrid(true);
 	}
 
 	private void setRecordCount(long count) {
@@ -300,36 +300,19 @@ public class RecycleBinListPane extends VLayout {
 				});
 	}
 
-	private void refreshGrid() {
-		refreshGrid(true);
-	}
-
 	private void refreshGrid(boolean showValidationMessage) {
 		if (isRefreshing) {
 			return;
 		}
 
-		if (!isPurgeTargetDateInputValid()) {
+		if (!validatePurgeTarget(showValidationMessage)) {
 			isRefreshSuccessful = false;
 			updateCleanButtonState();
-			if (showValidationMessage) {
-				SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
-			}
 			return;
 		}
 
 		Timestamp from = getPurgeTargetFrom();
 		Timestamp to = getPurgeTargetTo();
-		if (!isPurgeTargetRangeValid(from, to)) {
-			isRefreshSuccessful = false;
-			updateCleanButtonState();
-			if (showValidationMessage) {
-				SC.say(AdminClientMessageUtil.getString(
-						to == null ? RESOURCE_PREFIX + "specifyPurgeTargetDate" : RESOURCE_PREFIX + "invalidPurgeTargetRange"));
-			}
-			return;
-		}
-
 		isRefreshing = true;
 		isRefreshSuccessful = false;
 		updateCleanButtonState();
@@ -418,16 +401,20 @@ public class RecycleBinListPane extends VLayout {
 		return true;
 	}
 
-	private boolean validatePurgeTarget() {
+	private boolean validatePurgeTarget(boolean showMessage) {
 		if (!isPurgeTargetDateInputValid()) {
-			SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
+			if (showMessage) {
+				SC.say(AdminClientMessageUtil.getString(RESOURCE_PREFIX + "invalidPurgeTargetDate"));
+			}
 			return false;
 		}
 		Timestamp from = getPurgeTargetFrom();
 		Timestamp to = getPurgeTargetTo();
 		if (!isPurgeTargetRangeValid(from, to)) {
-			SC.say(AdminClientMessageUtil.getString(
-					to == null ? RESOURCE_PREFIX + "specifyPurgeTargetDate" : RESOURCE_PREFIX + "invalidPurgeTargetRange"));
+			if (showMessage) {
+				SC.say(AdminClientMessageUtil.getString(
+						to == null ? RESOURCE_PREFIX + "specifyPurgeTargetDate" : RESOURCE_PREFIX + "invalidPurgeTargetRange"));
+			}
 			return false;
 		}
 		return true;
