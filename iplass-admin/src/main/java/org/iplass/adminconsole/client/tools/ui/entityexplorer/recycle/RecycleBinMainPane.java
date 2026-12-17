@@ -56,6 +56,7 @@ public class RecycleBinMainPane extends VLayout {
 			recycleBinDataListPane.destroy();
 			recycleBinDataListPane = null;
 		}
+		recycleBinListPane.refresh();
 		owner.setWorkspaceTabName(null);
 	}
 }
