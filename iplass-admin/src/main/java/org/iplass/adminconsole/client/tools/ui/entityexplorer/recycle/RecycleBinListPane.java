@@ -76,12 +76,7 @@ public class RecycleBinListPane extends VLayout {
 		purgeTargetFromItem = SmartGWTUtil.createDateTimeItem();
 		purgeTargetFromItem.setTitle("Purge target date (From)");
 		purgeTargetFromItem.setWrapTitle(false);
-		purgeTargetFromItem.addChangedHandler(new ChangedHandler() {
-			@Override
-			public void onChanged(ChangedEvent event) {
-				refreshGrid(true);
-			}
-		});
+		purgeTargetFromItem.addChangedHandler(event -> refreshGrid(true));
 		toolStrip.addFormItem(purgeTargetFromItem);
 
 		purgeTargetToItem = SmartGWTUtil.createDateTimeItem();
@@ -89,12 +84,7 @@ public class RecycleBinListPane extends VLayout {
 		purgeTargetToItem.setValue(SmartGWTUtil.getDateTimeValue(now, now, false, "00:00", "00", "000"));
 		purgeTargetToItem.setTitle("(To)");
 		purgeTargetToItem.setWrapTitle(false);
-		purgeTargetToItem.addChangedHandler(new ChangedHandler() {
-			@Override
-			public void onChanged(ChangedEvent event) {
-				refreshGrid(true);
-			}
-		});
+		purgeTargetToItem.addChangedHandler(event -> refreshGrid(true));
 		toolStrip.addFormItem(purgeTargetToItem);
 
 		cleanButton = new ToolStripButton();
@@ -211,7 +201,7 @@ public class RecycleBinListPane extends VLayout {
 					return;
 				}
 
-				if (!validatePurgeTarget(true) || !isRefreshSuccessfulForCurrentRange()) {
+				if (!validatePurgeTarget(true) || !isRefreshSuccessful) {
 					return;
 				}
 
@@ -347,12 +337,8 @@ public class RecycleBinListPane extends VLayout {
 		}, request);
 	}
 
-	private boolean isRefreshSuccessfulForCurrentRange() {
-		return !isRefreshing && isRefreshSuccessful;
-	}
-
 	private void updateCleanButtonState() {
-		cleanButton.setDisabled(isCleaning || !isRefreshSuccessfulForCurrentRange());
+		cleanButton.setDisabled(isCleaning || !isRefreshSuccessful);
 	}
 
 	private void setRefreshControlsDisabled(boolean disabled) {
