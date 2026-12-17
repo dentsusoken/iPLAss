@@ -173,6 +173,7 @@ public class RecycleBinDataListPane extends VLayout {
 		ListGridField nameField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.NAME.name(), "Name");
 		nameField.setEscapeHTML(true);
 		ListGridField recycleDateField = new ListGridField(RecycleBinDataInfoDS.FIELD_NAME.RECYCLE_DATE.name(), "Deleted Date");
+		recycleDateField.setWidth(130);
 		recycleDateField.setCellFormatter(new CellFormatter() {
 			@Override
 			public String format(Object value, ListGridRecord record, int rowNum, int colNum) {
