@@ -482,22 +482,6 @@ ${m:outputToken('FORM_XHTML', true)}
 function onclick_cancel() {
 	$("#modal-dialog-root .modal-close", parent.document).trigger("click");
 }
-function appendSearchCondParamsForSelectedBulkUpdate() {
-	const searchCond = $(":hidden[name='searchCond']").val();
-	if (!searchCond) return;
-
-	const params = parseSearchCond(searchCond);
-	const $form = $("#detailForm");
-	$form.find("input[data-search-cond-param='true']").remove();
-	$('<input />').attr({type:"hidden", name:"__searchCondParamsPresent", value:"true", "data-search-cond-param":"true"}).appendTo($form);
-
-	for (let i = 0; i < params.length; i++) {
-		const param = params[i];
-		if (!param.key) continue;
-		const name = "__searchCondParam_" + encodeURIComponent(param.key);
-		$('<input />').attr({type:"hidden", name:name, value:param.val, "data-search-cond-param":"true"}).appendTo($form);
-	}
-}
 function onclick_bulkupdate(target){
 	// 一括更新する項目で選択中の値
 	var selectedProp = $("#sel_<%=Constants.BULK_UPDATE_PROP_NM%>").val();
@@ -533,7 +517,7 @@ function onclick_bulkupdate(target){
 	const isUpdateAll = $selectedType.length > 0
 			? $selectedType.val() === "all"
 			: $(":hidden[name='selectAllType']").val() === "all";
-	if (!isUpdateAll) appendSearchCondParamsForSelectedBulkUpdate();
+	if (!isUpdateAll) appendSearchCondParams($("#detailForm"), $(":hidden[name='searchCond']").val());
 	$("#detailForm").submit();
 }
 function onDialogClose() {

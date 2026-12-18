@@ -332,6 +332,31 @@ function parseSearchCond(query) {
 }
 
 /**
+ * 選択データの操作時に、デフォルト検索条件の評価用として送る検索条件パラメータを返します。
+ * @param searchCond 検索条件
+ * @returns {name, value} の配列。searchCond が空の場合は空配列
+ */
+function toSearchCondParams(searchCond) {
+	if (!searchCond) return [];
+	return [{ name: "__searchCondParamsPresent", value: "true" }].concat(
+		parseSearchCond(searchCond)
+			.filter(param => param.key)
+			.map(param => ({ name: "__searchCondParam_" + encodeURIComponent(param.key), value: param.val })));
+}
+
+/**
+ * フォームの検索条件パラメータ（hidden）を作り直します。
+ * @param $form 対象フォーム
+ * @param searchCond 検索条件。空の場合は削除のみ
+ */
+function appendSearchCondParams($form, searchCond) {
+	$form.find("input[data-search-cond-param='true']").remove();
+	toSearchCondParams(searchCond).forEach(param => {
+		$('<input />').attr({type:"hidden", name:param.name, value:param.value, "data-search-cond-param":"true"}).appendTo($form);
+	});
+}
+
+/**
  * queryを解析してkey:valueに分解
  * @param sr
  * @returns

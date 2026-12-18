@@ -432,23 +432,10 @@ function deleteList(webapi, oid, viewName, allVersion, _t, func) {
 	params.allVersion = allVersion;
 	params.viewName = viewName;
 
-	const searchCond = $(":hidden[name='searchCond']").val() || "";
-	if (searchCond) {
-		params.__searchCondParamsPresent = "true";
-		const searchParams = parseSearchCond(searchCond);
-		for (let i = 0; i < searchParams.length; i++) {
-			const searchParam = searchParams[i];
-			if (!searchParam.key) continue;
-			const name = "__searchCondParam_" + encodeURIComponent(searchParam.key);
-
-			if (Object.prototype.hasOwnProperty.call(params, name)) {
-				if (!Array.isArray(params[name])) params[name] = [params[name]];
-				params[name].push(searchParam.val);
-			} else {
-				params[name] = searchParam.val;
-			}
-		}
-	}
+	toSearchCondParams($(":hidden[name='searchCond']").val()).forEach(param => {
+		const current = params[param.name];
+		params[param.name] = current === undefined ? param.value : [].concat(current, param.value);
+	});
 
 	postAsync(webapi, JSON.stringify(params), function(results) {
 		var message = results.message;

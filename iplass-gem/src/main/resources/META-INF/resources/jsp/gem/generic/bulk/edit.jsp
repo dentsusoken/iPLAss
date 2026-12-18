@@ -345,23 +345,11 @@ function onclick_cancel() {
 }
 function appendSearchCondParamsForSelectedBulkUpdate() {
 	const $form = $("#detailForm");
-	$form.find("input[data-search-cond-param='true']").remove();
 	const $selectedType = $form.find(":radio[name='selectAllType']:checked");
 	const isUpdateAll = $selectedType.length > 0
 			? $selectedType.val() === "all"
 			: $form.find(":hidden[name='selectAllType']").val() === "all";
-	const searchCond = $form.find(":hidden[name='searchCond']").val();
-	if (isUpdateAll || !searchCond) return;
-
-	const params = parseSearchCond(searchCond);
-	$('<input />').attr({type:"hidden", name:"__searchCondParamsPresent", value:"true", "data-search-cond-param":"true"}).appendTo($form);
-
-	for (let i = 0; i < params.length; i++) {
-		const param = params[i];
-		if (!param.key) continue;
-		const name = "__searchCondParam_" + encodeURIComponent(param.key);
-		$('<input />').attr({type:"hidden", name:name, value:param.val, "data-search-cond-param":"true"}).appendTo($form);
-	}
+	appendSearchCondParams($form, isUpdateAll ? null : $form.find(":hidden[name='searchCond']").val());
 }
 function onclick_bulkupdate(target){
 	if (!validation()) return;
