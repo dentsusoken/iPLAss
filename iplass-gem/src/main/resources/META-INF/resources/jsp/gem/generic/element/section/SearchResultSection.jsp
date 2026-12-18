@@ -970,10 +970,8 @@ function adjustResultGridHeight() {
 	const $gbox = $("#gbox_searchResult");
 	if ($gbox.length == 0) return;
 	const $bdiv = $(grid[0].grid.bDiv);
-	const scrollTop = $bdiv.scrollTop();
-	// 以前のviewport制限を解除し、実際の内容高さを測定します。
-	grid.jqGrid("setGridHeight", "auto");
-	const contentHeight = $bdiv.outerHeight(true);
+	// 行の高さに、横スクロールバーと枠線の高さを加える
+	const contentHeight = grid[0].offsetHeight + ($bdiv[0].offsetHeight - $bdiv[0].clientHeight);
 
 	const gridTop = $gbox.offset().top;
 	const $win = $(window);
@@ -1006,12 +1004,13 @@ function adjustResultGridHeight() {
 	const availableBodyHeight = gboxHeight - outsideBodyHeight;
 	// 件数が少ない場合は自然な内容高を維持し、viewportに引き伸ばしません。
 	// 内容がviewportを超える場合のみ内部スクロールを有効にします。
-	if (contentHeight > availableBodyHeight) {
-		grid.jqGrid("setGridHeight", Math.min(contentHeight, Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT)));
-	}
+	const height = contentHeight > availableBodyHeight
+			? Math.min(contentHeight, Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT))
+			: "auto";
+	if (grid.jqGrid("getGridParam", "height") === height) return;
+	grid.jqGrid("setGridHeight", height);
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
-	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
-	$bdiv.scrollTop(scrollTop);
+	grid.jqGrid("setGridWidth", $gbox.width(), false);
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
 let resultGridResizeTimerId = null;
