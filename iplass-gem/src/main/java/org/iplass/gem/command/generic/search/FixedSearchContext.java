@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.iplass.gem.command.Constants;
-import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.query.OrderBy;
@@ -118,11 +117,6 @@ public class FixedSearchContext extends SearchContextBase {
 
 	private String getFilterName() {
 		return getRequest().getParam(Constants.FILTER_NAME);
-	}
-
-	private boolean rejectParameter(String messageKey) {
-		getRequest().setAttribute(Constants.MESSAGE, GemResourceBundleUtil.resourceString(messageKey));
-		return false;
 	}
 
 }

@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.Optional;
 
 import org.iplass.gem.command.Constants;
-import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.query.OrderBy;
 import org.iplass.mtp.entity.query.PreparedQuery;
@@ -123,28 +122,7 @@ public class SearchListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		String filterName = getRequest().getParam(Constants.FILTER_NAME);
-		if (StringUtil.isEmpty(filterName)) {
-			return true;
-		}
-		if (getFilterItem().isEmpty()) {
-			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
-		}
-
-		SearchConditionSection conditionSection = getConditionSection();
-		if (conditionSection == null) {
-			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
-		}
-
-		if (!isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
-			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
-		}
-		return true;
-	}
-
-	private boolean rejectParameter(String messageKey) {
-		getRequest().setAttribute(Constants.MESSAGE, GemResourceBundleUtil.resourceString(messageKey));
-		return false;
+		return checkFilterNameParameter(getFilterItem());
 	}
 
 }

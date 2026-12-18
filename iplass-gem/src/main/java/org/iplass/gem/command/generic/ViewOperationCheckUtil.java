@@ -38,7 +38,6 @@ import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
-import org.iplass.mtp.entity.query.condition.predicate.Equals;
 import org.iplass.mtp.entity.query.condition.predicate.In;
 import org.iplass.mtp.impl.command.RequestContextHolder;
 import org.iplass.mtp.util.StringUtil;
@@ -190,13 +189,6 @@ public final class ViewOperationCheckUtil {
 	}
 
 	private static Condition createSelectedEntityCondition(List<SelectedEntity> selectedEntities, boolean versioned) {
-		if (selectedEntities.size() == 1) {
-			SelectedEntity selectedEntity = selectedEntities.get(0);
-			if (versioned) {
-				return new And(new Equals(Entity.OID, selectedEntity.oid()), new Equals(Entity.VERSION, selectedEntity.version()));
-			}
-			return new Equals(Entity.OID, selectedEntity.oid());
-		}
 		if (versioned) {
 			Object[][] selectedKeys = selectedEntities.stream()
 					.map(selectedEntity -> new Object[] { selectedEntity.oid(), selectedEntity.version() })
