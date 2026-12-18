@@ -124,8 +124,7 @@ public class SearchResultSection extends Section {
 			displayOrder = 206,
 			description = "未選択の場合はサービス設定の値を使用します。<br>" +
 					"<b>FIT_TO_ROW_COUNT :</b> 検索結果の表示件数に応じて高さを調節します。<br>" +
-					"<b>FIT_TO_VIEWPORT :</b> 画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。<br>"
-					+
+					"<b>FIT_TO_VIEWPORT :</b> 画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。<br>" +
 					"※「検索結果TABLEの高さ」が 0 の場合のみ設定可能です。",
 			descriptionKey = "generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey"
 	)

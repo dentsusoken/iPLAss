@@ -1014,20 +1014,14 @@ function adjustResultGridHeight() {
 	$bdiv.scrollTop(scrollTop);
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
-	(function () {
-		let resultGridResizeTimerId = null;
-		$(window).on("resize", function () {
-		//ウィンドウリサイズ時も高さを再調節
-		if (!fitToViewportMode) return;
-		if (resultGridResizeTimerId != null) {
-			clearTimeout(resultGridResizeTimerId);
-		}
-		resultGridResizeTimerId = setTimeout(function () {
-			resultGridResizeTimerId = null;
-			adjustResultGridHeight();
-		}, 200);
-	});
-})();
+let resultGridResizeTimerId = null;
+
+$(window).on("resize", () => {
+	//ウィンドウリサイズ時も高さを再調節
+	if (!fitToViewportMode) return;
+	clearTimeout(resultGridResizeTimerId);
+	resultGridResizeTimerId = setTimeout(adjustResultGridHeight, 200);
+});
 var loadingOff = null;
 loadingOff = function(event, src) {
 	if (src === "pager") {

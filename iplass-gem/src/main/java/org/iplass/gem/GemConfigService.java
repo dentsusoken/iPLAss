@@ -470,7 +470,6 @@ public class GemConfigService implements Service {
 
 	/**
 	 * 検索画面のテーブル高さ自動調節モードを取得します。
-	 * 
 	 * @return テーブル高さ自動調節モード（既定: FIT_TO_ROW_COUNT）
 	 */
 	public AutoHeightAdjustMode getSearchResultAutoHeightAdjustMode() {
