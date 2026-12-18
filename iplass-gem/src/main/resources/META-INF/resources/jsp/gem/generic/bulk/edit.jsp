@@ -343,6 +343,29 @@ ${m:outputToken('FORM_XHTML', true)}
 function onclick_cancel() {
 	$("#modal-dialog-root .modal-close", parent.document).trigger("click");
 }
+function appendSearchCondParamsForSelectedBulkUpdate() {
+	const form = document.getElementById("detailForm");
+	if (!form) return;
+
+	const $form = $(form);
+	$form.find("input[data-search-cond-param='true']").remove();
+	const $selectedType = $form.find(":radio[name='selectAllType']:checked");
+	const isUpdateAll = $selectedType.length > 0
+			? $selectedType.val() === "all"
+			: $form.find(":hidden[name='selectAllType']").val() === "all";
+	const searchCond = $form.find(":hidden[name='searchCond']").val();
+	if (isUpdateAll || !searchCond) return;
+
+	const params = parseSearchCond(searchCond);
+	$('<input />').attr({type:"hidden", name:"__searchCondParamsPresent", value:"true", "data-search-cond-param":"true"}).appendTo($form);
+
+	for (let i = 0; i < params.length; i++) {
+		const param = params[i];
+		if (!param.key) continue;
+		const name = "__searchCondParam_" + encodeURIComponent(param.key);
+		$('<input />').attr({type:"hidden", name:name, value:param.val, "data-search-cond-param":"true"}).appendTo($form);
+	}
+}
 function onclick_bulkupdate(target){
 	if (!validation()) return;
 	if ($("#confirmEditSave").val() == "true" && !confirm("${m:rs('mtp-gem-messages', 'generic.bulk.updateMsg')}")) {
@@ -369,6 +392,12 @@ function validation() {
 	return ret;
 }
 $(function() {
+	const $form = $("#detailForm");
+	$form.on("submit", appendSearchCondParamsForSelectedBulkUpdate);
+	$form.find(":radio[name='selectAllType']").on("change", appendSearchCondParamsForSelectedBulkUpdate);
+	// ネイティブの form.submit() は submit イベントを発火しないため、送信前からパラメータを保持する。
+	appendSearchCondParamsForSelectedBulkUpdate();
+
 	// タイトルの設定
 	$("#modal-title", parent.document).text("<%=displayName%>");<%-- XSS対応-メタの設定のため対応なし(displayName) --%>
 <%

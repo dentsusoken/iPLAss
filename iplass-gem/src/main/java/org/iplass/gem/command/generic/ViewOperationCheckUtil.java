@@ -20,12 +20,19 @@
 
 package org.iplass.gem.command.generic;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
+import org.iplass.mtp.command.RequestContext;
+import org.iplass.mtp.command.RequestContextWrapper;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.query.Query;
@@ -33,17 +40,23 @@ import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.entity.query.condition.predicate.Equals;
 import org.iplass.mtp.entity.query.condition.predicate.In;
+import org.iplass.mtp.impl.command.RequestContextHolder;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * 検索ビューの削除・一括更新・CSVアップロードの操作設定とデフォルト検索条件を扱います。
  */
 public final class ViewOperationCheckUtil {
 
+	private static final Logger logger = LoggerFactory.getLogger(ViewOperationCheckUtil.class);
+	private static final String SEARCH_COND_PARAMS_PRESENT = "__searchCondParamsPresent";
+	private static final String SEARCH_COND_PARAM_PREFIX = "__searchCondParam_";
 	private static final int IN_CLAUSE_BATCH_SIZE = 500;
 
 	private ViewOperationCheckUtil() {
@@ -75,6 +88,13 @@ public final class ViewOperationCheckUtil {
 	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
 			EntityViewManager entityViewManager, String definitionName, SearchFormView searchView, boolean versionedEntity,
 			Collection<? extends Entity> selectedEntities) {
+		return areSelectedEntitiesWithinDefaultCondition(entityManager, entityViewManager, definitionName, searchView,
+				versionedEntity, selectedEntities, RequestContextHolder.getCurrent());
+	}
+
+	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
+			EntityViewManager entityViewManager, String definitionName, SearchFormView searchView, boolean versionedEntity,
+			Collection<? extends Entity> selectedEntities, RequestContext request) {
 		if (searchView == null) {
 			return false;
 		}
@@ -89,7 +109,7 @@ public final class ViewOperationCheckUtil {
 			return true;
 		}
 
-		Condition defaultCondition = getDefaultCondition(entityViewManager, definitionName, conditionSection);
+		Condition defaultCondition = getDefaultCondition(entityViewManager, definitionName, conditionSection, request);
 		if (defaultCondition == null) {
 			return false;
 		}
@@ -111,6 +131,59 @@ public final class ViewOperationCheckUtil {
 		return countMatchingEntities(entityManager, definitionName, currentEntities, false, defaultCondition)
 				+ countMatchingEntities(entityManager, definitionName, versionedEntities, true, defaultCondition) == currentEntities.size()
 						+ versionedEntities.size();
+	}
+
+	private static Condition getDefaultCondition(EntityViewManager entityViewManager, String definitionName,
+			SearchConditionSection section, RequestContext request) {
+		if (request == null || !"true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT))) {
+			return getDefaultCondition(entityViewManager, definitionName, section);
+		}
+
+		Map<String, String[]> searchParams = getSearchConditionParams(request);
+		RequestContextWrapper searchRequest = new RequestContextWrapper(request);
+		List<String> parameterNames = new ArrayList<>();
+		for (Iterator<String> names = searchRequest.getParamNames(); names.hasNext();) {
+			parameterNames.add(names.next());
+		}
+		for (String parameterName : parameterNames) {
+			searchRequest.setParams(parameterName, null);
+		}
+		searchParams.forEach(searchRequest::setParams);
+
+		RequestContext currentRequest = RequestContextHolder.getCurrent();
+		try {
+			RequestContextHolder.setCurrent(searchRequest);
+			return getDefaultCondition(entityViewManager, definitionName, section);
+		} finally {
+			RequestContextHolder.setCurrent(currentRequest);
+		}
+	}
+
+	private static Map<String, String[]> getSearchConditionParams(RequestContext request) {
+		Map<String, String[]> searchParams = new LinkedHashMap<>();
+		for (Iterator<String> names = request.getParamNames(); names.hasNext();) {
+			String parameterName = names.next();
+			if (!parameterName.startsWith(SEARCH_COND_PARAM_PREFIX)) {
+				continue;
+			}
+
+			String searchParamName;
+			try {
+				searchParamName = URLDecoder.decode(parameterName.substring(SEARCH_COND_PARAM_PREFIX.length()), StandardCharsets.UTF_8);
+			} catch (IllegalArgumentException e) {
+				logger.debug("Skip malformed search condition parameter name: {}", parameterName, e);
+				continue;
+			}
+			if (searchParamName.isEmpty()) {
+				continue;
+			}
+
+			String[] values = request.getParams(parameterName);
+			if (values != null) {
+				searchParams.put(searchParamName, values);
+			}
+		}
+		return searchParams;
 	}
 
 	private static long countMatchingEntities(EntityManager entityManager, String definitionName, Set<SelectedEntity> selectedEntities,

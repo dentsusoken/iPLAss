@@ -142,7 +142,7 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 			if (!isSearchCondUpdate) {
 				setSelectedData(data, entities, context);
 				if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), searchView,
-						context.isVersioned(), entities)) {
+						context.isVersioned(), entities, request)) {
 					throw new ApplicationException(
 							resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
 				}

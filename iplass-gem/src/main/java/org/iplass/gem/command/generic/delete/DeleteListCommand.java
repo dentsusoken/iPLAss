@@ -108,7 +108,7 @@ public final class DeleteListCommand extends DeleteCommandBase {
 		String retKey = Constants.CMD_EXEC_SUCCESS;
 		try {
 			if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
-					context.isVersioned(), entities)) {
+					context.isVersioned(), entities, request)) {
 				request.setAttribute(Constants.MESSAGE,
 						resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
 				return Constants.CMD_EXEC_ERROR;

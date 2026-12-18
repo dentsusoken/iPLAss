@@ -450,24 +450,39 @@ function searchNameList(webapi, defName, viewName, filterName, offset, func, err
 }
 
 function deleteList(webapi, oid, viewName, allVersion, _t, func) {
-	var first = true;
-	var params = "{";
-	params += "\"defName\":\"" + $(":hidden[name='defName']").val() + "\"";
-	params += ",\"_t\":\"" + _t + "\"";
-	params += ",\"oid\":[";
-	$(oid).each(function() {
-		if (first) {
-			first = false;
-		} else {
-			params += ",";
+	const params = Object.create(null);
+	params.defName = $(":hidden[name='defName']").val();
+	params._t = _t;
+	params.oid = oid;
+	params.allVersion = allVersion;
+	params.viewName = viewName;
+
+	const searchCond = $(":hidden[name='searchCond']").val() || "";
+	if (searchCond) {
+		params.__searchCondParamsPresent = "true";
+		const searchParams = parseSearchCond(searchCond);
+		for (let i = 0; i < searchParams.length; i++) {
+			const searchParam = searchParams[i];
+			if (!searchParam.key) continue;
+			const name = "__searchCondParam_" + encodeURIComponent(searchParam.key);
+
+			if (Object.prototype.hasOwnProperty.call(params, name)) {
+				if (!Array.isArray(params[name])) params[name] = [params[name]];
+				params[name].push(searchParam.val);
+			} else {
+				params[name] = searchParam.val;
+			}
 		}
-		params += "\"" + this + "\"";
+	}
+
+	const jsonParams = Object.keys(params).map(function(name) {
+		const value = params[name];
+		const jsonValue = Array.isArray(value)
+				? "[" + value.map(function(item) { return "\"" + escapeJsonParamValue(item) + "\""; }).join(",") + "]"
+				: "\"" + escapeJsonParamValue(value) + "\"";
+		return "\"" + escapeJsonParamValue(name) + "\":" + jsonValue;
 	});
-	params += "]";
-	params += ",\"allVersion\":\"" + allVersion + "\"";
-	params += ",\"viewName\":\"" + viewName + "\"";
-	params += "}";
-	postAsync(webapi, params, function(results) {
+	postAsync(webapi, "{" + jsonParams.join(",") + "}", function(results) {
 		var message = results.message;
 		if (func && $.isFunction(func)) func.call(this, message);
 	});
