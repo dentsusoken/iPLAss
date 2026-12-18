@@ -47,6 +47,7 @@ import com.google.gwt.core.client.EntryPoint;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.GWT.UncaughtExceptionHandler;
 import com.google.gwt.core.client.JavaScriptException;
+import com.google.gwt.user.client.Window;
 import com.google.gwt.user.client.rpc.AsyncCallback;
 import com.google.gwt.user.client.rpc.RpcTokenException;
 import com.google.gwt.user.client.rpc.ServiceDefTarget;
@@ -228,6 +229,10 @@ public class AdminConsole implements EntryPoint {
 
 		@Override
 		public void onFailure(Throwable caught) {
+			if (caught instanceof UnauthenticatedException) {
+				Window.Location.reload();
+				return;
+			}
 			if (caught instanceof TenantNotFoundException) {
 				throw (TenantNotFoundException) caught;
 			}
