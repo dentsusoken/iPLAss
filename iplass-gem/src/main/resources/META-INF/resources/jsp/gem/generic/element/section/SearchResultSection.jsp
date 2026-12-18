@@ -221,6 +221,7 @@
 <script type="text/javascript">
 var $pager = null;
 var grid = null;
+const fitToViewportMode = <%=fitToViewport%>;
 // カラム固定の制御オブジェクト(frozenColumns.js)。一般検索画面(SEARCHRESULT)かつ Section がカラム固定を許可している場合のみ設定する
 let frozenColumns = null;
 var isloaded = false;
@@ -909,7 +910,7 @@ function setData(list, count) {
 
 	// 高さ自動調節(画面fit)時は、初回計算後にページ全体のレイアウト確定(コンテンツ領域の
 	// 画面高調整がボタン区等へ波及する)ことで下方要素の高さが変わり得るため、遅延して再計算する
-	if (<%= fitToViewport %>) {
+	if (fitToViewportMode) {
 		setTimeout(adjustResultGridHeight, 300);
 	}
 }
@@ -963,7 +964,6 @@ var setRowHighlight = function (rowIndex) {
 	$rows.eq(rowIndex).addClass("ui-state-highlight");
 }
 function adjustResultGridHeight() {
-	const fitToViewportMode = <%=fitToViewport%>;
 	const RESULT_GRID_MIN_HEIGHT = 80;
 	if (!fitToViewportMode) return;
 	if ($("div.result-data").css("display") == "none") return;
@@ -1015,7 +1015,6 @@ function adjustResultGridHeight() {
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
 	(function () {
-		const fitToViewportMode = <%=fitToViewport%>;
 		let resultGridResizeTimerId = null;
 		$(window).on("resize", function () {
 		//ウィンドウリサイズ時も高さを再調節

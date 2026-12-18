@@ -66,7 +66,7 @@ public class MetaSearchResultSection extends MetaSection {
 	/** 表示TABLEの高さ */
 	private int dispHeight;
 
-	/** 検索結果TABLEの高さ自動調節モード（nullの場合はサービス設定を使用） */
+	/** 検索結果TABLEの高さ自動調節 */
 	private AutoHeightAdjustMode autoHeightAdjustMode;
 
 	/** 検索結果をまとめる設定 */
@@ -180,18 +180,16 @@ public class MetaSearchResultSection extends MetaSection {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを取得します。
-	 *
-	 * @return 高さ自動調節モード（未設定の場合はサービス設定を使用）
+	 * テーブル高さの自動調節モードを取得します。
+	 * @return テーブル高さの自動調節モード（未設定の場合 null）
 	 */
 	public AutoHeightAdjustMode getAutoHeightAdjustMode() {
 		return autoHeightAdjustMode;
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを設定します。
-	 *
-	 * @param autoHeightAdjustMode 高さ自動調節モード（nullの場合はサービス設定を使用）
+	 * テーブル高さの自動調節モードを設定します。
+	 * @param autoHeightAdjustMode 検索結果TABLEの高さ自動調節
 	 */
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;

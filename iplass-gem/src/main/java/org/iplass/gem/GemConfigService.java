@@ -102,7 +102,7 @@ public class GemConfigService implements Service {
 	/** 検索画面で表示する検索結果の件数*/
 	private int searchResultDispRowCount;
 
-	/** 検索画面で表示する検索結果TABLEの高さ自動調節モード */
+	/** 検索画面のテーブル高さ自動調節モード */
 	private AutoHeightAdjustMode searchResultAutoHeightAdjustMode;
 
 	/** 詳細検索における検索項目の上限数 */
@@ -471,7 +471,7 @@ public class GemConfigService implements Service {
 	/**
 	 * 検索画面のテーブル高さ自動調節モードを取得します。
 	 * 
-	 * @return テーブル高さ自動調節モード（既定値: FIT_TO_ROW_COUNT）
+	 * @return テーブル高さ自動調節モード（既定: FIT_TO_ROW_COUNT）
 	 */
 	public AutoHeightAdjustMode getSearchResultAutoHeightAdjustMode() {
 		return searchResultAutoHeightAdjustMode;

@@ -63,14 +63,14 @@ public class SearchResultSection extends Section {
 		WHEN_SEARCH
 	}
 
-	/** 検索結果TABLEの高さ自動調節モード */
+	/** 検索結果TABLEの高さ自動調節 */
 	@XmlType(namespace = "http://mtp.iplass.org/xml/definition/view/generic")
 	public enum AutoHeightAdjustMode {
 
-		/** 検索結果の表示件数に応じて高さを調節 */
+		/** 検索結果の表示件数に応じて調節（既定・既存挙動） */
 		FIT_TO_ROW_COUNT,
 
-		/** 画面内に表示できる高さを上限として調節 */
+		/** 画面内にテーブル全体が表示されるよう調節 */
 		FIT_TO_VIEWPORT
 	}
 
@@ -115,7 +115,7 @@ public class SearchResultSection extends Section {
 	)
 	private int dispHeight;
 
-	/** 高さ自動調節モード（nullの場合はサービス設定に従う） */
+	/** テーブル高さの自動調節モード（「検索結果TABLEの高さ」が 0 の場合のみ有効） */
 	@MetaFieldInfo(
 			displayName = "検索結果TABLEの高さ自動調節",
 			displayNameKey = "generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey",
@@ -490,16 +490,16 @@ public class SearchResultSection extends Section {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを取得します。
-	 * @return 高さ自動調節モード（未設定の場合はサービス設定を使用）
+	 * テーブル高さの自動調節モードを取得します。
+	 * @return テーブル高さの自動調節モード（未設定の場合 null）
 	 */
 	public AutoHeightAdjustMode getAutoHeightAdjustMode() {
 		return autoHeightAdjustMode;
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを設定します。
-	 * @param autoHeightAdjustMode 高さ自動調節モード（nullの場合はサービス設定を使用）
+	 * テーブル高さの自動調節モードを設定します。
+	 * @param autoHeightAdjustMode 検索結果TABLEの高さ自動調節
 	 */
 	public void setAutoHeightAdjustMode(AutoHeightAdjustMode autoHeightAdjustMode) {
 		this.autoHeightAdjustMode = autoHeightAdjustMode;
