@@ -430,6 +430,8 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 	function search() {
 
+		$errorMessage.empty().hide();
+
 		var searchAsync = "<%=searchAsync%>" == "true" ? true : false;
 
 		var entityListLink = $("#topview-parts-id_${partsCnt} ").find('.link-list-01.entity-list');
@@ -454,7 +456,6 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 		var sortKey = $table.attr("data-sortKey");
 		var sortType = $table.attr("data-sortType");
 		searchEntityList("<%=SearchListCommand.WEBAPI_NAME%>", "${m:escJs(MetaEntityListParts_entityListParts.defName)}", "${m:escJs(MetaEntityListParts_entityListParts.viewName)}", "${m:escJs(MetaEntityListParts_entityListParts.filterName)}", offset, sortKey, sortType, "<%=searchAsync%>", function(list) {
-			$errorMessage.empty().hide();
 			$pager.setPage(offset, list.length, null);
 			// listのサイズを表示件数設定に従い補正
 			if (list.length > limit) {
