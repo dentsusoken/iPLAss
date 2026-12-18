@@ -2216,7 +2216,6 @@ const UNRESIZABLE_CLASS = "unresizable";
 
 			var $linkList = $(options.linkList, $this);
 			var $all = $(options.all, $this);
-			const $listPaging = $(".list-paging", $this);
 
 			//ページング
 			var $pager = $(".result-nav", $this).pager({
@@ -2260,7 +2259,6 @@ const UNRESIZABLE_CLASS = "unresizable";
 
 			function clearError() {
 				$linkList.empty();
-				$listPaging.show();
 			}
 
 			search();
