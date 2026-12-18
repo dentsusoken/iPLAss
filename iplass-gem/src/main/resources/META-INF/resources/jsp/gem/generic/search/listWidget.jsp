@@ -76,7 +76,7 @@
 ${MetaEntityListParts_entityListParts.iconTag}
 <p class="title">${m:esc(MetaEntityListParts_title)}</p>
 <div class="widget-contents" style="<%=styleAttr%>">
-<ul class="list-entity-name" data-webapiName="<%=SearchNameListCommand.WEBAPI_NAME%>" data-viewAction="<c:out value="<%=viewAction%>" />" aria-live="polite">
+<ul class="list-entity-name" data-webapiName="<%=SearchNameListCommand.WEBAPI_NAME%>" data-viewAction="<c:out value="<%=viewAction%>" />">
 </ul>
 </div><!--todo-block-->
 </div><!--lyt-shortcut-01-->
