@@ -87,23 +87,10 @@ public final class ViewOperationCheckUtil {
 
 	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
 			EntityViewManager entityViewManager, String definitionName, SearchFormView searchView, boolean versionedEntity,
-			Collection<? extends Entity> selectedEntities) {
-		return areSelectedEntitiesWithinDefaultCondition(entityManager, entityViewManager, definitionName, searchView,
-				versionedEntity, selectedEntities, RequestContextHolder.getCurrent());
-	}
-
-	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
-			EntityViewManager entityViewManager, String definitionName, SearchFormView searchView, boolean versionedEntity,
 			Collection<? extends Entity> selectedEntities, RequestContext request) {
-		if (searchView == null) {
-			return false;
-		}
 		SearchConditionSection conditionSection = searchView.getCondSection();
 		if (conditionSection == null || StringUtil.isBlank(conditionSection.getDefaultCondition())) {
 			return true;
-		}
-		if (selectedEntities == null) {
-			return false;
 		}
 		if (selectedEntities.isEmpty()) {
 			return true;
@@ -135,7 +122,7 @@ public final class ViewOperationCheckUtil {
 
 	private static Condition getDefaultCondition(EntityViewManager entityViewManager, String definitionName,
 			SearchConditionSection section, RequestContext request) {
-		if (request == null || !"true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT))) {
+		if (!"true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT))) {
 			return getDefaultCondition(entityViewManager, definitionName, section);
 		}
 
@@ -178,10 +165,7 @@ public final class ViewOperationCheckUtil {
 				continue;
 			}
 
-			String[] values = request.getParams(parameterName);
-			if (values != null) {
-				searchParams.put(searchParamName, values);
-			}
+			searchParams.put(searchParamName, request.getParams(parameterName));
 		}
 		return searchParams;
 	}

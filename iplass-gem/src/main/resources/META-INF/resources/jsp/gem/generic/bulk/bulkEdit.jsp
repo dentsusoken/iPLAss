@@ -483,12 +483,11 @@ function onclick_cancel() {
 	$("#modal-dialog-root .modal-close", parent.document).trigger("click");
 }
 function appendSearchCondParamsForSelectedBulkUpdate() {
-	const form = document.getElementById("detailForm");
 	const searchCond = $(":hidden[name='searchCond']").val();
-	if (!form || !searchCond) return;
+	if (!searchCond) return;
 
 	const params = parseSearchCond(searchCond);
-	const $form = $(form);
+	const $form = $("#detailForm");
 	$form.find("input[data-search-cond-param='true']").remove();
 	$('<input />').attr({type:"hidden", name:"__searchCondParamsPresent", value:"true", "data-search-cond-param":"true"}).appendTo($form);
 
