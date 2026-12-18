@@ -150,7 +150,6 @@ $(window).on('beforeunload', function(){
 });
 
 function getWebApiErrorInfo(error) {
-	const defaultMessage = scriptContext.gem.locale.error.errOccurred;
 	let response = error;
 	if (error && typeof error.responseText === "string") {
 		try {
@@ -171,7 +170,7 @@ function getWebApiErrorInfo(error) {
 	const message = response != null && typeof response.status === "string"
 			&& response.message != null && response.message !== ""
 		? response.message
-		: defaultMessage;
+		: scriptContext.gem.locale.error.errOccurred;
 	return { message: message, isPermissionError: false, isMaintenanceError: false };
 }
 
