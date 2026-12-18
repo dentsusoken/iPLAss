@@ -111,7 +111,7 @@ public final class ViewOperationCheckUtil {
 
 		Condition defaultCondition = getDefaultCondition(entityViewManager, definitionName, conditionSection, request);
 		if (defaultCondition == null) {
-			return false;
+			return true;
 		}
 
 		Set<SelectedEntity> currentEntities = new LinkedHashSet<>();
