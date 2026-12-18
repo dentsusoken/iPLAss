@@ -39,6 +39,7 @@
 <%@ page import="org.iplass.mtp.view.generic.editor.ReferencePropertyEditor"%>
 <%@ page import="org.iplass.mtp.view.generic.element.property.PropertyColumn"%>
 <%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection"%>
+<%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection.AutoHeightAdjustMode" %>
 <%@ page import="org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint"%>
 <%@ page import="org.iplass.mtp.view.generic.element.Element"%>
 <%@ page import="org.iplass.mtp.view.generic.element.VirtualPropertyItem"%>
@@ -157,11 +158,9 @@
 	//Limit件数
 	int limit = ViewUtil.getSearchLimit(section);
 
-	//検索結果TABLEの高さ自動調節(section未設定時はServiceConfig既定値)
-	SearchResultSection.AutoHeightAdjustMode autoHeightAdjustMode = ViewUtil.getAutoHeightAdjustMode(section);
-	//高さ自動調節(画面fit)は「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
+	//画面内スクロールは「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
 	boolean fitToViewport = section.getDispHeight() == 0
-			&& autoHeightAdjustMode == SearchResultSection.AutoHeightAdjustMode.FIT_TO_VIEWPORT
+			&& ViewUtil.getAutoHeightAdjustMode(section) == AutoHeightAdjustMode.FIT_TO_VIEWPORT
 			&& OutputType.SEARCHRESULT == type;
 
 	// カラム固定の永続化キー接頭辞(tenant/user 単位で分離)
@@ -222,6 +221,7 @@
 <script type="text/javascript">
 var $pager = null;
 var grid = null;
+const fitToViewportMode = <%=fitToViewport%>;
 // カラム固定の制御オブジェクト(frozenColumns.js)。一般検索画面(SEARCHRESULT)かつ Section がカラム固定を許可している場合のみ設定する
 let frozenColumns = null;
 var isloaded = false;
@@ -963,29 +963,31 @@ var setRowHighlight = function (rowIndex) {
 	if (rowIndex >= $rows.length) return;
 	$rows.eq(rowIndex).addClass("ui-state-highlight");
 }
-var fitToViewportMode = <%=fitToViewport%>;
-var RESULT_GRID_MIN_HEIGHT = 80;
 function adjustResultGridHeight() {
+	const RESULT_GRID_MIN_HEIGHT = 80;
 	if (!fitToViewportMode) return;
 	if ($("div.result-data").css("display") == "none") return;
-	var $gbox = $("#gbox_searchResult");
+	const $gbox = $("#gbox_searchResult");
 	if ($gbox.length == 0) return;
+	const $bdiv = $(grid[0].grid.bDiv);
+	// 行の高さに、横スクロールバーと枠線の高さを加える
+	const contentHeight = grid[0].offsetHeight + ($bdiv[0].offsetHeight - $bdiv[0].clientHeight);
 
-	var gridTop = $gbox.offset().top;
-	var $win = $(window);
-	var viewportBottom = $win.scrollTop() + $win.height();
+	const gridTop = $gbox.offset().top;
+	const $win = $(window);
+	const viewportBottom = $win.scrollTop() + $win.height();
 
 	//テーブル下端以降の可視要素(ページング・削除/一括更新ボタン区等)の高さを算出
-	var belowHeight = 0;
+	let belowHeight = 0;
 	$gbox.nextAll().each(function() {
-		var $elem = $(this);
+		const $elem = $(this);
 		if ($elem.css("display") != "none" && $elem.css("visibility") != "hidden") {
-			var h = $elem.outerHeight(true);
+			let h = $elem.outerHeight(true);
 			if ($elem.hasClass("result-btns")) {
 				// ボタン区はページレイアウト(コンテンツ領域の画面高調整)の引き伸ばしにより
 				// 実際の内容以上の高さで測定される実測がある(内容はボタンのみ)。
 				// そのため内容(ボタン)の実高と上下 margin のみを計上し、テーブル高の不当な圧縮を防ぐ
-				var btnH = 0;
+				let btnH = 0;
 				$elem.children(":visible").each(function() {
 					btnH += $(this).outerHeight(true);
 				});
@@ -996,30 +998,28 @@ function adjustResultGridHeight() {
 	});
 
 	//gbox全体に割当て可能な高さ
-	var gboxHeight = Math.floor(viewportBottom - gridTop - belowHeight);
-	var $bdiv = $(grid[0].grid.bDiv);
-	var outsideBodyHeight = $gbox.outerHeight(true) - $bdiv.outerHeight(true);
-	if (outsideBodyHeight < 0) outsideBodyHeight = 0;
+	const gboxHeight = Math.floor(viewportBottom - gridTop - belowHeight);
+	const outsideBodyHeight = Math.max(0, $gbox.outerHeight(true) - $bdiv.outerHeight(true));
 
-	var height = gboxHeight - outsideBodyHeight;
-	if (height < RESULT_GRID_MIN_HEIGHT) height = RESULT_GRID_MIN_HEIGHT;
-
+	const availableBodyHeight = gboxHeight - outsideBodyHeight;
+	// 件数が少ない場合は自然な内容高を維持し、viewportに引き伸ばしません。
+	// 内容がviewportを超える場合のみ内部スクロールを有効にします。
+	const height = contentHeight > availableBodyHeight
+			? Math.min(contentHeight, Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT))
+			: "auto";
+	if (grid.jqGrid("getGridParam", "height") === height) return;
 	grid.jqGrid("setGridHeight", height);
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
-	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
+	grid.jqGrid("setGridWidth", $gbox.width(), false);
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
-var resultGridResizeTimerId = null;
-$(window).on("resize", function() {
+let resultGridResizeTimerId = null;
+
+$(window).on("resize", () => {
 	//ウィンドウリサイズ時も高さを再調節
 	if (!fitToViewportMode) return;
-	if (resultGridResizeTimerId != null) {
-		clearTimeout(resultGridResizeTimerId);
-	}
-	resultGridResizeTimerId = setTimeout(function() {
-		resultGridResizeTimerId = null;
-		adjustResultGridHeight();
-	}, 200);
+	clearTimeout(resultGridResizeTimerId);
+	resultGridResizeTimerId = setTimeout(adjustResultGridHeight, 200);
 });
 var loadingOff = null;
 loadingOff = function(event, src) {

@@ -122,9 +122,9 @@ public class SearchResultSection extends Section {
 			inputType = InputType.ENUM,
 			enumClass = AutoHeightAdjustMode.class,
 			displayOrder = 206,
-			description = "「検索結果TABLEの高さ」が 0 の場合の、テーブル高さの自動調整方法を設定します。<br>" +
-					"<b>FIT_TO_ROW_COUNT :</b> 検索結果の表示件数に応じて調節します。(既定)<br>" +
-					"<b>FIT_TO_VIEWPORT :</b> テーブル全体が画面内に表示されるよう調節します。<br>" +
+			description = "未選択の場合はサービス設定の値を使用します。<br>" +
+					"<b>FIT_TO_ROW_COUNT :</b> 検索結果の表示件数に応じて高さを調節します。<br>" +
+					"<b>FIT_TO_VIEWPORT :</b> 画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。<br>" +
 					"※「検索結果TABLEの高さ」が 0 の場合のみ設定可能です。",
 			descriptionKey = "generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey"
 	)
