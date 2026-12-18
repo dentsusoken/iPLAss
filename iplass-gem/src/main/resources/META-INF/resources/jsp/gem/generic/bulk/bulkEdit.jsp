@@ -513,6 +513,11 @@ function onclick_bulkupdate(target){
 		return;
 	}
 	$(target).prop("disabled", true);
+	const $selectedType = $(":radio[name='selectAllType']:checked");
+	const isUpdateAll = $selectedType.length > 0
+			? $selectedType.val() === "all"
+			: $(":hidden[name='selectAllType']").val() === "all";
+	if (!isUpdateAll) appendSearchCondParams($("#detailForm"), $(":hidden[name='searchCond']").val());
 	$("#detailForm").submit();
 }
 function onDialogClose() {

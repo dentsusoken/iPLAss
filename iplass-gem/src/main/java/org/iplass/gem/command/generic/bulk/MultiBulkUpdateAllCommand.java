@@ -26,6 +26,7 @@ import java.util.stream.IntStream;
 
 import org.iplass.gem.GemConfigService;
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.DetailSearchCommand;
 import org.iplass.gem.command.generic.search.FixedSearchCommand;
 import org.iplass.gem.command.generic.search.NormalSearchCommand;
@@ -121,18 +122,22 @@ public class MultiBulkUpdateAllCommand extends MultiBulkCommandBase {
 
 		String ret = Constants.CMD_EXEC_SUCCESS;
 		if (command != null) {
-			command.setSearchBulk(request, true);
-			ret = command.execute(request);
-			if (!Constants.CMD_EXEC_SUCCESS.equals(ret))
-				return ret;
-
 			// トランザクションタイプを取得します
 			EntityDefinition ed = context.getEntityDefinition();
 			EntityView view = evm.get(ed.getName());
 			String viewName = request.getParam(Constants.VIEW_NAME);
 			SearchFormView form = FormViewUtil.getSearchFormView(ed, view, viewName);
+			if (!ViewOperationCheckUtil.isBulkUpdateEnabled(form)) {
+				request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
+				return Constants.CMD_EXEC_ERROR_VIEW;
+			}
 			BulkUpdateAllCommandTransactionType transactionType = form.getResultSection()
 					.getBulkUpdateAllCommandTransactionType();
+
+			command.setSearchBulk(request, true);
+			ret = command.execute(request);
+			if (!Constants.CMD_EXEC_SUCCESS.equals(ret))
+				return ret;
 
 			try {
 				@SuppressWarnings("unchecked")

@@ -126,7 +126,7 @@
 	if (gridHeight == null || gridHeight < 0) {
 		gridHeight = 160;
 	}
-	
+
 	// searchAsync
 	boolean searchAsync = parts.isSearchAsync();
 
@@ -146,7 +146,7 @@
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		cellStyle = cellStyle + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>
@@ -163,6 +163,9 @@ ${m:esc(MetaEntityListParts_title)}
 </form>
 <script type="text/javascript">
 $(function() {
+	var $errorMessage = $("<span />").addClass("error").attr("role", "alert").hide();
+	$("#form_<%=id%>").after($errorMessage);
+
 	var cellAttrFunc = function (rowId, val, rowObject, colModel, rdata) {
 <%
 	if (section.isGroupingData()) {
@@ -427,6 +430,8 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 	function search() {
 
+		$errorMessage.empty().hide();
+
 		var searchAsync = "<%=searchAsync%>" == "true" ? true : false;
 
 		var entityListLink = $("#topview-parts-id_${partsCnt} ").find('.link-list-01.entity-list');
@@ -443,7 +448,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			loading.removeClass("ui-state-active");
 			loading.removeClass("ui-state-default");
 			loading.show();
-			
+
 			//　読み込み中はボタン行を非表示にする
 			entityListLink.hide();
 		}
@@ -536,6 +541,15 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			if (frozenColumns != null) {
 				frozenColumns.refresh();
 			}
+		}, function(error) {
+			grid.clearGridData(true);
+			$pager.setPage(offset, 0, null);
+			$("#topview-parts-id_${partsCnt}").show();
+			if (searchAsync) {
+				$("#load_searchResult_<%=id%>").hide();
+				entityListLink.show();
+			}
+			$errorMessage.text(getWebApiErrorInfo(error).message).show();
 		});
 	}
 });

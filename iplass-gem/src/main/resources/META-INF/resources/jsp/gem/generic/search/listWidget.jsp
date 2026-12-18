@@ -60,13 +60,13 @@
 
 	String prevLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.previous");
 	String nextLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.next");
-	
+
 	//スタイルシートのクラス名
 	String style = "entity-list-widget topview-widget";
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		style = style + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>

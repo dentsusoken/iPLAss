@@ -32,6 +32,14 @@
 		left: 20px;
 	}
 }
+.lyt-shortcut-01 .list-entity-name li.widget-error-message {
+	border-top: 0;
+	background: none;
+	color: #f00;
+	text-align: center;
+	padding: 10px 5px;
+	overflow-wrap: anywhere;
+}
 .entity-list-widget {
 	.list-paging {
 		padding-left: 20px;

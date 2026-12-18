@@ -30,6 +30,7 @@ scriptContext.gem.locale.common.dateFormatErrorMsg = "{0}は日付を正しく�
 scriptContext.gem.locale.common.timeFormatErrorMsg = "{0}は時間を正しく入力してください。({1})";
 scriptContext.gem.locale.common.timestampFormatErrorMsg = "{0}は日付もしくは時間を正しく入力してください。({1})";
 scriptContext.gem.locale.common.maxOfDetailSearchItemsWarningMsg = "検索条件の上限数に達したので、これ以上は追加できません。";
+scriptContext.gem.locale.common.fixedSearchFilterRequiredMsg = "定型検索の条件を選択してください。";
 
 scriptContext.gem.locale.apendCategory("binary");
 scriptContext.gem.locale.binary.deleteLink = "削除";
@@ -64,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "元に戻す";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "エラーが発生しました";
 scriptContext.gem.locale.error.permissionErrOccurred = "未ログイン（セッションのタイムアウト）、もしくは権限がありません";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "当サイトはシステムメンテナンスのため、一時的にサービスを提供することができません。\nしばらく時間をおいてから再度アクセスして下さい。 ";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "件";

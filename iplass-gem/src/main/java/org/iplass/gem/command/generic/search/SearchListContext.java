@@ -51,10 +51,11 @@ public class SearchListContext extends SearchContextBase {
 	}
 
 	private Optional<EntityFilterItem> getFilterItem() {
-		if (filter == null) {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (filter == null || StringUtil.isEmpty(filterName)) {
 			return Optional.empty();
 		}
-		return Optional.ofNullable(filter.getItem(getRequest().getParam(Constants.FILTER_NAME)));
+		return Optional.ofNullable(filter.getItem(filterName));
 	}
 
 	@Override
@@ -121,8 +122,7 @@ public class SearchListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		// 条件は固定なのでチェックしない
-		return true;
+		return checkFilterNameParameter(getFilterItem());
 	}
 
 }

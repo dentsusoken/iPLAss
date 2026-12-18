@@ -43,7 +43,7 @@ import org.iplass.mtp.webapi.definition.RequestType;
 		accepts = RequestType.REST_JSON,
 		methods = MethodType.POST,
 		restJson = @RestJson(parameterName = "param"),
-		results = { SearchNameListCommand.RESULT_PARAM_LIST },
+		results = { SearchNameListCommand.RESULT_PARAM_LIST, Constants.MESSAGE },
 		checkXRequestedWithHeader = true
 )
 @Template(name = "gem/generic/search/listWidget", displayName = "検索結果ウィジェット", path = "/jsp/gem/generic/search/listWidget.jsp")
@@ -75,6 +75,9 @@ public final class SearchNameListCommand extends SearchListPartsCommandBase {
 		context.setEntityDefinition(edm.get(context.getDefName()));
 		context.setEntityView(evm.get(context.getDefName()));
 		context.setFilter(efm.get(context.getDefName()));
+		if (!context.checkParameter()) {
+			return Constants.CMD_EXEC_ERROR_PARAMETER;
+		}
 
 		Query query = toQuery(context);
 		query.setOrderBy(context.getOrderBy());

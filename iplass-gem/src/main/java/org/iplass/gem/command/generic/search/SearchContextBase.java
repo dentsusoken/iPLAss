@@ -36,6 +36,7 @@ import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.ViewUtil;
 import org.iplass.gem.command.common.SearchResultData;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.handler.CheckPermissionLimitConditionOfEditLinkHandler;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEvent;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEventHandler;
@@ -91,6 +92,7 @@ import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.editor.UserPropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
+import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint;
@@ -438,6 +440,34 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	}
 
 	/**
+	 * リクエストのフィルタ名が、フィルタ定義とビューのフィルタ設定で許可されているかチェックします。
+	 * フィルタ名が未指定の場合はチェックしません。
+	 */
+	protected final boolean checkFilterNameParameter(Optional<EntityFilterItem> filterItem) {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (StringUtil.isEmpty(filterName)) {
+			return true;
+		}
+		SearchConditionSection conditionSection = getConditionSection();
+		if (filterItem.isEmpty() || conditionSection == null
+				|| !isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
+		}
+		return true;
+	}
+
+	protected final boolean rejectParameter(String messageKey) {
+		getRequest().setAttribute(Constants.MESSAGE, resourceString(messageKey));
+		return false;
+	}
+
+	protected final boolean isFilterNameAllowedByConditionSection(String filterName, SearchConditionSection conditionSection) {
+		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
+		return filterSettings.isEmpty() || filterSettings.stream()
+				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
+	}
+
+	/**
 	 * 検索条件プロパティを取得します。
 	 * @return
 	 */
@@ -598,12 +628,7 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	}
 
 	protected Condition getDefaultCondition() {
-		SearchConditionSection section = getConditionSection();
-		if (section == null || StringUtil.isEmpty(section.getDefaultCondition())) {
-			return null;
-		}
-
-		return evm.getSearchConditionSectionDefaultCondition(getDefName(), section);
+		return ViewOperationCheckUtil.getDefaultCondition(evm, getDefName(), getConditionSection());
 	}
 
 	protected String getViewName() {

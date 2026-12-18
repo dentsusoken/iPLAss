@@ -34,6 +34,7 @@ import org.iplass.mtp.entity.query.SortSpec.SortType;
 import org.iplass.mtp.entity.query.Where;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
+import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
@@ -47,10 +48,11 @@ public class SearchNameListContext extends SearchContextBase {
 	}
 
 	private Optional<EntityFilterItem> getFilterItem() {
-		if (filter == null) {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (filter == null || StringUtil.isEmpty(filterName)) {
 			return Optional.empty();
 		}
-		return Optional.ofNullable(filter.getItem(getRequest().getParam(Constants.FILTER_NAME)));
+		return Optional.ofNullable(filter.getItem(filterName));
 	}
 
 	@Override
@@ -103,8 +105,7 @@ public class SearchNameListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		// 条件は固定なのでチェックしない
-		return true;
+		return checkFilterNameParameter(getFilterItem());
 	}
 
 	@Override
