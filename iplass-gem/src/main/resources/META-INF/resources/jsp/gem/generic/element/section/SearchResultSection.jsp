@@ -1007,7 +1007,7 @@ function adjustResultGridHeight() {
 	// 件数が少ない場合は自然な内容高を維持し、viewportに引き伸ばしません。
 	// 内容がviewportを超える場合のみ内部スクロールを有効にします。
 	if (contentHeight > availableBodyHeight) {
-		grid.jqGrid("setGridHeight", Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT));
+		grid.jqGrid("setGridHeight", Math.min(contentHeight, Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT)));
 	}
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
