@@ -475,14 +475,7 @@ function deleteList(webapi, oid, viewName, allVersion, _t, func) {
 		}
 	}
 
-	const jsonParams = Object.keys(params).map(function(name) {
-		const value = params[name];
-		const jsonValue = Array.isArray(value)
-				? "[" + value.map(function(item) { return "\"" + escapeJsonParamValue(item) + "\""; }).join(",") + "]"
-				: "\"" + escapeJsonParamValue(value) + "\"";
-		return "\"" + escapeJsonParamValue(name) + "\":" + jsonValue;
-	});
-	postAsync(webapi, "{" + jsonParams.join(",") + "}", function(results) {
+	postAsync(webapi, JSON.stringify(params), function(results) {
 		var message = results.message;
 		if (func && $.isFunction(func)) func.call(this, message);
 	});
