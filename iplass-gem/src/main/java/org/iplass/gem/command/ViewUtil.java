@@ -419,11 +419,11 @@ public class ViewUtil {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを返します。
-	 * SearchResultSection で未設定の場合は GemConfigService の設定値を返します。
+	 * テーブル高さの自動調節モードを返します。
+	 * SearchResultSection で未設定の場合は GemConfigService の既定値を返します。
 	 *
 	 * @param resultSection SearchResultSection
-	 * @return 高さ自動調節モード
+	 * @return テーブル高さの自動調節モード
 	 */
 	public static AutoHeightAdjustMode getAutoHeightAdjustMode(SearchResultSection resultSection) {
 		if (resultSection.getAutoHeightAdjustMode() != null) {

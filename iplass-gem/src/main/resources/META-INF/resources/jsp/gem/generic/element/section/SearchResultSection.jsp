@@ -909,7 +909,7 @@ function setData(list, count) {
 
 	// 高さ自動調節(画面fit)時は、初回計算後にページ全体のレイアウト確定(コンテンツ領域の
 	// 画面高調整がボタン区等へ波及する)ことで下方要素の高さが変わり得るため、遅延して再計算する
-	if (autoHeightAdjustEnabled) {
+	if (<%= fitToViewport %>) {
 		setTimeout(adjustResultGridHeight, 300);
 	}
 }
@@ -962,34 +962,34 @@ var setRowHighlight = function (rowIndex) {
 	if (rowIndex >= $rows.length) return;
 	$rows.eq(rowIndex).addClass("ui-state-highlight");
 }
-var autoHeightAdjustEnabled = <%=fitToViewport%>;
-var RESULT_GRID_MIN_HEIGHT = 80;
 function adjustResultGridHeight() {
-	if (!autoHeightAdjustEnabled) return;
+	const fitToViewportMode = <%=fitToViewport%>;
+	const RESULT_GRID_MIN_HEIGHT = 80;
+	if (!fitToViewportMode) return;
 	if ($("div.result-data").css("display") == "none") return;
-	var $gbox = $("#gbox_searchResult");
+	const $gbox = $("#gbox_searchResult");
 	if ($gbox.length == 0) return;
-	var $bdiv = $(grid[0].grid.bDiv);
-	var scrollTop = $bdiv.scrollTop();
+	const $bdiv = $(grid[0].grid.bDiv);
+	const scrollTop = $bdiv.scrollTop();
 	// 以前のviewport制限を解除し、実際の内容高さを測定します。
 	grid.jqGrid("setGridHeight", "auto");
 	const contentHeight = $bdiv.outerHeight(true);
 
-	var gridTop = $gbox.offset().top;
-	var $win = $(window);
-	var viewportBottom = $win.scrollTop() + $win.height();
+	const gridTop = $gbox.offset().top;
+	const $win = $(window);
+	const viewportBottom = $win.scrollTop() + $win.height();
 
 	//テーブル下端以降の可視要素(ページング・削除/一括更新ボタン区等)の高さを算出
-	var belowHeight = 0;
+	let belowHeight = 0;
 	$gbox.nextAll().each(function() {
-		var $elem = $(this);
+		const $elem = $(this);
 		if ($elem.css("display") != "none" && $elem.css("visibility") != "hidden") {
-			var h = $elem.outerHeight(true);
+			let h = $elem.outerHeight(true);
 			if ($elem.hasClass("result-btns")) {
 				// ボタン区はページレイアウト(コンテンツ領域の画面高調整)の引き伸ばしにより
 				// 実際の内容以上の高さで測定される実測がある(内容はボタンのみ)。
 				// そのため内容(ボタン)の実高と上下 margin のみを計上し、テーブル高の不当な圧縮を防ぐ
-				var btnH = 0;
+				let btnH = 0;
 				$elem.children(":visible").each(function() {
 					btnH += $(this).outerHeight(true);
 				});
@@ -1000,35 +1000,35 @@ function adjustResultGridHeight() {
 	});
 
 	//gbox全体に割当て可能な高さ
-	var gboxHeight = Math.floor(viewportBottom - gridTop - belowHeight);
-	var outsideBodyHeight = $gbox.outerHeight(true) - $bdiv.outerHeight(true);
-	if (outsideBodyHeight < 0) outsideBodyHeight = 0;
+	const gboxHeight = Math.floor(viewportBottom - gridTop - belowHeight);
+	const outsideBodyHeight = Math.max(0, $gbox.outerHeight(true) - $bdiv.outerHeight(true));
 
-	var availableBodyHeight = gboxHeight - outsideBodyHeight;
+	const availableBodyHeight = gboxHeight - outsideBodyHeight;
 	// 件数が少ない場合は自然な内容高を維持し、viewportに引き伸ばしません。
 	// 内容がviewportを超える場合のみ内部スクロールを有効にします。
 	if (contentHeight > availableBodyHeight) {
-		var height = availableBodyHeight;
-		if (height < RESULT_GRID_MIN_HEIGHT) height = RESULT_GRID_MIN_HEIGHT;
-		grid.jqGrid("setGridHeight", height);
+		grid.jqGrid("setGridHeight", Math.max(availableBodyHeight, RESULT_GRID_MIN_HEIGHT));
 	}
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $("#gbox_searchResult").width(), false);
 	$bdiv.scrollTop(scrollTop);
 }
 //リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
-var resultGridResizeTimerId = null;
-$(window).on("resize", function() {
-	//ウィンドウリサイズ時も高さを再調節
-	if (!autoHeightAdjustEnabled) return;
-	if (resultGridResizeTimerId != null) {
-		clearTimeout(resultGridResizeTimerId);
-	}
-	resultGridResizeTimerId = setTimeout(function() {
-		resultGridResizeTimerId = null;
-		adjustResultGridHeight();
-	}, 200);
-});
+	(function () {
+		const fitToViewportMode = <%=fitToViewport%>;
+		let resultGridResizeTimerId = null;
+		$(window).on("resize", function () {
+		//ウィンドウリサイズ時も高さを再調節
+		if (!fitToViewportMode) return;
+		if (resultGridResizeTimerId != null) {
+			clearTimeout(resultGridResizeTimerId);
+		}
+		resultGridResizeTimerId = setTimeout(function () {
+			resultGridResizeTimerId = null;
+			adjustResultGridHeight();
+		}, 200);
+	});
+})();
 var loadingOff = null;
 loadingOff = function(event, src) {
 	if (src === "pager") {

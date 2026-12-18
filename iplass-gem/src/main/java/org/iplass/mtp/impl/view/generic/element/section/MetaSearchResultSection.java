@@ -671,7 +671,7 @@ public class MetaSearchResultSection extends MetaSection {
 		section.setScriptKey(scriptKey);
 		section.setDispRowCount(this.dispRowCount);
 		section.setDispHeight(this.dispHeight);
-		section.setAutoHeightAdjustMode(autoHeightAdjustMode);
+		section.setAutoHeightAdjustMode(this.autoHeightAdjustMode);
 		section.setGroupingData(this.isGroupingData());
 		section.setFrozenEnabled(this.frozenEnabled);
 		section.setHideDetailLink(hideDetailLink);

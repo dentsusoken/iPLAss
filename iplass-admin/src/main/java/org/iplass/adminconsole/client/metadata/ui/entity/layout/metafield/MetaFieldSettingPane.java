@@ -299,6 +299,7 @@ public class MetaFieldSettingPane extends VLayout {
 	}
 
 	private void createPane(AnalysisResult result, final Refrectable value) {
+
 		for (String key : result.getValueMap()
 				.keySet()) {
 			defValueMap.put(key, result.getValueMap()

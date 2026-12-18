@@ -152,17 +152,17 @@ public class EntityViewFieldSettingPane extends MetaFieldSettingPane {
 						});
 			}
 		}
-		// SearchResultSectionの高さ自動調節設定は「検索結果TABLEの高さ」が0の場合のみ変更可能
+		// SearchResultSectionの高さ自動調節モードは「検索結果TABLEの高さ」が0の場合のみ変更可能
 		if (getOwner().getValue() instanceof SearchResultSection) {
 			FormItem dispHeightItem = form.getItem("dispHeight");
 			FormItem autoHeightAdjustModeItem = form.getItem("autoHeightAdjustMode");
 			if (dispHeightItem != null && autoHeightAdjustModeItem != null) {
-				updateAutoHeightAdjustEnabled(dispHeightItem, autoHeightAdjustModeItem);
+				updateAutoHeightAdjustModeEnabled(dispHeightItem, autoHeightAdjustModeItem);
 				dispHeightItem.addChangedHandler(new ChangedHandler() {
 
 					@Override
 					public void onChanged(ChangedEvent event) {
-						updateAutoHeightAdjustEnabled(dispHeightItem, autoHeightAdjustModeItem);
+						updateAutoHeightAdjustModeEnabled(dispHeightItem, autoHeightAdjustModeItem);
 					}
 				});
 			}
@@ -171,12 +171,12 @@ public class EntityViewFieldSettingPane extends MetaFieldSettingPane {
 	}
 
 	/**
-	 * 「検索結果TABLEの高さ」が0より大きい場合、高さ自動調節モードを変更不可とする。
+	 * 「検索結果TABLEの高さ」が0より大きい場合、高さ自動調節モードを変更不可とします。
 	 */
-	private void updateAutoHeightAdjustEnabled(FormItem dispHeightItem, FormItem autoHeightAdjustItem) {
+	private void updateAutoHeightAdjustModeEnabled(FormItem dispHeightItem, FormItem autoHeightAdjustModeItem) {
 		Integer dispHeight = SmartGWTUtil.getIntegerValue(dispHeightItem);
 		boolean fixedHeight = dispHeight != null && dispHeight.intValue() > 0;
-		autoHeightAdjustItem.setDisabled(fixedHeight);
+		autoHeightAdjustModeItem.setDisabled(fixedHeight);
 	}
 
 	@Override

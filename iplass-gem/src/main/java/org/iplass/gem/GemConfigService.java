@@ -1,6 +1,5 @@
 /*
  * Copyright (C) 2013 DENTSU SOKEN INC. All Rights Reserved.
-	 *
  *
  * Unless you have purchased a commercial license,
  * the following license terms apply:
@@ -44,6 +43,7 @@ import org.iplass.mtp.view.generic.element.section.SearchResultSection.AutoHeigh
  * @author lis3wg
  */
 public class GemConfigService implements Service {
+
 	/** リクエストのパラメータをもとに参照データを更新する際に、参照データをロードしなおすか。*/
 	private boolean mustLoadWithReference;
 
@@ -469,9 +469,9 @@ public class GemConfigService implements Service {
 	}
 
 	/**
-	 * 検索結果TABLEの高さ自動調節モードを取得します。
-	 *
-	 * @return サービスレベルの高さ自動調節モード
+	 * 検索画面のテーブル高さ自動調節モードを取得します。
+	 * 
+	 * @return テーブル高さ自動調節モード（既定値: FIT_TO_ROW_COUNT）
 	 */
 	public AutoHeightAdjustMode getSearchResultAutoHeightAdjustMode() {
 		return searchResultAutoHeightAdjustMode;
