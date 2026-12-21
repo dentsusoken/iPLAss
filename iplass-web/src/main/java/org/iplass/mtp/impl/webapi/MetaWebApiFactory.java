@@ -249,6 +249,8 @@ public class MetaWebApiFactory implements AnnotatableMetaDataFactory<WebApi, Obj
 		meta.setAccessControlAllowCredentials(webapi.accessControlAllowCredentials());
 		meta.setNeedTrustedAuthenticate(webapi.needTrustedAuthenticate());
 
+		meta.setUseCustomContentSecurityPolicy(webapi.useCustomContentSecurityPolicy());
+
 		// スタブ関連の設定
 		meta.setReturnStubResponse(webapi.returnStubResponse());
 		if (StringUtil.isNotEmpty(webapi.stubDefaultContent())) {

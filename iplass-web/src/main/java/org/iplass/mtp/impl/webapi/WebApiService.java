@@ -23,6 +23,7 @@ package org.iplass.mtp.impl.webapi;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 
 import org.iplass.mtp.ManagerLocator;
@@ -31,6 +32,7 @@ import org.iplass.mtp.impl.definition.AbstractTypedMetaDataService;
 import org.iplass.mtp.impl.definition.DefinitionMetaDataTypeMap;
 import org.iplass.mtp.impl.definition.DefinitionNameChecker;
 import org.iplass.mtp.impl.metadata.MetaDataContext;
+import org.iplass.mtp.impl.util.SecurityHeaderProcessor;
 import org.iplass.mtp.impl.webapi.MetaWebApi.WebApiRuntime;
 import org.iplass.mtp.spi.Config;
 import org.iplass.mtp.spi.Service;
@@ -81,6 +83,8 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 	/** バイナリファイルアップロード時に受け入れ可能な MIME Type 正規表現パターン */
 	private Pattern acceptMimeTypesPatternInBinaryApi;
 
+	private SecurityHeaderProcessor defaultSecurityHeaderProcessor;
+
 	public static String getFixedPath() {
 		return WEB_API_META_PATH;
 	}
@@ -116,6 +120,9 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		this.acceptMimeTypesPatternInBinaryApi = StringUtil.isNotBlank(acceptMimeTypesPatternInBinaryApi)
 				? Pattern.compile(acceptMimeTypesPatternInBinaryApi)
 				: null;
+
+		defaultSecurityHeaderProcessor = SecurityHeaderProcessor.create(config, WebApiService.class,
+				"enableDefaultSecurityHeaders", "defaultContentSecurityPolicy");
 	}
 
 	public boolean isEnableDefinitionApi() {
@@ -222,4 +229,19 @@ public class WebApiService extends AbstractTypedMetaDataService<MetaWebApi, WebA
 		return 500;
 	}
 
+	/**
+	 * セキュリティヘッダーを設定する
+	 * <p>
+	 * 本サービスのプロパティenableDefaultSecurityHeadersが有効(true)な場合にセキュリティヘッダーを設定します。<br>
+	 * 設定するヘッダーの内容は {@link SecurityHeaderProcessor#setSecurityHeaders(String, boolean, BiConsumer, BiConsumer)} を参照してください。<br>
+	 * </p>
+	 * @param contentType レスポンスのコンテンツタイプ
+	 * @param skipDefaultCsp デフォルトのContent-Security-Policyヘッダーを設定しない場合はtrue
+	 * @param setHeaderMethod ヘッダーを設定する BiConsumer
+	 * @param addHeaderMethod ヘッダーを追加する BiConsumer
+	 */
+	public void setSecurityHeaders(String contentType, boolean skipDefaultCsp, BiConsumer<String, String> setHeaderMethod,
+			BiConsumer<String, String> addHeaderMethod) {
+		defaultSecurityHeaderProcessor.setSecurityHeaders(contentType, skipDefaultCsp, setHeaderMethod, addHeaderMethod);
+	}
 }

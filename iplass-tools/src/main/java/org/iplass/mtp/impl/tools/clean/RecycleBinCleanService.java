@@ -1,11 +1,9 @@
 package org.iplass.mtp.impl.tools.clean;
 
 import java.sql.Timestamp;
-import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.iplass.mtp.ManagerLocator;
-import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.definition.EntityDefinitionManager;
 import org.iplass.mtp.impl.tools.entityport.EntityDataPortingRuntimeException;
@@ -45,41 +43,64 @@ public class RecycleBinCleanService implements Service {
 	 */
 	public void clean(final Timestamp purgeTargetDate, final String[] entityDefinitionNames) {
 
-		Transaction.required(new Consumer<Transaction>() {
-
-			@Override
-			public void accept(Transaction t) {
-				if (purgeTargetDate == null) {
-					logger.error("Purge target date is null.");
-					throw new EntityDataPortingRuntimeException("Purge target date can not be null.");
-				}
-				String[] definitionNames = entityDefinitionNames;
-				if (definitionNames == null) {
-					definitionNames = edm.definitionList()
-							.toArray(new String[] {});
-				}
-
-				for (final String definitionName : definitionNames) {
-
-					em.getRecycleBin(definitionName, new Predicate<Entity>() {
-
-						@Override
-						public boolean test(Entity dataModel) {
-							// getRecycleBinで取得するUpdateDateにはrbDateがセットされている
-							if (dataModel.getUpdateDate()
-									.before(purgeTargetDate)) {
-
-								if (logger.isDebugEnabled()) {
-									logger.debug("purge " + definitionName + " data. purgeTargetDate=" + purgeTargetDate);
-								}
-
-								em.purge(dataModel.getRecycleBinId(), definitionName);
-							}
-							return true;
-						}
-					});
-				}
+		Transaction.required(t -> {
+			if (purgeTargetDate == null) {
+				logger.error("Purge target date is null.");
+				throw new EntityDataPortingRuntimeException("Purge target date cannot be null.");
 			}
+			cleanRecycleBin(entityDefinitionNames, recycleDate -> recycleDate.before(purgeTargetDate),
+					"purgeTargetDate=" + purgeTargetDate);
 		});
+	}
+
+	/**
+	 * ごみ箱内のデータを削除します。
+	 * 指定された期間内の削除日を持つごみ箱内のデータを削除します。From、Toともに境界を含みます。
+	 * クリーナーエンティティが未設定の場合、テナントに定義された全てのエンティティがクリーナー対象となります。
+	 *
+	 * @param from クリーナー対象期間の開始日時（省略可）
+	 * @param to クリーナー対象期間の終了日時
+	 * @param entityDefinitionNames クリーナー対象エンティティ
+	 */
+	public void clean(final Timestamp from, final Timestamp to, final String[] entityDefinitionNames) {
+		Transaction.required(t -> {
+			if (to == null) {
+				logger.error("Purge target To date is null.");
+				throw new EntityDataPortingRuntimeException("Purge target To date cannot be null.");
+			}
+			if (from != null && from.after(to)) {
+				throw new EntityDataPortingRuntimeException("Purge target From date must not be after To date.");
+			}
+
+			cleanRecycleBin(entityDefinitionNames, recycleDate -> isPurgeTargetDateInRange(recycleDate, from, to),
+					"from=" + from + ", to=" + to);
+		});
+	}
+
+	private void cleanRecycleBin(String[] entityDefinitionNames, Predicate<Timestamp> shouldPurge, String targetDateDescription) {
+		String[] definitionNames = entityDefinitionNames;
+		if (definitionNames == null) {
+			definitionNames = edm.definitionList()
+					.toArray(new String[] {});
+		}
+
+		for (final String definitionName : definitionNames) {
+			em.getRecycleBin(definitionName, dataModel -> {
+				// getRecycleBinで取得するUpdateDateにはrbDateがセットされている
+				if (shouldPurge.test(dataModel.getUpdateDate())) {
+					if (logger.isDebugEnabled()) {
+						logger.debug("purge " + definitionName + " data. " + targetDateDescription);
+					}
+					em.purge(dataModel.getRecycleBinId(), definitionName);
+				}
+				return true;
+			});
+		}
+	}
+
+	public static boolean isPurgeTargetDateInRange(Timestamp recycleDate, Timestamp from, Timestamp to) {
+		return recycleDate != null
+				&& (from == null || !recycleDate.before(from))
+				&& (to == null || !recycleDate.after(to));
 	}
 }

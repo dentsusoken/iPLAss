@@ -91,7 +91,7 @@ public class StandardButtonVisibility {
 	 * @return 表示する場合true
 	 */
 	public boolean isCopyButtonVisible() {
-		return data.isCanCreate() && !form.isNoneDispCopyButton()
+		return data.isCanCreate() && !form.isIsNoneDispCopyButton()
 				&& isStandardButtonVisible(DetailFormViewButtonType.COPY);
 	}
 
