@@ -34,7 +34,6 @@ import org.iplass.mtp.entity.query.Where;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.util.StringUtil;
-import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.slf4j.Logger;
@@ -43,19 +42,6 @@ import org.slf4j.LoggerFactory;
 public class SearchListContext extends SearchContextBase {
 
 	private static Logger logger = LoggerFactory.getLogger(SearchListContext.class);
-
-	private EntityFilter filter;
-
-	public void setFilter(EntityFilter filter) {
-		this.filter = filter;
-	}
-
-	private Optional<EntityFilterItem> getFilterItem() {
-		if (filter == null) {
-			return Optional.empty();
-		}
-		return Optional.ofNullable(filter.getItem(getRequest().getParam(Constants.FILTER_NAME)));
-	}
 
 	@Override
 	public Where getWhere() {
@@ -72,7 +58,8 @@ public class SearchListContext extends SearchContextBase {
 		Condition defaultCond = getDefaultCondition();
 		if (defaultCond != null) {
 			if (filter.isEmpty()
-					|| (getConditionSection().isUseDefaultConditionWithFilterDefinition())) {
+					|| getConditionSection().isUseDefaultConditionWithFilterDefinition()
+					|| getConditionSection().isHideFixedCondition()) {
 				conditions.add(defaultCond);
 			}
 		}
@@ -121,8 +108,7 @@ public class SearchListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		// 条件は固定なのでチェックしない
-		return true;
+		return checkFilterNameParameter(getFilterItem());
 	}
 
 }

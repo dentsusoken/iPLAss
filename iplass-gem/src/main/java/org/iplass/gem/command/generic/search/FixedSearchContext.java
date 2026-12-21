@@ -1,19 +1,19 @@
 /*
  * Copyright (C) 2012 DENTSU SOKEN INC. All Rights Reserved.
- * 
+ *
  * Unless you have purchased a commercial license,
  * the following license terms apply:
- * 
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
  * published by the Free Software Foundation, either version 3 of the
  * License, or (at your option) any later version.
- * 
+ *
  * This program is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU Affero General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
@@ -34,29 +34,25 @@ import org.iplass.mtp.entity.query.SortSpec.SortType;
 import org.iplass.mtp.entity.query.Where;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
+import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.filter.EntityFilterManager;
+import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 
 public class FixedSearchContext extends SearchContextBase {
 
 	@Override
 	public Where getWhere() {
 		Where where = null;
-		EntityFilterManager efm = ManagerLocator.getInstance()
-				.getManager(EntityFilterManager.class);
-		EntityFilter entityFilter = efm.get(getDefName());
-		EntityFilterItem item = null;
-		String filterName = getFilterName();
-		if (entityFilter != null && filterName != null && !filterName.isEmpty()) {
-			item = entityFilter.getItem(filterName);
-		}
+		EntityFilterItem item = getFilterItem().orElse(null);
 
 		List<Condition> conditions = new ArrayList<Condition>();
 		if (item != null && item.getCondition() != null) {
 			conditions.add(new PreparedQuery(item.getCondition()).condition(null));
 		}
-		if (getConditionSection().isUseDefaultConditionWithFilterDefinition()) {
+		if (item == null || getConditionSection().isUseDefaultConditionWithFilterDefinition()
+				|| getConditionSection().isHideFixedCondition()) {
 			Condition defaultCond = getDefaultCondition();
 			if (defaultCond != null) {
 				conditions.add(defaultCond);
@@ -71,7 +67,17 @@ public class FixedSearchContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		// 検索条件固定なのでチェックしない
+		String filterName = getFilterName();
+		SearchConditionSection conditionSection = getConditionSection();
+		if (conditionSection == null) {
+			return rejectParameter("command.generic.search.FixedSearchContext.invalidParam");
+		}
+		if (StringUtil.isEmpty(filterName)) {
+			return true;
+		}
+		if (getFilterItem().isEmpty() || !isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+			return rejectParameter("command.generic.search.FixedSearchContext.filterSettingNotFoundErr");
+		}
 		return true;
 	}
 
@@ -84,16 +90,16 @@ public class FixedSearchContext extends SearchContextBase {
 	}
 
 	/**
-	 * ソート設定を取得します。
+	 * リクエストのフィルタ名に対応するフィルタ定義の項目を取得します。
 	 */
-	private Optional<EntityFilterItem> getFilterItem() {
+	@Override
+	protected Optional<EntityFilterItem> getFilterItem() {
 		EntityFilterManager efm = ManagerLocator.getInstance()
 				.getManager(EntityFilterManager.class);
 		EntityFilter entityFilter = efm.get(getDefName());
 		String filterName = getFilterName();
 
-		if (entityFilter != null && filterName != null && !filterName.isEmpty()) {
-			// TODO: item が見つからなかった場合はエラーとすべきでは？
+		if (entityFilter != null && StringUtil.isNotEmpty(filterName)) {
 			return Optional.ofNullable(entityFilter.getItem(filterName));
 		}
 		return Optional.empty();

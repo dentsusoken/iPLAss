@@ -2081,12 +2081,12 @@ $.fn.allInputCheck = function(){
 					// 数字変換不可
 					return false;
 				}
-				
+
 				if (!$v.maxPage) {
 					// maxPage未設定
 					return false;
 				}
-				
+
 				var num = value - 0;
 				if (num < 1) {
 					// 0以下値入力
@@ -2096,7 +2096,7 @@ $.fn.allInputCheck = function(){
 					// maxPageを超える
 					return false;
 				}
-				
+
 				return true;
 			}
 		}
@@ -2172,7 +2172,7 @@ $.fn.allInputCheck = function(){
 					}
 
 					//一覧にリンク再作成
-					$linkList.children().remove();
+					$linkList.empty();
 					$(list).each(function() {
 						var name = this.name;
 						var oid = this.oid;
@@ -2188,6 +2188,11 @@ $.fn.allInputCheck = function(){
 							return false;
 						});
 					});
+				}, error => {
+					$pager.setPage(offset, 0, null);
+					$linkList.empty().append(
+						$('<li />').addClass("widget-error-message").append($('<span />').attr("role", "alert").text(getWebApiErrorInfo(error).message))
+					);
 				});
 			}
 		});
@@ -2361,7 +2366,7 @@ $.fn.allInputCheck = function(){
 		 *   ・・・
 		 * 6.最下層の選択データ取得(5のOIDが条件)、最下層を選択状態にする
 		 * ------------------------------------------------------------------------------------------
-		 * 
+		 *
 		 * @param $v 対象RefComboインスタンス
 		 * @param setting 参照コンボ設定
 		 * @param currentPath 現在のパス
@@ -2514,7 +2519,7 @@ $.fn.allInputCheck = function(){
 		 */
 		function init($v) {
 			setup($v);
-			
+
 			const combos = $v.parent().children("select");
 			const size = combos.length;
 			const comboNames = [];
@@ -2536,7 +2541,7 @@ $.fn.allInputCheck = function(){
 
 		/**
 		 * 設定値取得
-		 * 
+		 *
 		 * @param $v 対象Selectオブジェクト
 		 */
 		function setup($v) {
@@ -2561,7 +2566,7 @@ $.fn.allInputCheck = function(){
 
 		/*
 		 * 参照データ読み込み
-		 * 
+		 *
 		 * @param $v 対象Selectオブジェクト
 		 * @param comboNames 上位コンボ名
 		 * @param $target 変更対象Selectオブジェクト
@@ -2760,7 +2765,7 @@ $.fn.allInputCheck = function(){
 							/**
 							 * Entityデータ選択後のリロード処理をカスタイズする場合は、下記を引数に
 							 * document.scriptContext["customRefRecursiveTreeCallback"]に関数を設定します。
-							 * 
+							 *
 							 * @param propName プロパティ名
 							 */
 							var func = document.scriptContext["customRefRecursiveTreeCallback"];
@@ -3422,7 +3427,7 @@ function datepicker(selector) {
 			// ファンクションとファンクションの親オブジェクトを取得する
 			const fnArr = fnNameArr.reduce(function (pv, cv, idx, arr) {
 				const curr = pv && pv[0];
-				
+
 				if (!curr) {
 					return undefined;
 				}
@@ -3431,9 +3436,9 @@ function datepicker(selector) {
 				// curr     = 親オブジェクト
 				return [curr[cv], curr];
 			}, [parent, null]);
-			
+
 			const fn = fnArr && fnArr[0];
-			const fnParent = fnArr && fnArr[1]; 
+			const fnParent = fnArr && fnArr[1];
 			if (!fn || !fnParent || 'function' !== typeof fn) {
 				// 'function' !== typeof fn の場合は、 fn が function ではない
 				return null;
@@ -3507,7 +3512,7 @@ function datepicker(selector) {
 					//pickerが表示されていない場合のみセット
 					$this.attr("data-prevalue", convertFromLocaleDateString($this.val()));
 				}
-				
+
 				// クリアボタンを追加する
 				// TODO ui 1.13 になれば、 onUpdateDatepicker が追加されるので、そちらで追加することが正しい
 				appendClearButtonWithFocusEvent(this);
@@ -3694,7 +3699,7 @@ function timepicker(selector) {
 				);
 			}
 		};
-		
+
 		// フォーカスイベントでクリアボタンを追加する
 		// TODO ui 1.13 で onUpdateDatepicker を利用したイベント制御に変更した場合は、本メソッドは不要
 		const appendClearButtonWithFocusEvent = function(input) {
@@ -3952,7 +3957,7 @@ function datetimepicker(selector) {
 			// ファンクションとファンクションの親オブジェクトを取得する
 			const fnArr = fnNameArr.reduce(function (pv, cv, idx, arr) {
 				const curr = pv && pv[0];
-				
+
 				if (!curr) {
 					return undefined;
 				}
@@ -3961,9 +3966,9 @@ function datetimepicker(selector) {
 				// curr     = 親オブジェクト
 				return [curr[cv], curr];
 			}, [parent, null]);
-			
+
 			const fn = fnArr && fnArr[0];
-			const fnParent = fnArr && fnArr[1]; 
+			const fnParent = fnArr && fnArr[1];
 			if (!fn || !fnParent || 'function' !== typeof fn) {
 				// 'function' !== typeof fn の場合は、 fn が function ではない
 				return null;
@@ -4468,7 +4473,7 @@ function datetimepicker(selector) {
 		const isMultiple = !!$select.prop("multiple");
 		const keepSelection = $txt.data("researchPattern");
 		const keepSelectionFlag = !(keepSelection && keepSelection === "CLEAR");
-		
+
 		let multiplicity = $txt.data("multiplicity");
 		if (typeof multiplicity === "number" && !isNaN(multiplicity)) {
 			// do nothing, already a valid number
@@ -4490,7 +4495,7 @@ function datetimepicker(selector) {
 		let selectedMap = new Map();	// oid -> entity（挿入順を維持＝選択順／初期順）
 		let resultEntities = []; 		// 未選択の検索結果（重複除去かつ選択済みを除外）
 		let excludeOids = [];			// 新しい検索するとき、除外したいOIDのリスト
-		
+
 		// 初期選択を selectedMap に取り込む
 		updateSelectedMap();
 		// 初期選択の検索値を補完
@@ -4618,7 +4623,7 @@ function datetimepicker(selector) {
 				}
 			}
 		}
-		
+
 		/**
 		 * 未選択オプションをレンダリング
 		 * @param {Array} resultEntities - 未選択のエンティティ
@@ -4634,7 +4639,7 @@ function datetimepicker(selector) {
 				fragment.appendChild(appendEntityOption(e, false));
 			}
 		}
-		
+
 		// レンダリング：'選択済み（先頭、選択順）' + '未選択結果（API順）'。
 		function renderOptions() {
 
@@ -4645,7 +4650,7 @@ function datetimepicker(selector) {
 			if (selectedEntities.length > 0) {
 				renderSelectedOptions(selectedEntities, isMultiple, fragment);
 			}
-			
+
 			// 未選択選択肢
 			if (resultEntities.length > 0) {
 				renderResultOptions(resultEntities, isMultiple, fragment);
@@ -4743,8 +4748,8 @@ function datetimepicker(selector) {
 				params.push({ key: "excludeOid", value: excludeOids.join(",") }); 
 			}
 			params.push({ key: "keyword", value: keyword });
-			params.push({ key: "offset", value: serverOffset }); 
-			
+			params.push({ key: "offset", value: serverOffset });
+
 			getSelectFilterItem(webapiName, defName, viewName, propName, params, viewType, function (entities, count) {
 				const list = (entities && Array.isArray(entities)) ? entities : [];
 				// サーバーの元の戻り件数を加算して offset を進める
