@@ -1011,7 +1011,6 @@ function adjustResultGridHeight() {
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $gbox.width(), false);
 }
-$(".tab-wrap").on("iplassAfterSetSearchTab", adjustResultGridHeight);
 if (fitToViewportMode) {
 	//リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
 	let resultGridResizeTimerId = null;
@@ -1019,7 +1018,7 @@ if (fitToViewportMode) {
 	$(window).on("resize", () => {
 		//ウィンドウリサイズ時も高さを再調節
 		clearTimeout(resultGridResizeTimerId);
-		resultGridResizeTimerId = setTimeout(adjustResutGridHeight, 200);
+		resultGridResizeTimerId = setTimeout(adjustResultGridHeight, 200);
 	});
 }
 var loadingOff = null;
