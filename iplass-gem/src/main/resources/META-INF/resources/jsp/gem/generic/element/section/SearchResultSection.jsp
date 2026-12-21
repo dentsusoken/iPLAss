@@ -158,7 +158,7 @@
 	//Limit件数
 	int limit = ViewUtil.getSearchLimit(section);
 
-	//画面内スクロールは「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
+	//FIT_TO_VIEWPORTモードは「検索結果TABLEの高さ」が0かつ一般検索画面の場合のみ有効(dispHeight>0は固定高優先)
 	boolean fitToViewport = section.getDispHeight() == 0
 			&& ViewUtil.getAutoHeightAdjustMode(section) == AutoHeightAdjustMode.FIT_TO_VIEWPORT
 			&& OutputType.SEARCHRESULT == type;
@@ -968,7 +968,6 @@ function adjustResultGridHeight() {
 	if (!fitToViewportMode) return;
 	if ($("div.result-data").css("display") == "none") return;
 	const $gbox = $("#gbox_searchResult");
-	if ($gbox.length == 0) return;
 	const $bdiv = $(grid[0].grid.bDiv);
 	// 行の高さに、横スクロールバーと枠線の高さを加える
 	const contentHeight = grid[0].offsetHeight + ($bdiv[0].offsetHeight - $bdiv[0].clientHeight);
@@ -1012,15 +1011,17 @@ function adjustResultGridHeight() {
 	//スクロールバー出現後の横幅再計算(列幅・横スクロールは保持: 既存dispHeight>0時と同じ考慮)
 	grid.jqGrid("setGridWidth", $gbox.width(), false);
 }
-//リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
-let resultGridResizeTimerId = null;
+$(".tab-wrap").on("iplassAfterSetSearchTab", adjustResultGridHeight);
+if (fitToViewportMode) {
+	//リサイズイベント連続発火時の過剰実行を抑止するためのデバウンス用タイマーID
+	let resultGridResizeTimerId = null;
 
-$(window).on("resize", () => {
-	//ウィンドウリサイズ時も高さを再調節
-	if (!fitToViewportMode) return;
-	clearTimeout(resultGridResizeTimerId);
-	resultGridResizeTimerId = setTimeout(adjustResultGridHeight, 200);
-});
+	$(window).on("resize", () => {
+		//ウィンドウリサイズ時も高さを再調節
+		clearTimeout(resultGridResizeTimerId);
+		resultGridResizeTimerId = setTimeout(adjustResutGridHeight, 200);
+	});
+}
 var loadingOff = null;
 loadingOff = function(event, src) {
 	if (src === "pager") {
