@@ -45,14 +45,7 @@ public class FixedSearchContext extends SearchContextBase {
 	@Override
 	public Where getWhere() {
 		Where where = null;
-		EntityFilterManager efm = ManagerLocator.getInstance()
-				.getManager(EntityFilterManager.class);
-		EntityFilter entityFilter = efm.get(getDefName());
-		EntityFilterItem item = null;
-		String filterName = getFilterName();
-		if (entityFilter != null && filterName != null && !filterName.isEmpty()) {
-			item = entityFilter.getItem(filterName);
-		}
+		EntityFilterItem item = getFilterItem().orElse(null);
 
 		List<Condition> conditions = new ArrayList<Condition>();
 		if (item != null && item.getCondition() != null) {
@@ -97,7 +90,7 @@ public class FixedSearchContext extends SearchContextBase {
 	}
 
 	/**
-	 * ソート設定を取得します。
+	 * リクエストのフィルタ名に対応するフィルタ定義の項目を取得します。
 	 */
 	@Override
 	protected Optional<EntityFilterItem> getFilterItem() {
