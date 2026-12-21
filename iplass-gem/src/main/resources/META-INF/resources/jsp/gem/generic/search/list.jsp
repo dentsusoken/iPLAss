@@ -541,7 +541,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			if (frozenColumns != null) {
 				frozenColumns.refresh();
 			}
-		}, function(error) {
+		}, error => {
 			grid.clearGridData(true);
 			$pager.setPage(offset, 0, null);
 			$("#topview-parts-id_${partsCnt}").show();

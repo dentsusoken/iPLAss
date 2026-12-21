@@ -2278,7 +2278,7 @@ const UNRESIZABLE_CLASS = "unresizable";
 							return false;
 						});
 					});
-				}, function(error) {
+				}, error => {
 					$pager.setPage(offset, 0, null);
 					$linkList.empty().append(
 						$('<li />').addClass("widget-error-message").append($('<span />').attr("role", "alert").text(getWebApiErrorInfo(error).message))
