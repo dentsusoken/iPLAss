@@ -393,7 +393,7 @@ function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey
 	}
 	params += "}";
 
-	postSearchListAsync(webapi, params, "htmlData", searchAsync == "true" ? true : false, func, errorFunc);
+	postSearchListAsync(webapi, params, "htmlData", searchAsync == "true", func, errorFunc);
 }
 
 function searchNameList(webapi, defName, viewName, filterName, offset, func, errorFunc) {
@@ -438,8 +438,7 @@ function deleteList(webapi, oid, viewName, allVersion, _t, func) {
 	});
 
 	postAsync(webapi, JSON.stringify(params), function(results) {
-		var message = results.message;
-		if (func && $.isFunction(func)) func.call(this, message);
+		if (func && $.isFunction(func)) func.call(this, results.message);
 	});
 }
 

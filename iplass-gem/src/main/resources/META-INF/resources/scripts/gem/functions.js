@@ -2251,21 +2251,10 @@ const UNRESIZABLE_CLASS = "unresizable";
 			var webapiName = $linkList.attr("data-webapiName");
 			var viewAction = $linkList.attr("data-viewAction");
 
-			function showError(message) {
-				$linkList.empty().append(
-					$('<li />').addClass("widget-error-message").append($('<span />').attr("role", "alert").text(message))
-				);
-			}
-
-			function clearError() {
-				$linkList.empty();
-			}
-
 			search();
 
 			function search() {
 				searchNameList(webapiName, defName, viewName, filterName, offset, function(list) {
-					clearError();
 					$pager.setPage(offset, list.length, null);
 					// listのサイズを表示件数設定に従い補正
 					if (list.length > limit) {
@@ -2273,6 +2262,7 @@ const UNRESIZABLE_CLASS = "unresizable";
 					}
 
 					//一覧にリンク再作成
+					$linkList.empty();
 					$(list).each(function() {
 						var name = this.name;
 						var oid = this.oid;
@@ -2290,7 +2280,9 @@ const UNRESIZABLE_CLASS = "unresizable";
 					});
 				}, function(error) {
 					$pager.setPage(offset, 0, null);
-					showError(getWebApiErrorInfo(error).message);
+					$linkList.empty().append(
+						$('<li />').addClass("widget-error-message").append($('<span />').attr("role", "alert").text(getWebApiErrorInfo(error).message))
+					);
 				});
 			}
 		});

@@ -99,7 +99,7 @@ public class FixedSearchContext extends SearchContextBase {
 		EntityFilter entityFilter = efm.get(getDefName());
 		String filterName = getFilterName();
 
-		if (entityFilter != null && filterName != null && !filterName.isEmpty()) {
+		if (entityFilter != null && StringUtil.isNotEmpty(filterName)) {
 			return Optional.ofNullable(entityFilter.getItem(filterName));
 		}
 		return Optional.empty();

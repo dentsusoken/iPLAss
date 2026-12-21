@@ -432,7 +432,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 		$errorMessage.empty().hide();
 
-		var searchAsync = "<%=searchAsync%>" == "true" ? true : false;
+		var searchAsync = "<%=searchAsync%>" == "true";
 
 		var entityListLink = $("#topview-parts-id_${partsCnt} ").find('.link-list-01.entity-list');
 
