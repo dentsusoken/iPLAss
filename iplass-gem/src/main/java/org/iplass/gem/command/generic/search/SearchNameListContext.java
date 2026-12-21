@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import org.iplass.gem.command.Constants;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.query.OrderBy;
 import org.iplass.mtp.entity.query.PreparedQuery;
@@ -34,26 +33,10 @@ import org.iplass.mtp.entity.query.SortSpec.SortType;
 import org.iplass.mtp.entity.query.Where;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
-import org.iplass.mtp.util.StringUtil;
-import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 
 public class SearchNameListContext extends SearchContextBase {
-
-	private EntityFilter filter;
-
-	public void setFilter(EntityFilter filter) {
-		this.filter = filter;
-	}
-
-	private Optional<EntityFilterItem> getFilterItem() {
-		String filterName = getRequest().getParam(Constants.FILTER_NAME);
-		if (filter == null || StringUtil.isEmpty(filterName)) {
-			return Optional.empty();
-		}
-		return Optional.ofNullable(filter.getItem(filterName));
-	}
 
 	@Override
 	public Select getSelect() {
@@ -77,7 +60,8 @@ public class SearchNameListContext extends SearchContextBase {
 		Condition defaultCond = getDefaultCondition();
 		if (defaultCond != null) {
 			if (filter.isEmpty()
-					|| (getConditionSection().isUseDefaultConditionWithFilterDefinition())) {
+					|| getConditionSection().isUseDefaultConditionWithFilterDefinition()
+					|| getConditionSection().isHideFixedCondition()) {
 				conditions.add(defaultCond);
 			}
 		}

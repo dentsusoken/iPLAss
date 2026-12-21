@@ -378,7 +378,6 @@ function validation() {
 }
 $(function() {
 	const $form = $("#detailForm");
-	$form.on("submit", appendSearchCondParamsForSelectedBulkUpdate);
 	$form.find(":radio[name='selectAllType']").on("change", appendSearchCondParamsForSelectedBulkUpdate);
 	// ネイティブの form.submit() は submit イベントを発火しないため、送信前からパラメータを保持する。
 	appendSearchCondParamsForSelectedBulkUpdate();

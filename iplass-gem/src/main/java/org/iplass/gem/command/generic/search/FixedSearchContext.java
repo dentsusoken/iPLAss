@@ -58,7 +58,8 @@ public class FixedSearchContext extends SearchContextBase {
 		if (item != null && item.getCondition() != null) {
 			conditions.add(new PreparedQuery(item.getCondition()).condition(null));
 		}
-		if (getConditionSection().isUseDefaultConditionWithFilterDefinition()) {
+		if (item == null || getConditionSection().isUseDefaultConditionWithFilterDefinition()
+				|| getConditionSection().isHideFixedCondition()) {
 			Condition defaultCond = getDefaultCondition();
 			if (defaultCond != null) {
 				conditions.add(defaultCond);
@@ -74,19 +75,14 @@ public class FixedSearchContext extends SearchContextBase {
 	@Override
 	public boolean checkParameter() {
 		String filterName = getFilterName();
-		if (StringUtil.isBlank(filterName)) {
-			return rejectParameter("command.generic.search.FixedSearchContext.invalidParam");
-		}
-		if (getFilterItem().isEmpty()) {
-			return rejectParameter("command.generic.search.FixedSearchContext.filterSettingNotFoundErr");
-		}
-
 		SearchConditionSection conditionSection = getConditionSection();
 		if (conditionSection == null) {
 			return rejectParameter("command.generic.search.FixedSearchContext.invalidParam");
 		}
-
-		if (!isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+		if (StringUtil.isEmpty(filterName)) {
+			return true;
+		}
+		if (getFilterItem().isEmpty() || !isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
 			return rejectParameter("command.generic.search.FixedSearchContext.filterSettingNotFoundErr");
 		}
 		return true;
@@ -103,7 +99,8 @@ public class FixedSearchContext extends SearchContextBase {
 	/**
 	 * ソート設定を取得します。
 	 */
-	private Optional<EntityFilterItem> getFilterItem() {
+	@Override
+	protected Optional<EntityFilterItem> getFilterItem() {
 		EntityFilterManager efm = ManagerLocator.getInstance()
 				.getManager(EntityFilterManager.class);
 		EntityFilter entityFilter = efm.get(getDefName());

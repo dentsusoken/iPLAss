@@ -72,6 +72,7 @@ import org.iplass.mtp.impl.util.ObjectUtil;
 import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.utilityclass.definition.UtilityClassDefinitionManager;
+import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.generic.EntityView;
 import org.iplass.mtp.view.generic.EntityViewManager;
@@ -109,6 +110,7 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	private EntityDefinition definition;
 	private EntityView view;
 	private SearchFormView form;
+	private EntityFilter filter;
 	private Set<String> useUserPropertyEditorPropertyNameList;
 	private SearchQueryInterrupterHandler interrupterHandler;
 	private List<SearchFormViewHandler> searchFormViewHandlers;
@@ -121,6 +123,10 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 
 		evm = ManagerLocator.manager(EntityViewManager.class);
 		ucdm = ManagerLocator.manager(UtilityClassDefinitionManager.class);
+	}
+
+	public void setFilter(EntityFilter filter) {
+		this.filter = filter;
 	}
 
 	@Override
@@ -279,6 +285,14 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	@Override
 	public boolean validation() {
 		return true;
+	}
+
+	protected Optional<EntityFilterItem> getFilterItem() {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (filter == null || StringUtil.isEmpty(filterName)) {
+			return Optional.empty();
+		}
+		return Optional.ofNullable(filter.getItem(filterName));
 	}
 
 	/**
