@@ -2650,7 +2650,7 @@ LocaleInfo.generic_element_section_SearchResultSection_dispRowCountDescriptionKe
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDisplayNameKey = "検索結果TABLEの高さ";
 LocaleInfo.generic_element_section_SearchResultSection_dispHeightDescriptionKey = "検索結果TABLEの高さを指定します。<br>0を指定した場合、高さを自動とします。";
 LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDisplayNameKey = "検索結果TABLEの高さ自動調節";
-LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "「検索結果TABLEの高さ」が 0 の場合の、テーブル高さの自動調整方法を設定します。<br><b>FIT_TO_ROW_COUNT :</b> 検索結果の表示件数に応じて調節します。(既定)<br><b>FIT_TO_VIEWPORT :</b> テーブル全体が画面内に表示されるよう調節します。<br>※「検索結果TABLEの高さ」が 0 の場合のみ設定可能です。";
+LocaleInfo.generic_element_section_SearchResultSection_autoHeightAdjustModeDescriptionKey = "未選択の場合はサービス設定の値を使用します。<br><b>FIT_TO_ROW_COUNT :</b> 検索結果の表示件数に応じて高さを調節します。<br><b>FIT_TO_VIEWPORT :</b> 画面内に表示できる高さを上限として自動調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。<br>※「検索結果TABLEの高さ」が 0 の場合のみ設定可能です。";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDisplayNameKey = "検索結果をまとめる";
 LocaleInfo.generic_element_section_SearchResultSection_groupingDataDescriptionKey = "検索結果をまとめて表示します。<br>OIDとVersionが同じであるレコードをまとめます。";
 LocaleInfo.generic_element_section_SearchResultSection_frozenEnabledDisplayNameKey = "固定指定を許可";

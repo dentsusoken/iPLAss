@@ -102,7 +102,7 @@ public class GemConfigService implements Service {
 	/** 検索画面で表示する検索結果の件数*/
 	private int searchResultDispRowCount;
 
-	/** 検索画面のテーブル高さ自動調節モード*/
+	/** 検索画面のテーブル高さ自動調節モード */
 	private AutoHeightAdjustMode searchResultAutoHeightAdjustMode;
 
 	/** 詳細検索における検索項目の上限数 */
@@ -229,10 +229,8 @@ public class GemConfigService implements Service {
 
 		searchResultDispRowCount = config.getValue("searchResultDispRowCount", Integer.class, 10);
 
-		String searchResultAutoHeightAdjustMode = config.getValue("searchResultAutoHeightAdjustMode");
-		this.searchResultAutoHeightAdjustMode = searchResultAutoHeightAdjustMode != null
-				? AutoHeightAdjustMode.valueOf(searchResultAutoHeightAdjustMode)
-				: AutoHeightAdjustMode.FIT_TO_ROW_COUNT;
+		searchResultAutoHeightAdjustMode = config.getValue("searchResultAutoHeightAdjustMode",
+				AutoHeightAdjustMode.class, AutoHeightAdjustMode.FIT_TO_ROW_COUNT);
 
 		maxOfDetailSearchItems = config.getValue("maxOfDetailSearchItems", Integer.class, 100);
 

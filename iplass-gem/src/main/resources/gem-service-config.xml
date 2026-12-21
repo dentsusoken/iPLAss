@@ -128,7 +128,9 @@
 		<!-- 検索画面で表示する検索結果の件数 -->
 		<property name="searchResultDispRowCount" value="10"/>
 
-		<!-- 検索画面のテーブル高さ自動調節モード -->
+		<!-- 検索画面のテーブル高さ自動調節モード
+		     FIT_TO_ROW_COUNT: 検索結果の表示件数に応じて高さを調節します。
+		     FIT_TO_VIEWPORT: 画面内に表示できる高さを上限として調節します。検索結果が少ない場合は内容に合わせて表示し、多い場合はテーブル内で縦スクロールします。 -->
 		<property name="searchResultAutoHeightAdjustMode" value="FIT_TO_ROW_COUNT"/>
 
 		<!-- 詳細検索における検索項目の上限数 -->
