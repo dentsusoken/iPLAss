@@ -324,7 +324,8 @@ public class TenantServiceImpl extends XsrfProtectedServiceServlet implements Te
 	@Override
 	public TenantEnv getTenantEnv(int tenantId) {
 		return AuthUtil.authCheckAndInvoke(getServletContext(), this.getThreadLocalRequest(), this.getThreadLocalResponse(), tenantId,
-				() -> createTenantEnv(ExecuteContext.getCurrentContext().getTenantContext()));
+				() -> createTenantEnv(ExecuteContext.getCurrentContext()
+						.getTenantContext()));
 	}
 
 	private TenantEnv createTenantEnv(TenantContext tc) {
