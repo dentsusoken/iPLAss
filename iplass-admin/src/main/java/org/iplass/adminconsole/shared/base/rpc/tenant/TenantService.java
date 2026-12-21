@@ -22,6 +22,7 @@ package org.iplass.adminconsole.shared.base.rpc.tenant;
 
 import org.iplass.adminconsole.shared.base.dto.auth.LoginFailureException;
 import org.iplass.adminconsole.shared.base.dto.auth.TenantNotFoundException;
+import org.iplass.adminconsole.shared.base.dto.auth.UnauthenticatedException;
 import org.iplass.adminconsole.shared.base.dto.auth.UnauthorizedAccessException;
 import org.iplass.adminconsole.shared.base.dto.tenant.AdminPlatformInfo;
 import org.iplass.adminconsole.shared.base.dto.tenant.TenantEnv;
@@ -61,7 +62,7 @@ public interface TenantService extends XsrfProtectedService {
 
 	public AdminPlatformInfo getPlatformInformation(int tenantId);
 
-	public TenantEnv getTenantEnv(int tenantId) throws TenantNotFoundException;
+	public TenantEnv getTenantEnv(int tenantId) throws TenantNotFoundException, UnauthenticatedException, UnauthorizedAccessException;
 
 	public void authLogin(int tenantId, String id, String password) throws LoginFailureException, UnauthorizedAccessException;
 
