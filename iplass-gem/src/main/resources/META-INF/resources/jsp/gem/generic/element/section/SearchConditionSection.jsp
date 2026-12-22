@@ -35,7 +35,6 @@
 <%@ page import="org.iplass.mtp.entity.definition.PropertyDefinition"%>
 <%@ page import="org.iplass.mtp.entity.definition.PropertyDefinitionType"%>
 <%@ page import="org.iplass.mtp.entity.definition.VersionControlType"%>
-<%@ page import="org.iplass.mtp.entity.Entity"%>
 <%@ page import="org.iplass.mtp.util.StringUtil"%>
 <%@ page import="org.iplass.mtp.view.filter.EntityFilterItem"%>
 <%@ page import="org.iplass.mtp.view.generic.editor.*"%>
@@ -45,11 +44,9 @@
 <%@ page import="org.iplass.mtp.view.generic.element.VirtualPropertyItem"%>
 <%@ page import="org.iplass.mtp.view.generic.element.property.validation.RequiresAtLeastOneFieldValidator"%>
 <%@ page import="org.iplass.mtp.view.generic.element.property.validation.PropertyValidationCondition"%>
-<%@ page import="org.iplass.mtp.view.generic.element.property.validation.ViewValidatorBase"%>
 <%@ page import="org.iplass.mtp.view.generic.element.property.PropertyItem"%>
 <%@ page import="org.iplass.mtp.view.generic.element.section.FilterSetting"%>
 <%@ page import="org.iplass.mtp.view.generic.element.section.SearchConditionSection"%>
-<%@ page import="org.iplass.mtp.view.generic.element.section.SearchConditionSection.CsvDownloadSpecifyCharacterCode"%>
 <%@ page import="org.iplass.mtp.view.generic.EntityViewUtil"%>
 <%@ page import="org.iplass.mtp.view.generic.OutputType"%>
 <%@ page import="org.iplass.mtp.view.generic.SearchFormView"%>
@@ -137,7 +134,6 @@
 			//nestのnest
 			int indexOfDot = propName.indexOf('.');
 			propName.substring(0, indexOfDot);
-			//String subPropPath = propName.substring(indexOfDot + 1, propName.length());
 		} else {
 			objPropName = propName;
 		}
