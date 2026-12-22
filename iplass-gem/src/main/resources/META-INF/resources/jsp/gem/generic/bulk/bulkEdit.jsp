@@ -33,7 +33,6 @@
 <%@ page import="org.iplass.mtp.util.StringUtil" %>
 <%@ page import="org.iplass.mtp.view.generic.*" %>
 <%@ page import="org.iplass.mtp.view.generic.editor.*" %>
-<%@ page import="org.iplass.mtp.view.generic.element.Element" %>
 <%@ page import="org.iplass.mtp.view.generic.element.section.*" %>
 <%@ page import="org.iplass.mtp.view.generic.element.property.*" %>
 <%@ page import="org.iplass.mtp.web.template.TemplateUtil" %>
@@ -42,7 +41,6 @@
 <%@ page import="org.iplass.gem.command.generic.bulk.BulkCommandContext.BulkUpdatedProperty"%>
 <%@ page import="org.iplass.gem.command.generic.bulk.BulkUpdateListCommand" %>
 <%@ page import="org.iplass.gem.command.generic.bulk.BulkUpdateAllCommand" %>
-<%@ page import="org.iplass.gem.command.generic.search.CountCommand" %>
 <%@ page import="org.iplass.gem.command.Constants" %>
 <%@ page import="org.iplass.gem.command.GemResourceBundleUtil" %>
 <%@ page import="org.iplass.gem.command.ViewUtil"%>
