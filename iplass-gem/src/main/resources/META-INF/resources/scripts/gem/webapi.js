@@ -149,19 +149,34 @@ $(window).on('beforeunload', function(){
     isPageBeingRefreshed = true;
 });
 
-function alertErrMessage(XMLHttpRequest) {
-	var res = null;
-	try {
-		res = JSON.parse(XMLHttpRequest.responseText);
-	} catch (e) {
+function getWebApiErrorInfo(error) {
+	let response = error;
+	if (error && typeof error.responseText === "string") {
+		try {
+			response = JSON.parse(error.responseText);
+		} catch (e) {
+			response = null;
+		}
 	}
 
-	if (typeof res !== "undefined" && res != null
-			&& res.exceptionType == "org.iplass.mtp.auth.NoPermissionException") {
-		alert(scriptContext.gem.locale.error.permissionErrOccurred);
-	} else {
-		alert(scriptContext.gem.locale.error.errOccurred);
+	const exceptionType = response != null ? response.exceptionType : null;
+	if (exceptionType === "org.iplass.mtp.auth.NoPermissionException") {
+		return { message: scriptContext.gem.locale.error.permissionErrOccurred, isPermissionError: true };
 	}
+	if (exceptionType === "org.iplass.mtp.tenant.available.UnavailableException") {
+		return { message: scriptContext.gem.locale.error.maintenanceErrOccurred, isPermissionError: false };
+	}
+
+	const message = response != null && typeof response.status === "string"
+			&& response.message != null && response.message !== ""
+		? response.message
+		: scriptContext.gem.locale.error.errOccurred;
+	return { message: message, isPermissionError: false };
+}
+
+function alertErrMessage(XMLHttpRequest) {
+	const errorInfo = getWebApiErrorInfo(XMLHttpRequest);
+	alert(errorInfo.isPermissionError ? errorInfo.message : scriptContext.gem.locale.error.errOccurred);
 }
 
 /**
@@ -316,8 +331,12 @@ function count(webapi, searchType, formName, func) {
 		dataType: "json",
 		data: data,
 		success: function(response) {
-			var count = response.count;
-			if (func && $.isFunction(func)) func.call(this, count);
+			if (response.status === "SUCCESS") {
+				const count = response.count;
+				if (func && $.isFunction(func)) func.call(this, count);
+			} else {
+				alert(getWebApiErrorInfo(response).message);
+			}
 		},
 		error: function(XMLHttpRequest, textStatus, errorThrown) {
 			if (!isPageBeingRefreshed) {
@@ -344,8 +363,12 @@ function searchSelectList(webapi, searchType, formName, func) {
 		dataType: "json",
 		data: data,
 		success: function(response) {
-			var data = response.data;
-			if (func && $.isFunction(func)) func.call(this, data);
+			if (response.status === "SUCCESS") {
+				const data = response.data;
+				if (func && $.isFunction(func)) func.call(this, data);
+			} else {
+				alert(getWebApiErrorInfo(response).message);
+			}
 		},
 		error: function(XMLHttpRequest, textStatus, errorThrown) {
 			if (!isPageBeingRefreshed) {
@@ -356,7 +379,7 @@ function searchSelectList(webapi, searchType, formName, func) {
 	});
 }
 
-function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey, sortType, searchAsync, func) {
+function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey, sortType, searchAsync, func, errorFunc) {
 	var params = "{";
 	params += "\"defName\":\"" + defName + "\"";
 	params += ",\"viewName\":\"" + viewName + "\"";
@@ -370,46 +393,52 @@ function searchEntityList(webapi, defName, viewName, filterName, offset, sortKey
 	}
 	params += "}";
 
-	postAsync(webapi, params, function(results){
-		var list = results.htmlData;
-		if (func && $.isFunction(func)) func.call(this, list);
-	}, searchAsync == "true" ? true : false);
+	postSearchListAsync(webapi, params, "htmlData", searchAsync == "true", func, errorFunc);
 }
 
-function searchNameList(webapi, defName, viewName, filterName, offset, func) {
+function searchNameList(webapi, defName, viewName, filterName, offset, func, errorFunc) {
 	var params = "{";
 	params += "\"defName\":\"" + defName + "\"";
 	params += ",\"viewName\":\"" + viewName + "\"";
 	params += ",\"filterName\":\"" + filterName + "\"";
 	params += ",\"offset\":\"" + offset + "\"";
 	params += "}";
-	postAsync(webapi, params, function(results){
-		var list = results.list;
-		if (func && $.isFunction(func)) func.call(this, list);
+	postSearchListAsync(webapi, params, "list", null, func, errorFunc);
+}
+
+function postSearchListAsync(webapi, params, listKey, async, func, errorFunc) {
+	postAsync(webapi, params, function(results) {
+		if (results && results.status === "SUCCESS" && Array.isArray(results[listKey])) {
+			if (func && $.isFunction(func)) func.call(this, results[listKey]);
+		} else if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, results);
+		} else {
+			alert(getWebApiErrorInfo(results).message);
+		}
+	}, async, function(XMLHttpRequest) {
+		if (errorFunc && $.isFunction(errorFunc)) {
+			errorFunc.call(this, XMLHttpRequest);
+		} else {
+			alertErrMessage(XMLHttpRequest);
+		}
 	});
 }
 
 function deleteList(webapi, oid, viewName, allVersion, _t, func) {
-	var first = true;
-	var params = "{";
-	params += "\"defName\":\"" + $(":hidden[name='defName']").val() + "\"";
-	params += ",\"_t\":\"" + _t + "\"";
-	params += ",\"oid\":[";
-	$(oid).each(function() {
-		if (first) {
-			first = false;
-		} else {
-			params += ",";
-		}
-		params += "\"" + this + "\"";
+	const params = Object.create(null);
+	params.defName = $(":hidden[name='defName']").val();
+	params._t = _t;
+	params.oid = oid;
+	params.allVersion = allVersion;
+	params.viewName = viewName;
+
+	toSearchCondParams($(":hidden[name='searchCond']").val()).forEach(param => {
+		const current = params[param.name];
+		params[param.name] = current === undefined ? param.value : [].concat(current, param.value);
 	});
-	params += "]";
-	params += ",\"allVersion\":\"" + allVersion + "\"";
-	params += ",\"viewName\":\"" + viewName + "\"";
-	params += "}";
-	postAsync(webapi, params, function(results) {
-		var message = results.message;
-		if (func && $.isFunction(func)) func.call(this, message);
+
+	postAsync(webapi, JSON.stringify(params), function(results) {
+		if (func && $.isFunction(func)) func.call(this, results.message);
 	});
 }
 

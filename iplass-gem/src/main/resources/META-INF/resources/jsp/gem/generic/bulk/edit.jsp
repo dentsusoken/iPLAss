@@ -32,7 +32,6 @@
 <%@ page import="org.iplass.mtp.view.generic.*" %>
 <%@ page import="org.iplass.mtp.view.generic.editor.*" %>
 <%@ page import="org.iplass.mtp.view.generic.element.Button" %>
-<%@ page import="org.iplass.mtp.view.generic.element.Element" %>
 <%@ page import="org.iplass.mtp.view.generic.element.section.*" %>
 <%@ page import="org.iplass.mtp.view.generic.element.property.*" %>
 <%@ page import="org.iplass.mtp.web.template.TemplateUtil" %>
@@ -343,6 +342,14 @@ ${m:outputToken('FORM_XHTML', true)}
 function onclick_cancel() {
 	$("#modal-dialog-root .modal-close", parent.document).trigger("click");
 }
+function appendSearchCondParamsForSelectedBulkUpdate() {
+	const $form = $("#detailForm");
+	const $selectedType = $form.find(":radio[name='selectAllType']:checked");
+	const isUpdateAll = $selectedType.length > 0
+			? $selectedType.val() === "all"
+			: $form.find(":hidden[name='selectAllType']").val() === "all";
+	appendSearchCondParams($form, isUpdateAll ? null : $form.find(":hidden[name='searchCond']").val());
+}
 function onclick_bulkupdate(target){
 	if (!validation()) return;
 	if ($("#confirmEditSave").val() == "true" && !confirm("${m:rs('mtp-gem-messages', 'generic.bulk.updateMsg')}")) {
@@ -369,6 +376,11 @@ function validation() {
 	return ret;
 }
 $(function() {
+	const $form = $("#detailForm");
+	$form.find(":radio[name='selectAllType']").on("change", appendSearchCondParamsForSelectedBulkUpdate);
+	// ネイティブの form.submit() は submit イベントを発火しないため、送信前からパラメータを保持する。
+	appendSearchCondParamsForSelectedBulkUpdate();
+
 	// タイトルの設定
 	$("#modal-title", parent.document).text("<%=displayName%>");<%-- XSS対応-メタの設定のため対応なし(displayName) --%>
 <%

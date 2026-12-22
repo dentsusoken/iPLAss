@@ -36,6 +36,7 @@ import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.ViewUtil;
 import org.iplass.gem.command.common.SearchResultData;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.search.handler.CheckPermissionLimitConditionOfEditLinkHandler;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEvent;
 import org.iplass.gem.command.generic.search.handler.CreateSearchResultEventHandler;
@@ -71,6 +72,7 @@ import org.iplass.mtp.impl.util.ObjectUtil;
 import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.utilityclass.definition.UtilityClassDefinitionManager;
+import org.iplass.mtp.view.filter.EntityFilter;
 import org.iplass.mtp.view.filter.EntityFilterItem;
 import org.iplass.mtp.view.generic.EntityView;
 import org.iplass.mtp.view.generic.EntityViewManager;
@@ -91,6 +93,7 @@ import org.iplass.mtp.view.generic.editor.ReferencePropertyEditor;
 import org.iplass.mtp.view.generic.editor.UserPropertyEditor;
 import org.iplass.mtp.view.generic.element.property.PropertyColumn;
 import org.iplass.mtp.view.generic.element.property.PropertyItem;
+import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection.ExclusiveControlPoint;
@@ -107,6 +110,7 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	private EntityDefinition definition;
 	private EntityView view;
 	private SearchFormView form;
+	private EntityFilter filter;
 	private Set<String> useUserPropertyEditorPropertyNameList;
 	private SearchQueryInterrupterHandler interrupterHandler;
 	private List<SearchFormViewHandler> searchFormViewHandlers;
@@ -119,6 +123,10 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 
 		evm = ManagerLocator.manager(EntityViewManager.class);
 		ucdm = ManagerLocator.manager(UtilityClassDefinitionManager.class);
+	}
+
+	public void setFilter(EntityFilter filter) {
+		this.filter = filter;
 	}
 
 	@Override
@@ -279,6 +287,14 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 		return true;
 	}
 
+	protected Optional<EntityFilterItem> getFilterItem() {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (filter == null || StringUtil.isEmpty(filterName)) {
+			return Optional.empty();
+		}
+		return Optional.ofNullable(filter.getItem(filterName));
+	}
+
 	/**
 	 * リクエスト値と検索条件のソート設定から、OrderByを決定します。
 	 */
@@ -435,6 +451,34 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	protected SearchConditionSection getConditionSection() {
 		// TODO: これはnullを返すことがあるのか？ 利用側を見ると、nullチェックをしてないものがある。
 		return getForm() != null ? getForm().getCondSection() : null;
+	}
+
+	/**
+	 * リクエストのフィルタ名が、フィルタ定義とビューのフィルタ設定で許可されているかチェックします。
+	 * フィルタ名が未指定の場合はチェックしません。
+	 */
+	protected final boolean checkFilterNameParameter() {
+		String filterName = getRequest().getParam(Constants.FILTER_NAME);
+		if (StringUtil.isEmpty(filterName)) {
+			return true;
+		}
+		SearchConditionSection conditionSection = getConditionSection();
+		if (getFilterItem().isEmpty() || conditionSection == null
+				|| !isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
+			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
+		}
+		return true;
+	}
+
+	protected final boolean rejectParameter(String messageKey) {
+		getRequest().setAttribute(Constants.MESSAGE, resourceString(messageKey));
+		return false;
+	}
+
+	protected final boolean isFilterNameAllowedByConditionSection(String filterName, SearchConditionSection conditionSection) {
+		List<FilterSetting> filterSettings = conditionSection.getFilterSetting();
+		return filterSettings.isEmpty() || filterSettings.stream()
+				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
 	}
 
 	/**
@@ -598,12 +642,7 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	}
 
 	protected Condition getDefaultCondition() {
-		SearchConditionSection section = getConditionSection();
-		if (section == null || StringUtil.isEmpty(section.getDefaultCondition())) {
-			return null;
-		}
-
-		return evm.getSearchConditionSectionDefaultCondition(getDefName(), section);
+		return ViewOperationCheckUtil.getDefaultCondition(evm, getDefName(), getConditionSection());
 	}
 
 	protected String getViewName() {

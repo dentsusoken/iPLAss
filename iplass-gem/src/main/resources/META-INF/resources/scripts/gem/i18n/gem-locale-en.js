@@ -30,6 +30,7 @@ scriptContext.gem.locale.common.dateFormatErrorMsg = "Please enter the date {0} 
 scriptContext.gem.locale.common.timeFormatErrorMsg = "Please enter the time {0} correctly. ({1})";
 scriptContext.gem.locale.common.timestampFormatErrorMsg = "Please enter the date or time {0} correctly. ({1})";
 scriptContext.gem.locale.common.maxOfDetailSearchItemsWarningMsg = "The maximum number of search conditions has been reached, so no more can be added.";
+scriptContext.gem.locale.common.fixedSearchFilterRequiredMsg = "Please select a routine search condition.";
 
 scriptContext.gem.locale.apendCategory("binary");
 scriptContext.gem.locale.binary.deleteLink = "Delete";
@@ -64,6 +65,7 @@ scriptContext.gem.locale.modal.restoreLink = "Restore";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "Error occurred";
 scriptContext.gem.locale.error.permissionErrOccurred = "Not logged in (session timeout), or you do not have permission";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "This site is for system maintenance, will not be able to provide the service temporarily. \n Please re-accessed from Wait a while.";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "item";

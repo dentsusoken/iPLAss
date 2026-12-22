@@ -26,6 +26,7 @@ import java.util.Map;
 import org.iplass.gem.GemConfigService;
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.gem.command.generic.detail.DetailCommandBase;
 import org.iplass.gem.command.generic.detail.DetailCommandContext;
 import org.iplass.mtp.ApplicationException;
@@ -121,12 +122,14 @@ public final class EntityFileUploadCommand extends DetailCommandBase {
 					GemResourceBundleUtil.resourceString("command.generic.upload.CSVUploadCommand.viewErr"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
-
-		FileSupportType fileSupportType = null;
-		if (searchFormView != null) {
-			fileSupportType = searchFormView.getCondSection()
-					.getFileSupportType();
+		if (!ViewOperationCheckUtil.isCsvUploadEnabled(searchFormView)) {
+			request.setAttribute(Constants.MESSAGE,
+					GemResourceBundleUtil.resourceString("command.generic.operationNotAllowed"));
+			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
+
+		FileSupportType fileSupportType = searchFormView.getCondSection()
+				.getFileSupportType();
 		// 未指定の場合は、GemConfigServiceから取得
 		if (fileSupportType == null) {
 			GemConfigService gemConfigService = ServiceRegistry.getRegistry()
@@ -330,27 +333,25 @@ public final class EntityFileUploadCommand extends DetailCommandBase {
 
 	private Map<String, String> getCustomColumnNameMap(EntityDefinition ed, SearchFormView searchFormView) {
 
-		if (searchFormView != null) {
-			if (StringUtil.isNotEmpty(searchFormView.getCondSection()
-					.getCsvUploadInterrupterName())) {
-				UtilityClassDefinitionManager ucdm = ManagerLocator.getInstance()
-						.getManager(UtilityClassDefinitionManager.class);
-				SearchFormCsvUploadInterrupter interrupter = null;
-				try {
-					interrupter = ucdm.createInstanceAs(SearchFormCsvUploadInterrupter.class,
-							searchFormView.getCondSection()
-									.getCsvUploadInterrupterName());
-					return interrupter.columnNameMap(ed);
-				} catch (ClassNotFoundException e) {
-					logger.error(
-							searchFormView.getCondSection()
-									.getCsvUploadInterrupterName() + " can not instantiate.",
-							e);
-					throw new ApplicationException(GemResourceBundleUtil
-							.resourceString("command.generic.upload.CSVUploadCommand.internalErr"));
-				}
-
+		if (StringUtil.isNotEmpty(searchFormView.getCondSection()
+				.getCsvUploadInterrupterName())) {
+			UtilityClassDefinitionManager ucdm = ManagerLocator.getInstance()
+					.getManager(UtilityClassDefinitionManager.class);
+			SearchFormCsvUploadInterrupter interrupter = null;
+			try {
+				interrupter = ucdm.createInstanceAs(SearchFormCsvUploadInterrupter.class,
+						searchFormView.getCondSection()
+								.getCsvUploadInterrupterName());
+				return interrupter.columnNameMap(ed);
+			} catch (ClassNotFoundException e) {
+				logger.error(
+						searchFormView.getCondSection()
+								.getCsvUploadInterrupterName() + " can not instantiate.",
+						e);
+				throw new ApplicationException(GemResourceBundleUtil
+						.resourceString("command.generic.upload.CSVUploadCommand.internalErr"));
 			}
+
 		}
 
 		return null;
