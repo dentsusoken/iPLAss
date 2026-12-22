@@ -124,6 +124,7 @@ public class MultiBulkUpdateListCommand extends MultiBulkCommandBase {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
+
 		if (context.getProperty()
 				.size() == 0) {
 			// 一括更新するプロパティ定義が一件もない場合、プロパティの一括更新が無効になっています。

@@ -421,7 +421,6 @@ function postSearchListAsync(webapi, params, listKey, async, func, errorFunc) {
 		} else {
 			alertErrMessage(XMLHttpRequest);
 		}
-		params += "\"" + this + "\"";
 	});
 }
 

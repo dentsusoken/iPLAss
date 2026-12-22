@@ -114,6 +114,7 @@ public class MultiBulkUpdateViewCommand extends MultiBulkCommandBase {
 			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
 			return Constants.CMD_EXEC_ERROR_VIEW;
 		}
+
 		MultiBulkUpdateFormViewData data = new MultiBulkUpdateFormViewData(context);
 		List<Integer> alreadyUpdated = new ArrayList<>();
 

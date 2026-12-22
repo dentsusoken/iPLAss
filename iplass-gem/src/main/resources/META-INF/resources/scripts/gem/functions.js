@@ -4745,7 +4745,7 @@ function datetimepicker(selector) {
 				params.push({ key: "entityVersion", value: entityVersion });
 			}
 			if (excludeOids && excludeOids.length > 0) {
-				params.push({ key: "excludeOid", value: excludeOids.join(",") }); 
+				params.push({ key: "excludeOid", value: excludeOids.join(",") });
 			}
 			params.push({ key: "keyword", value: keyword });
 			params.push({ key: "offset", value: serverOffset });
