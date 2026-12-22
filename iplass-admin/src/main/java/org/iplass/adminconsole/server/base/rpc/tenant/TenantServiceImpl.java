@@ -40,13 +40,11 @@ import java.util.TimeZone;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.iplass.adminconsole.server.base.i18n.AdminResourceBundleUtil;
 import org.iplass.adminconsole.server.base.rpc.util.AuthUtil;
 import org.iplass.adminconsole.server.base.service.AdminConsoleService;
 import org.iplass.adminconsole.server.base.service.auditlog.MetaDataAction;
 import org.iplass.adminconsole.server.base.service.auditlog.MetaDataAuditLogger;
 import org.iplass.adminconsole.server.metadata.rpc.MetaDataVersionCheckUtil;
-import org.iplass.adminconsole.shared.base.dto.auth.TenantNotFoundException;
 import org.iplass.adminconsole.shared.base.dto.tenant.AdminPlatformInfo;
 import org.iplass.adminconsole.shared.base.dto.tenant.TenantEnv;
 import org.iplass.adminconsole.shared.base.rpc.tenant.TenantService;
@@ -59,7 +57,6 @@ import org.iplass.mtp.definition.DefinitionManager;
 import org.iplass.mtp.impl.command.RequestContextHolder;
 import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.impl.core.TenantContext;
-import org.iplass.mtp.impl.core.TenantContextService;
 import org.iplass.mtp.impl.core.config.ServerEnv;
 import org.iplass.mtp.impl.i18n.EnableLanguages;
 import org.iplass.mtp.impl.i18n.I18nService;
@@ -98,8 +95,6 @@ public class TenantServiceImpl extends XsrfProtectedServiceServlet implements Te
 
 	private AdminConsoleService acs = ServiceRegistry.getRegistry()
 			.getService(AdminConsoleService.class);
-	private TenantContextService tcs = ServiceRegistry.getRegistry()
-			.getService(TenantContextService.class);
 	private I18nService i18n = ServiceRegistry.getRegistry()
 			.getService(I18nService.class);
 
@@ -328,13 +323,9 @@ public class TenantServiceImpl extends XsrfProtectedServiceServlet implements Te
 
 	@Override
 	public TenantEnv getTenantEnv(int tenantId) {
-		TenantContext tc = tcs.getTenantContext(tenantId);
-		if (tc != null) {
-			return createTenantEnv(tc);
-		} else {
-			logger.error(rs("TenantServiceImpl.canNotGetTenantInfoId", tenantId));
-			throw new TenantNotFoundException(rs("TenantServiceImpl.canNotGetTenantInfo"));
-		}
+		return AuthUtil.authCheckAndInvoke(getServletContext(), this.getThreadLocalRequest(), this.getThreadLocalResponse(), tenantId,
+				() -> createTenantEnv(ExecuteContext.getCurrentContext()
+						.getTenantContext()));
 	}
 
 	private TenantEnv createTenantEnv(TenantContext tc) {
@@ -342,69 +333,61 @@ public class TenantServiceImpl extends XsrfProtectedServiceServlet implements Te
 		final TenantEnv env = new TenantEnv();
 		env.setTenant(tc.loadTenantInfo());
 
-		try {
-			ExecuteContext ec = new ExecuteContext(tc);
-			ExecuteContext.initContext(ec);
+		Locale tenantLocale = TemplateUtil.getLocale();
+		env.setTenantLocale(I18nUtil.getLocaleString(tenantLocale));
 
-			Locale tenantLocale = TemplateUtil.getLocale();
-			env.setTenantLocale(I18nUtil.getLocaleString(tenantLocale));
-
-			//テナントのTimeZoneに該当するTimeZone情報を取得
-			TimeZone tenantTimeZone = TemplateUtil.getTimeZone();
-			if (timezoneMap.containsKey(tenantTimeZone.getID())) {
-				env.setTenantTimeZoneInfo(timezoneMap.get(tenantTimeZone.getID()));
-			} else {
-				//IDがマッチしない場合はoffsetで求める（この場合サマータイムに対応できない）
-				int offsetMinutes = (tenantTimeZone.getRawOffset() / (1000 * 60)) * -1; //分に変換してマイナス
-				if (tenantTimeZone.useDaylightTime()) {
-					logger.warn("not found timezone matched data. id=" + tenantTimeZone.getID() + ". not support daylight time.");
-				}
-				logger.debug("not found timezone matched data. id=" + tenantTimeZone.getID() + ". use offset pattern. offset(min)=" + offsetMinutes);
-				env.setTenantTimeZoneOffsetInMinutes(offsetMinutes);
+		//テナントのTimeZoneに該当するTimeZone情報を取得
+		TimeZone tenantTimeZone = TemplateUtil.getTimeZone();
+		if (timezoneMap.containsKey(tenantTimeZone.getID())) {
+			env.setTenantTimeZoneInfo(timezoneMap.get(tenantTimeZone.getID()));
+		} else {
+			//IDがマッチしない場合はoffsetで求める（この場合サマータイムに対応できない）
+			int offsetMinutes = (tenantTimeZone.getRawOffset() / (1000 * 60)) * -1; //分に変換してマイナス
+			if (tenantTimeZone.useDaylightTime()) {
+				logger.warn("not found timezone matched data. id=" + tenantTimeZone.getID() + ". not support daylight time.");
 			}
-
-			//デフォルトのTimeZone情報を取得(Date、Timeの変換用)
-			TimeZone defaultTimeZone = TimeZone.getDefault();
-			if (timezoneMap.containsKey(defaultTimeZone.getID())) {
-				env.setServerTimeZoneInfo(timezoneMap.get(defaultTimeZone.getID()));
-			} else {
-				//IDがマッチしない場合はoffsetで求める（この場合サマータイムに対応できない）
-				int offsetMinutes = (defaultTimeZone.getRawOffset() / (1000 * 60)) * -1; //分に変換してマイナス
-				if (defaultTimeZone.useDaylightTime()) {
-					logger.warn("not found timezone matched data. id=" + defaultTimeZone.getID() + ". not support daylight time.");
-				}
-				logger.debug("not found timezone matched data. id=" + defaultTimeZone.getID() + ". use offset pattern. offset(min)=" + offsetMinutes);
-				env.setServerTimeZoneOffsetInMinutes(offsetMinutes);
-			}
-
-			//Inputは3種類あるが、とりあえずja_JPかen_USに分類（他はヨーロッパ系）
-			String inputLocale = env.getTenantLocale();
-			if (inputLocale.equalsIgnoreCase("ja")) {
-				//localeがjaの場合はja_JPに変更
-				inputLocale = "ja_JP";
-			}
-			if (!inputLocale.equalsIgnoreCase("ja_JP")) {
-				//ja_JP以外の場合はen_US
-				inputLocale = "en_US";
-			}
-			env.setInputLocale(inputLocale);
-
-			env.setOutputDateFormat(TemplateUtil.getLocaleFormat()
-					.getOutputDateFormat());
-			env.setOutputTimeSecFormat(TemplateUtil.getLocaleFormat()
-					.getOutputTimeSecFormat());
-			env.setOutputDateTimeSecFormat(TemplateUtil.getLocaleFormat()
-					.getOutputDatetimeSecFormat());
-
-			RdbAdapterService ras = ServiceRegistry.getRegistry()
-					.getService(RdbAdapterService.class);
-			RdbAdapter adapter = ras.getRdbAdapter();
-			env.setRdbAdapterName(adapter != null ? adapter.getClass()
-					.getSimpleName() : "");
-
-		} finally {
-			ExecuteContext.finContext();
+			logger.debug("not found timezone matched data. id=" + tenantTimeZone.getID() + ". use offset pattern. offset(min)=" + offsetMinutes);
+			env.setTenantTimeZoneOffsetInMinutes(offsetMinutes);
 		}
+
+		//デフォルトのTimeZone情報を取得(Date、Timeの変換用)
+		TimeZone defaultTimeZone = TimeZone.getDefault();
+		if (timezoneMap.containsKey(defaultTimeZone.getID())) {
+			env.setServerTimeZoneInfo(timezoneMap.get(defaultTimeZone.getID()));
+		} else {
+			//IDがマッチしない場合はoffsetで求める（この場合サマータイムに対応できない）
+			int offsetMinutes = (defaultTimeZone.getRawOffset() / (1000 * 60)) * -1; //分に変換してマイナス
+			if (defaultTimeZone.useDaylightTime()) {
+				logger.warn("not found timezone matched data. id=" + defaultTimeZone.getID() + ". not support daylight time.");
+			}
+			logger.debug("not found timezone matched data. id=" + defaultTimeZone.getID() + ". use offset pattern. offset(min)=" + offsetMinutes);
+			env.setServerTimeZoneOffsetInMinutes(offsetMinutes);
+		}
+
+		//Inputは3種類あるが、とりあえずja_JPかen_USに分類（他はヨーロッパ系）
+		String inputLocale = env.getTenantLocale();
+		if (inputLocale.equalsIgnoreCase("ja")) {
+			//localeがjaの場合はja_JPに変更
+			inputLocale = "ja_JP";
+		}
+		if (!inputLocale.equalsIgnoreCase("ja_JP")) {
+			//ja_JP以外の場合はen_US
+			inputLocale = "en_US";
+		}
+		env.setInputLocale(inputLocale);
+
+		env.setOutputDateFormat(TemplateUtil.getLocaleFormat()
+				.getOutputDateFormat());
+		env.setOutputTimeSecFormat(TemplateUtil.getLocaleFormat()
+				.getOutputTimeSecFormat());
+		env.setOutputDateTimeSecFormat(TemplateUtil.getLocaleFormat()
+				.getOutputDatetimeSecFormat());
+
+		RdbAdapterService ras = ServiceRegistry.getRegistry()
+				.getService(RdbAdapterService.class);
+		RdbAdapter adapter = ras.getRdbAdapter();
+		env.setRdbAdapterName(adapter != null ? adapter.getClass()
+				.getSimpleName() : "");
 
 		return env;
 	}
@@ -467,10 +450,6 @@ public class TenantServiceImpl extends XsrfProtectedServiceServlet implements Te
 						return info;
 					}
 				});
-	}
-
-	private static String rs(String key, Object... arguments) {
-		return AdminResourceBundleUtil.resourceString(key, arguments);
 	}
 
 }
