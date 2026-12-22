@@ -415,8 +415,45 @@ public class MetaAuthenticationPolicy extends BaseRootMetaData implements Defina
 			return false;
 		}
 
+		/**
+		 * アカウントロックアウト機能が有効か否かを判定する。
+		 * ロックアウトするまでの失敗回数（閾値）が0より大きい場合に有効とする。
+		 * アカウントがロックアウト中か否かの判定には {@link #isLockedout(BuiltinAccount, long)} を利用すること。
+		 *
+		 * @return true:ロックアウト機能が有効/false:ロックアウトしない設定
+		 */
 		public boolean isCheckLockout() {
 			return accountLockoutPolicy.getLockoutFailureCount() > 0;
+		}
+
+		/**
+		 * アカウントが指定時刻においてロックアウト中か否かを判定する。
+		 * 失敗回数がロックアウト閾値以上で、かつロックアウト期間内（無期限の場合は常に）の場合にロックアウト中とする。
+		 *
+		 * @param account 判定対象のアカウント
+		 * @param now 現在時刻（ミリ秒）。ExecuteContext#currentTimestampは利用せず、System.currentTimeMillis()の値を指定すること
+		 * @return true:ロックアウト中/false:ロックアウトしていない
+		 */
+		public boolean isLockedout(BuiltinAccount account, long now) {
+			if (!isCheckLockout()) {
+				return false;
+			}
+			if (account.getLoginErrorCnt() < accountLockoutPolicy.getLockoutFailureCount()) {
+				return false;
+			}
+			int lockoutDuration = accountLockoutPolicy.getLockoutDuration();
+			//ロックアウト期間が無期限
+			if (lockoutDuration == 0) {
+				return true;
+			}
+			//以前のデータではエラー回数が0以上で、エラー日時が入っていないものがある
+			Timestamp loginErrorDate = account.getLoginErrorDate();
+			if (loginErrorDate == null) {
+				return true;
+			}
+			//ロックアウト期間内か
+			long lockoutEndTime = loginErrorDate.getTime() + TimeUnit.MINUTES.toMillis(lockoutDuration);
+			return now <= lockoutEndTime;
 		}
 
 		/**
@@ -456,26 +493,13 @@ public class MetaAuthenticationPolicy extends BaseRootMetaData implements Defina
 
 			//ロックアウトチェック
 			if (isCheckLockout()) {
-
 				//ロックアウト確認
-				if (account.getLoginErrorCnt() >= accountLockoutPolicy.getLockoutFailureCount()) {
-					//ロックアウト期間確認
-					Timestamp loginErrorDate = account.getLoginErrorDate();
-					if (accountLockoutPolicy.getLockoutDuration() == 0
-							|| loginErrorDate == null//以前のデータではエラー回数が0以上で、エラー日時が入っていないものがある
-							|| loginErrorDate.getTime() + TimeUnit.MINUTES.toMillis(accountLockoutPolicy.getLockoutDuration()) >= currentTime) {
-						accountHandle.setAccountLocked(true);
-					} else {
-						//ロックアウト期間経過後
-						account.resetLoginErrorCount();
-						isUpdateAccount = true;
-					}
-				} else {
-					//ロックアウトしてなく、かつログイン成功なので、ロックアウト回数が1以上だったら、クリアする
-					if (account.getLoginErrorCnt() > 0) {
-						account.resetLoginErrorCount();
-						isUpdateAccount = true;
-					}
+				if (isLockedout(account, currentTime)) {
+					accountHandle.setAccountLocked(true);
+				} else if (account.getLoginErrorCnt() > 0) {
+					//ロックアウト期間経過後、またはロックアウトしてなくログイン成功のため、ロックアウト回数をクリアする
+					account.resetLoginErrorCount();
+					isUpdateAccount = true;
 				}
 			}
 
