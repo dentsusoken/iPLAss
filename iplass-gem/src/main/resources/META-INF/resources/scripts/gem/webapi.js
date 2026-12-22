@@ -161,17 +161,17 @@ function getWebApiErrorInfo(error) {
 
 	const exceptionType = response != null ? response.exceptionType : null;
 	if (exceptionType === "org.iplass.mtp.auth.NoPermissionException") {
-		return { message: scriptContext.gem.locale.error.permissionErrOccurred, isPermissionError: true, isMaintenanceError: false };
+		return { message: scriptContext.gem.locale.error.permissionErrOccurred, isPermissionError: true };
 	}
 	if (exceptionType === "org.iplass.mtp.tenant.available.UnavailableException") {
-		return { message: scriptContext.gem.locale.error.maintenanceErrOccurred, isPermissionError: false, isMaintenanceError: true };
+		return { message: scriptContext.gem.locale.error.maintenanceErrOccurred, isPermissionError: false };
 	}
 
 	const message = response != null && typeof response.status === "string"
 			&& response.message != null && response.message !== ""
 		? response.message
 		: scriptContext.gem.locale.error.errOccurred;
-	return { message: message, isPermissionError: false, isMaintenanceError: false };
+	return { message: message, isPermissionError: false };
 }
 
 function alertErrMessage(XMLHttpRequest) {

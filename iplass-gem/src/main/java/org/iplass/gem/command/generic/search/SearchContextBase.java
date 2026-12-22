@@ -457,13 +457,13 @@ public abstract class SearchContextBase implements SearchContext, CreateSearchRe
 	 * リクエストのフィルタ名が、フィルタ定義とビューのフィルタ設定で許可されているかチェックします。
 	 * フィルタ名が未指定の場合はチェックしません。
 	 */
-	protected final boolean checkFilterNameParameter(Optional<EntityFilterItem> filterItem) {
+	protected final boolean checkFilterNameParameter() {
 		String filterName = getRequest().getParam(Constants.FILTER_NAME);
 		if (StringUtil.isEmpty(filterName)) {
 			return true;
 		}
 		SearchConditionSection conditionSection = getConditionSection();
-		if (filterItem.isEmpty() || conditionSection == null
+		if (getFilterItem().isEmpty() || conditionSection == null
 				|| !isFilterNameAllowedByConditionSection(filterName, conditionSection)) {
 			return rejectParameter("command.generic.search.SearchListContext.filterSettingNotFoundErr");
 		}

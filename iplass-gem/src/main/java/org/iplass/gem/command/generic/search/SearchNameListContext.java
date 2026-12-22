@@ -89,7 +89,7 @@ public class SearchNameListContext extends SearchContextBase {
 
 	@Override
 	public boolean checkParameter() {
-		return checkFilterNameParameter(getFilterItem());
+		return checkFilterNameParameter();
 	}
 
 	@Override
