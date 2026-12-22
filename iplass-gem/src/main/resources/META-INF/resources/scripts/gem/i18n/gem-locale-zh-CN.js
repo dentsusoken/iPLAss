@@ -29,6 +29,7 @@ scriptContext.gem.locale.common.dateFormatErrorMsg = "请输入正确的日期 {
 scriptContext.gem.locale.common.timeFormatErrorMsg = "请输入正确的时间 {0}。 ({1})";
 scriptContext.gem.locale.common.timestampFormatErrorMsg = "请输入正确的日期或时间 {0}。 ({1})";
 scriptContext.gem.locale.common.maxOfDetailSearchItemsWarningMsg = "搜索条件已达到最大数量，无法再添加。";
+scriptContext.gem.locale.common.fixedSearchFilterRequiredMsg = "请选择一项定型搜索条件。";
 
 scriptContext.gem.locale.apendCategory("binary");
 scriptContext.gem.locale.binary.deleteLink = "删除";
@@ -62,6 +63,7 @@ scriptContext.gem.locale.modal.restoreLink = "复原";
 scriptContext.gem.locale.apendCategory("error");
 scriptContext.gem.locale.error.errOccurred = "发生错误";
 scriptContext.gem.locale.error.permissionErrOccurred = "您没有权限或（会话超时）未登录";
+scriptContext.gem.locale.error.maintenanceErrOccurred = "这个网站正在系统维护，暂时不能够提供服务。 \n请稍等片刻后重新访问。";
 
 scriptContext.gem.locale.apendCategory("pager");
 scriptContext.gem.locale.pager.count = "件";

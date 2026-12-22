@@ -22,15 +22,12 @@
 <%@ taglib prefix="m" uri="http://iplass.org/tags/mtp"%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8" trimDirectiveWhitespaces="true"%>
 
-<%@ page import="java.sql.Timestamp" %>
-<%@ page import="java.text.ParseException" %>
 <%@ page import="java.util.Date"%>
 <%@ page import="java.util.List" %>
 <%@ page import="org.iplass.mtp.auth.AuthContext" %>
 <%@ page import="org.iplass.mtp.entity.permission.EntityPermission" %>
 <%@ page import="org.iplass.mtp.entity.definition.*" %>
 <%@ page import="org.iplass.mtp.entity.definition.properties.*" %>
-<%@ page import="org.iplass.mtp.entity.Entity"%>
 <%@ page import="org.iplass.mtp.view.generic.*" %>
 <%@ page import="org.iplass.mtp.view.generic.editor.*" %>
 <%@ page import="org.iplass.mtp.view.generic.element.property.PropertyColumn"%>
@@ -124,7 +121,7 @@
 	if (gridHeight == null || gridHeight < 0) {
 		gridHeight = 160;
 	}
-	
+
 	// searchAsync
 	boolean searchAsync = parts.isSearchAsync();
 
@@ -137,7 +134,7 @@
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		cellStyle = cellStyle + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>
@@ -154,6 +151,9 @@ ${m:esc(MetaEntityListParts_title)}
 </form>
 <script type="text/javascript">
 $(function() {
+	var $errorMessage = $("<span />").addClass("error").attr("role", "alert").hide();
+	$("#form_<%=id%>").after($errorMessage);
+
 	var cellAttrFunc = function (rowId, val, rowObject, colModel, rdata) {
 <%
 	if (section.isGroupingData()) {
@@ -409,7 +409,9 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 	function search() {
 
-		var searchAsync = "<%=searchAsync%>" == "true" ? true : false;
+		$errorMessage.empty().hide();
+
+		var searchAsync = "<%=searchAsync%>" == "true";
 
 		var entityListLink = $("#topview-parts-id_${partsCnt} ").find('.link-list-01.entity-list');
 
@@ -425,7 +427,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			loading.removeClass("ui-state-active");
 			loading.removeClass("ui-state-default");
 			loading.show();
-			
+
 			//　読み込み中はボタン行を非表示にする
 			entityListLink.hide();
 		}
@@ -514,6 +516,15 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 			$("#topview-parts-id_${partsCnt}").show();
 			$(".fixHeight").fixHeight();
+		}, error => {
+			grid.clearGridData(true);
+			$pager.setPage(offset, 0, null);
+			$("#topview-parts-id_${partsCnt}").show();
+			if (searchAsync) {
+				$("#load_searchResult_<%=id%>").hide();
+				entityListLink.show();
+			}
+			$errorMessage.text(getWebApiErrorInfo(error).message).show();
 		});
 	}
 });
