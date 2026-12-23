@@ -24,6 +24,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -95,15 +96,23 @@ public final class ViewOperationCheckUtil {
 		return entityViewManager.getSearchConditionSectionDefaultCondition(definitionName, section);
 	}
 
+	/**
+	 * 選択されたデータのうち、実際に操作する版がデフォルト検索条件の範囲内かを返します。
+	 * @param specificVersion 選択された版だけを操作する場合は true、現行版または全版を操作する場合は false
+	 */
 	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
 			EntityViewManager entityViewManager, String definitionName, SearchFormView searchView, boolean versionedEntity,
-			Collection<? extends Entity> selectedEntities, RequestContext request) {
+			boolean specificVersion, Collection<? extends Entity> selectedEntities, RequestContext request) {
 		SearchConditionSection conditionSection = searchView.getCondSection();
 		if (conditionSection == null || StringUtil.isBlank(conditionSection.getDefaultCondition())) {
 			return true;
 		}
 		if (selectedEntities.isEmpty()) {
 			return true;
+		}
+		if (selectedEntities.stream()
+				.anyMatch(entity -> entity == null || StringUtil.isBlank(entity.getOid()))) {
+			return false;
 		}
 
 		RequestContext searchRequest = createSearchRequest(request);
@@ -114,21 +123,17 @@ public final class ViewOperationCheckUtil {
 		}
 
 		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
+		Set<String> currentOids = !versionedEntity || specificVersion ? Set.of()
+				: AuthContext.doPrivileged(() -> searchCurrentOids(entityManager, definitionName, selectedEntities));
 		Set<SelectedEntity> currentEntities = new LinkedHashSet<>();
 		Set<SelectedEntity> versionedEntities = new LinkedHashSet<>();
 		for (Entity selectedEntity : selectedEntities) {
-			if (selectedEntity == null || StringUtil.isBlank(selectedEntity.getOid())) {
-				return false;
-			}
 			String oid = selectedEntity.getOid();
 			Long version = selectedEntity.getVersion();
-			if (!versionedEntity || version == null) { // 版の指定がないときは、現在の版を確認します。
+			if (!versionedEntity || version == null || currentOids.contains(oid)) { // 現行版を操作するときは、現行版を確認します。
 				currentEntities.add(new SelectedEntity(oid, null));
-			} else if (versionedSearch) { // 一覧が全バージョン検索のときは、送られた版を確認します。
+			} else { // 選択された版だけを操作するときや、現行版がないときは、選択された版を確認します。
 				versionedEntities.add(new SelectedEntity(oid, version));
-			} else { // 一覧が全バージョン検索でないときは、送られた版と現在の版の両方を確認します。
-				versionedEntities.add(new SelectedEntity(oid, version));
-				currentEntities.add(new SelectedEntity(oid, null));
 			}
 		}
 
@@ -239,6 +244,25 @@ public final class ViewOperationCheckUtil {
 			searchParams.put(searchParamName, request.getParams(parameterName));
 		}
 		return searchParams;
+	}
+
+	/** 選択されたデータのうち、現行版があるデータの OID を返します。 */
+	private static Set<String> searchCurrentOids(EntityManager entityManager, String definitionName,
+			Collection<? extends Entity> selectedEntities) {
+		List<String> oids = selectedEntities.stream()
+				.map(Entity::getOid)
+				.distinct()
+				.toList();
+		Set<String> currentOids = new HashSet<>();
+		for (int start = 0; start < oids.size(); start += IN_CLAUSE_BATCH_SIZE) {
+			Query query = new Query().select(Entity.OID)
+					.from(definitionName)
+					.where(new In(Entity.OID, oids.subList(start, Math.min(start + IN_CLAUSE_BATCH_SIZE, oids.size()))
+							.toArray()));
+			entityManager.search(query)
+					.forEach(row -> currentOids.add((String) row[0]));
+		}
+		return currentOids;
 	}
 
 	private static long countMatchingEntities(EntityManager entityManager, String definitionName, Set<SelectedEntity> selectedEntities,

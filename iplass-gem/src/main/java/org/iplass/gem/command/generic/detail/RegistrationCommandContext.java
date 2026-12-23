@@ -123,7 +123,7 @@ public abstract class RegistrationCommandContext extends GenericCommandContext {
 	 * @return Load時に最新データを強制的に取得するか
 	 */
 	@Deprecated
-	protected boolean isLoadLatestVersionedEntity() {
+	public boolean isLoadLatestVersionedEntity() {
 		return loadLatestVersionedEntity;
 	}
 
