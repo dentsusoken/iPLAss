@@ -31,10 +31,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.iplass.gem.command.Constants;
 import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.RequestContextWrapper;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
+import org.iplass.mtp.entity.permission.EntityPermission;
 import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
@@ -114,9 +116,35 @@ public final class ViewOperationCheckUtil {
 			}
 		}
 
-		return countMatchingEntities(entityManager, definitionName, currentEntities, false, defaultCondition)
-				+ countMatchingEntities(entityManager, definitionName, versionedEntities, true, defaultCondition) == currentEntities.size()
-						+ versionedEntities.size();
+		// 一覧の検索と同じ版・言語・限定条件で評価する
+		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, request);
+		boolean localized = searchView.isLocalizationData();
+		List<String> withoutConditionReferenceName = searchView.getWithoutConditionReferenceName();
+		long matchingCount = EntityPermission.doQueryAs(
+				withoutConditionReferenceName != null ? withoutConditionReferenceName.toArray(String[]::new) : null,
+				() -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
+						!versionedEntity && versionedSearch, localized, defaultCondition)
+						+ countMatchingEntities(entityManager, definitionName, versionedEntities, true,
+								versionedSearch, localized, defaultCondition));
+		return matchingCount == currentEntities.size() + versionedEntities.size();
+	}
+
+	/**
+	 * 選択元の一覧が、全バージョン検索または保存時の版での参照先検索だったかを返します。
+	 */
+	private static boolean isVersionedSearch(SearchFormView searchView, boolean versionedEntity, RequestContext request) {
+		boolean detailSearch = Constants.SEARCH_TYPE_DETAIL.equals(getSearchConditionParam(request, Constants.SEARCH_TYPE));
+		if (versionedEntity) {
+			return "1".equals(getSearchConditionParam(request,
+					detailSearch ? Constants.SEARCH_ALL_VERSION_DETAIL : Constants.SEARCH_ALL_VERSION));
+		}
+		return searchView.isCanVersionedReferenceSearchForNoneVersionedEntity()
+				&& "1".equals(getSearchConditionParam(request,
+						detailSearch ? Constants.SEARCH_SAVED_VERSION_DETAIL : Constants.SEARCH_SAVED_VERSION));
+	}
+
+	private static String getSearchConditionParam(RequestContext request, String name) {
+		return request.getParam("true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT)) ? SEARCH_COND_PARAM_PREFIX + name : name);
 	}
 
 	private static Condition getDefaultCondition(EntityViewManager entityViewManager, String definitionName,
@@ -170,19 +198,20 @@ public final class ViewOperationCheckUtil {
 	}
 
 	private static long countMatchingEntities(EntityManager entityManager, String definitionName, Set<SelectedEntity> selectedEntities,
-			boolean versioned, Condition defaultCondition) {
+			boolean specifyVersion, boolean versionedSearch, boolean localized, Condition defaultCondition) {
 		List<SelectedEntity> entities = new ArrayList<>(selectedEntities);
 		long matchingCount = 0;
 		for (int start = 0; start < entities.size(); start += IN_CLAUSE_BATCH_SIZE) {
 			List<SelectedEntity> batch = entities.subList(start, Math.min(start + IN_CLAUSE_BATCH_SIZE, entities.size()));
 			Query query = new Query().from(definitionName)
-					.where(new And(createSelectedEntityCondition(batch, versioned), (Condition) defaultCondition.copy()));
-			if (versioned) {
+					.where(new And(createSelectedEntityCondition(batch, specifyVersion), (Condition) defaultCondition.copy()));
+			if (specifyVersion) {
 				query.selectDistinct(Entity.OID, Entity.VERSION);
 			} else {
 				query.selectDistinct(Entity.OID);
 			}
-			query.setVersioned(versioned);
+			query.setVersioned(versionedSearch);
+			query.setLocalized(localized);
 			matchingCount += entityManager.count(query);
 		}
 		return matchingCount;
