@@ -120,12 +120,15 @@ public final class ViewOperationCheckUtil {
 			if (selectedEntity == null || StringUtil.isBlank(selectedEntity.getOid())) {
 				return false;
 			}
+			String oid = selectedEntity.getOid();
 			Long version = selectedEntity.getVersion();
-			// 一覧が全バージョン検索でないときは、送られた版ではなく現在の版で確認します。
-			if (versionedEntity && versionedSearch && version != null) {
-				versionedEntities.add(new SelectedEntity(selectedEntity.getOid(), version));
-			} else {
-				currentEntities.add(new SelectedEntity(selectedEntity.getOid(), null));
+			if (!versionedEntity || version == null) { // 版の指定がないときは、現在の版を確認します。
+				currentEntities.add(new SelectedEntity(oid, null));
+			} else if (versionedSearch) { // 一覧が全バージョン検索のときは、送られた版を確認します。
+				versionedEntities.add(new SelectedEntity(oid, version));
+			} else { // 一覧が全バージョン検索でないときは、送られた版と現在の版の両方を確認します。
+				versionedEntities.add(new SelectedEntity(oid, version));
+				currentEntities.add(new SelectedEntity(oid, null));
 			}
 		}
 
