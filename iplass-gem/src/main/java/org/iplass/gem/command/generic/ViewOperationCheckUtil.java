@@ -113,6 +113,7 @@ public final class ViewOperationCheckUtil {
 			return true;
 		}
 
+		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
 		Set<SelectedEntity> currentEntities = new LinkedHashSet<>();
 		Set<SelectedEntity> versionedEntities = new LinkedHashSet<>();
 		for (Entity selectedEntity : selectedEntities) {
@@ -120,7 +121,8 @@ public final class ViewOperationCheckUtil {
 				return false;
 			}
 			Long version = selectedEntity.getVersion();
-			if (versionedEntity && version != null) {
+			// 一覧が全バージョン検索でないときは、送られた版ではなく現在の版で確認します。
+			if (versionedEntity && versionedSearch && version != null) {
 				versionedEntities.add(new SelectedEntity(selectedEntity.getOid(), version));
 			} else {
 				currentEntities.add(new SelectedEntity(selectedEntity.getOid(), null));
@@ -128,7 +130,6 @@ public final class ViewOperationCheckUtil {
 		}
 
 		// 一覧の検索と同じ版・言語・権限で評価する
-		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
 		boolean localized = searchView.isLocalizationData();
 		SearchQueryContext queryContext = getSearchQueryContext(definitionName, searchView, versionedSearch, defaultCondition, searchRequest);
 		Supplier<Long> counter = () -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
