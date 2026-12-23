@@ -24,7 +24,7 @@ import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -136,18 +136,15 @@ public final class ViewOperationCheckUtil {
 		}
 
 		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
-		Set<String> currentOids = !versionedEntity || specificVersion ? Set.of()
-				: AuthContext.doPrivileged(() -> searchCurrentOids(entityManager, definitionName, selectedEntities));
+		Map<String, Long> currentVersions = !versionedEntity || specificVersion ? Map.of()
+				: AuthContext.doPrivileged(() -> searchCurrentVersions(entityManager, definitionName, selectedEntities));
 		Set<SelectedEntity> currentEntities = new LinkedHashSet<>();
 		Set<SelectedEntity> versionedEntities = new LinkedHashSet<>();
 		for (Entity selectedEntity : selectedEntities) {
 			String oid = selectedEntity.getOid();
-			Long version = selectedEntity.getVersion();
-			if (!versionedEntity || version == null || currentOids.contains(oid)) { // 現行版を操作するときは、現行版を確認します。
-				currentEntities.add(new SelectedEntity(oid, null));
-			} else { // 選択された版だけを操作するときや、現行版がないときは、選択された版を確認します。
-				versionedEntities.add(new SelectedEntity(oid, version));
-			}
+			// 現行版を操作するときは現行版を、選択された版だけを操作するときや現行版がないときは選択された版を確認します。
+			Long version = versionedEntity ? currentVersions.getOrDefault(oid, selectedEntity.getVersion()) : null;
+			(version == null ? currentEntities : versionedEntities).add(new SelectedEntity(oid, version));
 		}
 
 		// 一覧の検索と同じ版・言語・権限で評価する
@@ -277,23 +274,23 @@ public final class ViewOperationCheckUtil {
 		return searchParams;
 	}
 
-	/** 選択されたデータのうち、現行版があるデータの OID を返します。 */
-	private static Set<String> searchCurrentOids(EntityManager entityManager, String definitionName,
+	/** 選択されたデータのうち、現行版があるデータの OID と現行版の番号を返します。 */
+	private static Map<String, Long> searchCurrentVersions(EntityManager entityManager, String definitionName,
 			Collection<? extends Entity> selectedEntities) {
 		List<String> oids = selectedEntities.stream()
 				.map(Entity::getOid)
 				.distinct()
 				.toList();
-		Set<String> currentOids = new HashSet<>();
+		Map<String, Long> currentVersions = new HashMap<>();
 		for (int start = 0; start < oids.size(); start += IN_CLAUSE_BATCH_SIZE) {
-			Query query = new Query().select(Entity.OID)
+			Query query = new Query().select(Entity.OID, Entity.VERSION)
 					.from(definitionName)
 					.where(new In(Entity.OID, oids.subList(start, Math.min(start + IN_CLAUSE_BATCH_SIZE, oids.size()))
 							.toArray()));
 			entityManager.search(query)
-					.forEach(row -> currentOids.add((String) row[0]));
+					.forEach(row -> currentVersions.put((String) row[0], (Long) row[1]));
 		}
-		return currentOids;
+		return currentVersions;
 	}
 
 	private static long countMatchingEntities(EntityManager entityManager, String definitionName, Set<SelectedEntity> selectedEntities,
