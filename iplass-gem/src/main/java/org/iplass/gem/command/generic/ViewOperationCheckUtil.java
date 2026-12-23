@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
@@ -138,6 +139,14 @@ public final class ViewOperationCheckUtil {
 		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
 		Map<String, Long> currentVersions = !versionedEntity || specificVersion ? Map.of()
 				: AuthContext.doPrivileged(() -> searchCurrentVersions(entityManager, definitionName, selectedEntities));
+		// DBによってはOIDの末尾の空白や大文字・小文字が区別されないため、表記の異なるOIDは拒否します。
+		if (!selectedEntities.stream()
+				.map(Entity::getOid)
+				.collect(Collectors.toSet())
+				.containsAll(currentVersions.keySet())) {
+			return false;
+		}
+
 		Set<SelectedEntity> currentEntities = new LinkedHashSet<>();
 		Set<SelectedEntity> versionedEntities = new LinkedHashSet<>();
 		for (Entity selectedEntity : selectedEntities) {
