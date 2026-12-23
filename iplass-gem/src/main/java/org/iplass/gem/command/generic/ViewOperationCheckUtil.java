@@ -30,7 +30,9 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.iplass.gem.command.Constants;
@@ -43,18 +45,22 @@ import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.EntityRuntimeException;
 import org.iplass.mtp.entity.permission.EntityPermission;
+import org.iplass.mtp.entity.query.PreparedQuery;
 import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.Condition;
 import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.entity.query.condition.predicate.In;
+import org.iplass.mtp.entity.query.condition.predicate.IsNotNull;
 import org.iplass.mtp.impl.command.RequestContextHolder;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.utilityclass.definition.UtilityClassDefinitionManager;
+import org.iplass.mtp.view.filter.EntityFilterManager;
 import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.SearchFormView;
 import org.iplass.mtp.view.generic.SearchQueryContext;
 import org.iplass.mtp.view.generic.SearchQueryInterrupter;
 import org.iplass.mtp.view.generic.SearchQueryInterrupter.SearchQueryType;
+import org.iplass.mtp.view.generic.element.section.FilterSetting;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
 import org.slf4j.Logger;
@@ -96,8 +102,15 @@ public final class ViewOperationCheckUtil {
 		return entityViewManager.getSearchConditionSectionDefaultCondition(definitionName, section);
 	}
 
+	public static boolean isFilterNameAllowed(String filterName, SearchConditionSection section) {
+		List<FilterSetting> filterSettings = section.getFilterSetting();
+		return filterSettings.isEmpty() || filterSettings.stream()
+				.anyMatch(filterSetting -> filterSetting != null && filterName.equals(filterSetting.getFilterName()));
+	}
+
 	/**
 	 * 選択されたデータのうち、実際に操作する版がデフォルト検索条件の範囲内かを返します。
+	 * 定型検索の一覧から選択された場合は、一覧と同じフィルタの条件を満たすデータも範囲内とします。
 	 * @param specificVersion 選択された版だけを操作する場合は true、現行版または全版を操作する場合は false
 	 */
 	public static boolean areSelectedEntitiesWithinDefaultCondition(EntityManager entityManager,
@@ -139,13 +152,31 @@ public final class ViewOperationCheckUtil {
 
 		// 一覧の検索と同じ版・言語・権限で評価する
 		boolean localized = searchView.isLocalizationData();
-		SearchQueryContext queryContext = getSearchQueryContext(definitionName, searchView, versionedSearch, defaultCondition, searchRequest);
-		Supplier<Long> counter = () -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
-				!versionedEntity && versionedSearch, localized, defaultCondition)
-				+ countMatchingEntities(entityManager, definitionName, versionedEntities, true, versionedSearch, localized, defaultCondition);
-		long matchingCount = queryContext.isDoPrivileged() ? AuthContext.doPrivileged(counter)
-				: EntityPermission.doQueryAs(queryContext.getWithoutConditionReferenceName(), counter);
-		return matchingCount == currentEntities.size() + versionedEntities.size();
+		Predicate<Condition> allMatch = condition -> {
+			SearchQueryContext queryContext = getSearchQueryContext(definitionName, searchView, versionedSearch, condition, searchRequest);
+			Supplier<Long> counter = () -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
+					!versionedEntity && versionedSearch, localized, condition)
+					+ countMatchingEntities(entityManager, definitionName, versionedEntities, true, versionedSearch, localized, condition);
+			long matchingCount = queryContext.isDoPrivileged() ? AuthContext.doPrivileged(counter)
+					: EntityPermission.doQueryAs(queryContext.getWithoutConditionReferenceName(), counter);
+			return matchingCount == currentEntities.size() + versionedEntities.size();
+		};
+		return allMatch.test(defaultCondition) || getFilterCondition(definitionName, conditionSection, searchRequest).filter(allMatch)
+				.isPresent();
+	}
+
+	/** 選択元の一覧が、デフォルト検索条件を併用しない定型検索だった場合に、フィルタの条件を返します。 */
+	private static Optional<Condition> getFilterCondition(String definitionName, SearchConditionSection section,
+			RequestContext searchRequest) {
+		String filterName = searchRequest.getParam(Constants.FILTER_NAME);
+		boolean filterOnly = Constants.SEARCH_TYPE_FIXED.equals(searchRequest.getParam(Constants.SEARCH_TYPE))
+				&& StringUtil.isNotEmpty(filterName) && isFilterNameAllowed(filterName, section)
+				&& !section.isUseDefaultConditionWithFilterDefinition() && !section.isHideFixedCondition();
+		return Optional.ofNullable(filterOnly ? ManagerLocator.manager(EntityFilterManager.class)
+				.get(definitionName) : null)
+				.map(filter -> filter.getItem(filterName))
+				.map(item -> item.getCondition() != null ? new PreparedQuery(item.getCondition()).condition(null)
+						: new IsNotNull(Entity.OID)); // 条件のないフィルタは、すべてのデータが対象です。
 	}
 
 	/**
@@ -153,10 +184,10 @@ public final class ViewOperationCheckUtil {
 	 * クエリの変更は範囲チェックに反映しません。
 	 */
 	private static SearchQueryContext getSearchQueryContext(String definitionName, SearchFormView searchView, boolean versionedSearch,
-			Condition defaultCondition, RequestContext searchRequest) {
+			Condition condition, RequestContext searchRequest) {
 		Query query = new Query().select(Entity.OID, Entity.VERSION)
 				.from(definitionName)
-				.where(new And((Condition) defaultCondition.copy()));
+				.where(new And((Condition) condition.copy()));
 		query.setVersioned(versionedSearch);
 		query.setLocalized(searchView.isLocalizationData());
 		SearchQueryInterrupter interrupter = createInterrupter(searchView.getInterrupterName());
@@ -266,13 +297,13 @@ public final class ViewOperationCheckUtil {
 	}
 
 	private static long countMatchingEntities(EntityManager entityManager, String definitionName, Set<SelectedEntity> selectedEntities,
-			boolean specifyVersion, boolean versionedSearch, boolean localized, Condition defaultCondition) {
+			boolean specifyVersion, boolean versionedSearch, boolean localized, Condition condition) {
 		List<SelectedEntity> entities = new ArrayList<>(selectedEntities);
 		long matchingCount = 0;
 		for (int start = 0; start < entities.size(); start += IN_CLAUSE_BATCH_SIZE) {
 			List<SelectedEntity> batch = entities.subList(start, Math.min(start + IN_CLAUSE_BATCH_SIZE, entities.size()));
 			Query query = new Query().from(definitionName)
-					.where(new And(createSelectedEntityCondition(batch, specifyVersion), (Condition) defaultCondition.copy()));
+					.where(new And(createSelectedEntityCondition(batch, specifyVersion), (Condition) condition.copy()));
 			if (specifyVersion) {
 				query.selectDistinct(Entity.OID, Entity.VERSION);
 			} else {
