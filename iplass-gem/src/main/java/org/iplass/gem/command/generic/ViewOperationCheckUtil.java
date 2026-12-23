@@ -30,12 +30,17 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import org.iplass.gem.command.Constants;
+import org.iplass.gem.command.GemResourceBundleUtil;
+import org.iplass.mtp.ManagerLocator;
+import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.command.RequestContext;
 import org.iplass.mtp.command.RequestContextWrapper;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
+import org.iplass.mtp.entity.EntityRuntimeException;
 import org.iplass.mtp.entity.permission.EntityPermission;
 import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.Condition;
@@ -43,8 +48,12 @@ import org.iplass.mtp.entity.query.condition.expr.And;
 import org.iplass.mtp.entity.query.condition.predicate.In;
 import org.iplass.mtp.impl.command.RequestContextHolder;
 import org.iplass.mtp.util.StringUtil;
+import org.iplass.mtp.utilityclass.definition.UtilityClassDefinitionManager;
 import org.iplass.mtp.view.generic.EntityViewManager;
 import org.iplass.mtp.view.generic.SearchFormView;
+import org.iplass.mtp.view.generic.SearchQueryContext;
+import org.iplass.mtp.view.generic.SearchQueryInterrupter;
+import org.iplass.mtp.view.generic.SearchQueryInterrupter.SearchQueryType;
 import org.iplass.mtp.view.generic.element.section.SearchConditionSection;
 import org.iplass.mtp.view.generic.element.section.SearchResultSection;
 import org.slf4j.Logger;
@@ -97,7 +106,9 @@ public final class ViewOperationCheckUtil {
 			return true;
 		}
 
-		Condition defaultCondition = getDefaultCondition(entityViewManager, definitionName, conditionSection, request);
+		RequestContext searchRequest = createSearchRequest(request);
+		Condition defaultCondition = withCurrentRequest(searchRequest,
+				() -> getDefaultCondition(entityViewManager, definitionName, conditionSection));
 		if (defaultCondition == null) {
 			return true;
 		}
@@ -116,41 +127,67 @@ public final class ViewOperationCheckUtil {
 			}
 		}
 
-		// 一覧の検索と同じ版・言語・限定条件で評価する
-		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, request);
+		// 一覧の検索と同じ版・言語・権限で評価する
+		boolean versionedSearch = isVersionedSearch(searchView, versionedEntity, searchRequest);
 		boolean localized = searchView.isLocalizationData();
-		List<String> withoutConditionReferenceName = searchView.getWithoutConditionReferenceName();
-		long matchingCount = EntityPermission.doQueryAs(
-				withoutConditionReferenceName != null ? withoutConditionReferenceName.toArray(String[]::new) : null,
-				() -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
-						!versionedEntity && versionedSearch, localized, defaultCondition)
-						+ countMatchingEntities(entityManager, definitionName, versionedEntities, true,
-								versionedSearch, localized, defaultCondition));
+		SearchQueryContext queryContext = getSearchQueryContext(definitionName, searchView, versionedSearch, defaultCondition, searchRequest);
+		Supplier<Long> counter = () -> countMatchingEntities(entityManager, definitionName, currentEntities, false,
+				!versionedEntity && versionedSearch, localized, defaultCondition)
+				+ countMatchingEntities(entityManager, definitionName, versionedEntities, true, versionedSearch, localized, defaultCondition);
+		long matchingCount = queryContext.isDoPrivileged() ? AuthContext.doPrivileged(counter)
+				: EntityPermission.doQueryAs(queryContext.getWithoutConditionReferenceName(), counter);
 		return matchingCount == currentEntities.size() + versionedEntities.size();
+	}
+
+	/**
+	 * カスタム検索処理から、特権実行の有無と限定条件を除外する参照先を取得します。
+	 * クエリの変更は範囲チェックに反映しません。
+	 */
+	private static SearchQueryContext getSearchQueryContext(String definitionName, SearchFormView searchView, boolean versionedSearch,
+			Condition defaultCondition, RequestContext searchRequest) {
+		Query query = new Query().select(Entity.OID, Entity.VERSION)
+				.from(definitionName)
+				.where(new And((Condition) defaultCondition.copy()));
+		query.setVersioned(versionedSearch);
+		query.setLocalized(searchView.isLocalizationData());
+		SearchQueryInterrupter interrupter = createInterrupter(searchView.getInterrupterName());
+		return withCurrentRequest(searchRequest,
+				() -> interrupter.beforeSearch(searchRequest, searchView, query, SearchQueryType.SEACH));
+	}
+
+	private static SearchQueryInterrupter createInterrupter(String className) {
+		if (StringUtil.isEmpty(className)) {
+			return new SearchQueryInterrupter() {
+			};
+		}
+		try {
+			return ManagerLocator.manager(UtilityClassDefinitionManager.class)
+					.createInstanceAs(SearchQueryInterrupter.class, className);
+		} catch (ClassNotFoundException e) {
+			logger.error("{} can not instantiate.", className, e);
+			throw new EntityRuntimeException(
+					GemResourceBundleUtil.resourceString("command.generic.detail.DetailCommandContext.internalErr"));
+		}
 	}
 
 	/**
 	 * 選択元の一覧が、全バージョン検索または保存時の版での参照先検索だったかを返します。
 	 */
-	private static boolean isVersionedSearch(SearchFormView searchView, boolean versionedEntity, RequestContext request) {
-		boolean detailSearch = Constants.SEARCH_TYPE_DETAIL.equals(getSearchConditionParam(request, Constants.SEARCH_TYPE));
+	private static boolean isVersionedSearch(SearchFormView searchView, boolean versionedEntity, RequestContext searchRequest) {
+		boolean detailSearch = Constants.SEARCH_TYPE_DETAIL.equals(searchRequest.getParam(Constants.SEARCH_TYPE));
 		if (versionedEntity) {
-			return "1".equals(getSearchConditionParam(request,
-					detailSearch ? Constants.SEARCH_ALL_VERSION_DETAIL : Constants.SEARCH_ALL_VERSION));
+			return "1".equals(searchRequest.getParam(detailSearch ? Constants.SEARCH_ALL_VERSION_DETAIL : Constants.SEARCH_ALL_VERSION));
 		}
 		return searchView.isCanVersionedReferenceSearchForNoneVersionedEntity()
-				&& "1".equals(getSearchConditionParam(request,
-						detailSearch ? Constants.SEARCH_SAVED_VERSION_DETAIL : Constants.SEARCH_SAVED_VERSION));
+				&& "1".equals(searchRequest.getParam(detailSearch ? Constants.SEARCH_SAVED_VERSION_DETAIL : Constants.SEARCH_SAVED_VERSION));
 	}
 
-	private static String getSearchConditionParam(RequestContext request, String name) {
-		return request.getParam("true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT)) ? SEARCH_COND_PARAM_PREFIX + name : name);
-	}
-
-	private static Condition getDefaultCondition(EntityViewManager entityViewManager, String definitionName,
-			SearchConditionSection section, RequestContext request) {
+	/**
+	 * 選択元の一覧の検索条件だけをパラメータに持つリクエストを作成します。検索条件が送信されていない場合は元のリクエストを返します。
+	 */
+	private static RequestContext createSearchRequest(RequestContext request) {
 		if (!"true".equals(request.getParam(SEARCH_COND_PARAMS_PRESENT))) {
-			return getDefaultCondition(entityViewManager, definitionName, section);
+			return request;
 		}
 
 		Map<String, String[]> searchParams = getSearchConditionParams(request);
@@ -163,11 +200,14 @@ public final class ViewOperationCheckUtil {
 			searchRequest.setParams(parameterName, null);
 		}
 		searchParams.forEach(searchRequest::setParams);
+		return searchRequest;
+	}
 
+	private static <T> T withCurrentRequest(RequestContext request, Supplier<T> supplier) {
 		RequestContext currentRequest = RequestContextHolder.getCurrent();
 		try {
-			RequestContextHolder.setCurrent(searchRequest);
-			return getDefaultCondition(entityViewManager, definitionName, section);
+			RequestContextHolder.setCurrent(request);
+			return supplier.get();
 		} finally {
 			RequestContextHolder.setCurrent(currentRequest);
 		}
