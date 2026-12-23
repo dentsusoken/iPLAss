@@ -37,6 +37,7 @@ import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
 import org.iplass.mtp.command.annotation.webapi.WebApiTokenCheck;
+import org.iplass.mtp.entity.DeleteTargetVersion;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.GenericEntity;
 import org.iplass.mtp.entity.ValidateError;
@@ -108,7 +109,7 @@ public final class DeleteListCommand extends DeleteCommandBase {
 		String retKey = Constants.CMD_EXEC_SUCCESS;
 		try {
 			if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
-					context.isVersioned(), entities, request)) {
+					context.isVersioned(), context.getSearchDeleteTargetVersion() == DeleteTargetVersion.SPECIFIC, entities, request)) {
 				request.setAttribute(Constants.MESSAGE,
 						resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
 				return Constants.CMD_EXEC_ERROR;

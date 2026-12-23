@@ -140,7 +140,7 @@ public class BulkUpdateListCommand extends BulkCommandBase {
 			if (!isSearchCondUpdate) {
 				setSelectedData(data, entities, context);
 				if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
-						context.isVersioned(), entities, request)) {
+						context.isVersioned(), context.isLoadLatestVersionedEntity(), entities, request)) {
 					throw new ApplicationException(
 							resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
 				}
