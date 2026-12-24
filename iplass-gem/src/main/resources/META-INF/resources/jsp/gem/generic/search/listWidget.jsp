@@ -22,22 +22,15 @@
 <%@ taglib prefix="m" uri="http://iplass.org/tags/mtp"%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8" trimDirectiveWhitespaces="true"%>
 
-<%@ page import="java.util.Date"%>
-<%@ page import="java.util.List" %>
-<%@ page import="org.iplass.mtp.entity.Entity" %>
-<%@ page import="org.iplass.mtp.entity.SelectValue" %>
 <%@ page import="org.iplass.mtp.util.StringUtil"%>
 <%@ page import="org.iplass.mtp.view.generic.SearchFormView"%>
 <%@ page import="org.iplass.mtp.view.top.parts.EntityListParts"%>
-<%@ page import="org.iplass.mtp.web.template.TemplateUtil" %>
 <%@ page import="org.iplass.gem.command.generic.detail.DetailViewCommand"%>
 <%@ page import="org.iplass.gem.command.generic.search.SearchNameListCommand"%>
 <%@ page import="org.iplass.gem.command.generic.search.SearchViewCommand"%>
-<%@ page import="org.iplass.gem.command.Constants"%>
 <%@ page import="org.iplass.gem.command.GemResourceBundleUtil"%>
 <%@ page import="org.iplass.gem.command.ViewUtil"%>
 <%
-	String contextPath = TemplateUtil.getStaticContentPath();
 	EntityListParts parts = (EntityListParts) request.getAttribute("MetaEntityListParts_entityListParts");
 	if (parts == null) return;
 
@@ -60,13 +53,13 @@
 
 	String prevLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.previous");
 	String nextLabel = GemResourceBundleUtil.resourceString("generic.search.listWidget.next");
-	
+
 	//スタイルシートのクラス名
 	String style = "entity-list-widget topview-widget";
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		style = style + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>

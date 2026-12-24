@@ -31,8 +31,10 @@ import org.iplass.mtp.entity.definition.properties.SelectProperty;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.generic.editor.BooleanPropertyEditor;
 import org.iplass.mtp.view.generic.editor.EditorValue;
+import org.iplass.mtp.view.generic.editor.NestProperty;
 import org.iplass.mtp.view.generic.editor.PropertyEditor;
 import org.iplass.mtp.view.generic.editor.SelectPropertyEditor;
+import org.iplass.mtp.view.generic.element.property.PropertyItem;
 import org.iplass.mtp.web.template.TemplateUtil;
 
 /**
@@ -52,6 +54,42 @@ public class CalendarFilterPropertyItem {
 
 	/** プロパティエディター */
 	private PropertyEditor propertyEditor;
+
+	/**
+	 * 検索条件の項目から生成する。
+	 *
+	 * @param pi 検索条件の項目
+	 * @param pd 項目の定義
+	 * @return 条件項目
+	 */
+	static CalendarFilterPropertyItem of(PropertyItem pi, PropertyDefinition pd) {
+		return of(pi.getPropertyName(), pi.getDisplayLabel(), pi.getLocalizedDisplayLabelList(), pi.getEditor(), pd);
+	}
+
+	/**
+	 * ネスト項目から生成する。
+	 *
+	 * @param propertyName 項目のパス（例：a.b）
+	 * @param np ネスト項目
+	 * @param pd 項目の定義
+	 * @return 条件項目
+	 */
+	static CalendarFilterPropertyItem of(String propertyName, NestProperty np, PropertyDefinition pd) {
+		return of(propertyName, np.getDisplayLabel(), np.getLocalizedDisplayLabelList(), np.getEditor(), pd);
+	}
+
+	private static CalendarFilterPropertyItem of(String propertyName, String displayLabel,
+			List<LocalizedStringDefinition> localizedDisplayLabelList,
+			PropertyEditor editor, PropertyDefinition pd) {
+		CalendarFilterPropertyItem cpi = new CalendarFilterPropertyItem();
+		cpi.setPropertyName(propertyName);
+		cpi.setDisplayName(TemplateUtil.getMultilingualString(displayLabel, localizedDisplayLabelList, pd.getDisplayName(),
+				pd.getLocalizedDisplayNameList()));
+		cpi.setPropertyEditor(editor, pd);
+		cpi.setPropertyType(pd.getType()
+				.toString());
+		return cpi;
+	}
 
 	public String getPropertyName() {
 		return propertyName;

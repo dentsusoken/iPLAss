@@ -36,13 +36,13 @@ public class RecycleBinMainPane extends VLayout {
 		}
 	}
 
-	public void showDataListPane(String entityName, Timestamp purgeTargetDate) {
+	public void showDataListPane(String entityName, Timestamp from, Timestamp to) {
 		if (recycleBinDataListPane != null) {
 			recycleBinDataListPane.hide();
 			recycleBinDataListPane.destroy();
 		}
 
-		recycleBinDataListPane = new RecycleBinDataListPane(this, entityName, purgeTargetDate);
+		recycleBinDataListPane = new RecycleBinDataListPane(this, entityName, from, to);
 		addMember(recycleBinDataListPane);
 		recycleBinDataListPane.show();
 		recycleBinListPane.hide();
@@ -56,6 +56,7 @@ public class RecycleBinMainPane extends VLayout {
 			recycleBinDataListPane.destroy();
 			recycleBinDataListPane = null;
 		}
+		recycleBinListPane.refresh();
 		owner.setWorkspaceTabName(null);
 	}
 }

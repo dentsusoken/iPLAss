@@ -29,6 +29,7 @@ import java.util.Set;
 import org.iplass.gem.command.Constants;
 import org.iplass.gem.command.GemResourceBundleUtil;
 import org.iplass.gem.command.generic.ResultType;
+import org.iplass.gem.command.generic.ViewOperationCheckUtil;
 import org.iplass.mtp.ApplicationException;
 import org.iplass.mtp.ManagerLocator;
 import org.iplass.mtp.command.RequestContext;
@@ -36,6 +37,7 @@ import org.iplass.mtp.command.annotation.CommandClass;
 import org.iplass.mtp.command.annotation.webapi.RestJson;
 import org.iplass.mtp.command.annotation.webapi.WebApi;
 import org.iplass.mtp.command.annotation.webapi.WebApiTokenCheck;
+import org.iplass.mtp.entity.DeleteTargetVersion;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.GenericEntity;
 import org.iplass.mtp.entity.ValidateError;
@@ -91,6 +93,10 @@ public final class DeleteListCommand extends DeleteCommandBase {
 		DeleteCommandContext context = getContext(request);
 
 		SearchFormView view = context.getView();
+		if (!ViewOperationCheckUtil.isDeleteEnabled(view)) {
+			request.setAttribute(Constants.MESSAGE, resourceString("command.generic.operationNotAllowed"));
+			return Constants.CMD_EXEC_ERROR;
+		}
 
 		boolean isPurge = view.isPurge();
 
@@ -102,6 +108,12 @@ public final class DeleteListCommand extends DeleteCommandBase {
 
 		String retKey = Constants.CMD_EXEC_SUCCESS;
 		try {
+			if (!ViewOperationCheckUtil.areSelectedEntitiesWithinDefaultCondition(em, evm, context.getDefinitionName(), view,
+					context.isVersioned(), context.getSearchDeleteTargetVersion() == DeleteTargetVersion.SPECIFIC, entities, request)) {
+				request.setAttribute(Constants.MESSAGE,
+						resourceString("command.generic.search.selectedEntitiesOutsideDefaultCondition"));
+				return Constants.CMD_EXEC_ERROR;
+			}
 			//削除前の処理を呼び出します。
 			BulkOperationContext bulkContext = context.getDeleteInterrupterHandler()
 					.beforeOperation(entities);
@@ -148,10 +160,9 @@ public final class DeleteListCommand extends DeleteCommandBase {
 		} catch (ApplicationException e) {
 			if (logger.isDebugEnabled()) {
 				logger.debug(e.getMessage(), e);
-
-				retKey = Constants.CMD_EXEC_ERROR;
-				request.setAttribute(Constants.MESSAGE, e.getMessage());
 			}
+			retKey = Constants.CMD_EXEC_ERROR;
+			request.setAttribute(Constants.MESSAGE, e.getMessage());
 		}
 
 		//削除後は一覧画面へ

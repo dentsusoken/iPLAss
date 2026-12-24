@@ -655,6 +655,92 @@ $.fn.allInputCheck = function(){
 })(jQuery);
 
 /**
+ * 参照型モーダルの初期サイズオプション取得
+ * modalWindow、subModalWindowで共通利用
+ *
+ * 参照型のトリガーの場合のみ、以下の優先順でサイズを返す
+ * 1. トリガーのdata-dialog-width/data-dialog-height属性
+ * 2. GemConfigServiceのreferenceModal設定(scriptContext.gem.referenceModal)
+ * maximizeはdata-dialog-maximize、未指定時にGemConfigService設定を参照する
+ * 未設定の場合は空オブジェクトを返す(各プラグインのデフォルトを利用)
+ */
+(function($){
+	$.fn.referenceModalOption = function () {
+		function toPositiveNumber(value) {
+			const num = Number(value);
+			if (!isNaN(num) && num > 0) {
+				return num;
+			}
+			return null;
+		}
+		//true/false文字列をbooleanに変換、未設定はnullを返す
+		function toBoolean(value) {
+			if (value === true || value === "true") {
+				return true;
+			}
+			if (value === false || value === "false") {
+				return false;
+			}
+			return null;
+		}
+
+		const $el = this.first();
+		// ReferencePropertyEditorのJSPが出力するdata-reference-modal="true"のトリガーのみ対象
+		if (!$el.length || $el.attr("data-reference-modal") !== "true") {
+			return {};
+		}
+
+		const config = scriptContext && scriptContext.gem ? scriptContext.gem.referenceModal : null;
+		const width = toPositiveNumber($el.attr("data-dialog-width"))
+			|| toPositiveNumber(config && config.width);
+		const height = toPositiveNumber($el.attr("data-dialog-height"))
+			|| toPositiveNumber(config && config.height);
+		const attrDialogMaximize = toBoolean($el.attr("data-dialog-maximize"));
+		const configDialogMaximize = toBoolean(config && config.maximize);
+
+		const option = {};
+		if (width != null) {
+			option.dialogWidth = width;
+		}
+		if (height != null) {
+			option.dialogHeight = height;
+		}
+		if (attrDialogMaximize != null) {
+			option.dialogMaximize = attrDialogMaximize;
+		} else if (configDialogMaximize != null) {
+			option.dialogMaximize = configDialogMaximize;
+		}
+		return option;
+	};
+})(jQuery);
+
+/**
+ * モーダルウィンドウのサイズを表示領域に収まるよう調整
+ */
+function getModalWindowSize(windowWidth, windowHeight, runtimeOptions) {
+	let dialogHeight = runtimeOptions.dialogHeight;
+	let dialogWidth = runtimeOptions.dialogWidth;
+	const maxDialogWidth = Math.max(windowWidth - 30, 0);
+	//windowの高さより大きい場合はwindowの高さに設定
+	if (dialogHeight > windowHeight - 80) {
+		dialogHeight = windowHeight - 80;
+	}
+	//windowの幅より大きい場合はwindowの幅に設定
+	if (dialogWidth > maxDialogWidth) {
+		dialogWidth = maxDialogWidth;
+	}
+	//最小高さを200
+	if (dialogHeight < 200) {
+		dialogHeight = 200;
+	}
+
+	return {dialogHeight: dialogHeight, dialogWidth: dialogWidth};
+}
+
+const FULL_WINDOW_CLASS = "fullWindow";
+const UNRESIZABLE_CLASS = "unresizable";
+
+/**
  * モーダルウィンドウ
  *
  * [オプション]
@@ -682,6 +768,7 @@ $.fn.allInputCheck = function(){
 
 		return this.each(function(){
 			const $this = $(this);
+			let runtimeOptions = $.extend({}, options);
 			const $document = $(document);
 			const $window = $(window);
 			const $overlay = $document.find(options.overlay);
@@ -692,7 +779,7 @@ $.fn.allInputCheck = function(){
 
 			const fade = {
 				show : function() {
-					$under.height(options.dialogHeight);
+					$under.height(runtimeOptions.dialogHeight);
 					$overlay.fadeIn(options.speed);
 					$under.fadeIn(options.speed);
 					scriptContext.overlayManager.addOverlay($overlay);
@@ -712,9 +799,15 @@ $.fn.allInputCheck = function(){
 				//maximize,restore,resizeHandlerから呼び出せるようにする。
 				$trigger = $this;
 
-				$under.removeClass("unresizable");
-				if (options.resizable == false) {
-					$under.addClass("unresizable");
+				runtimeOptions = $.extend({}, options, $this.referenceModalOption());
+				$under.removeClass(FULL_WINDOW_CLASS);
+				if (runtimeOptions.dialogMaximize === true) {
+					$under.addClass(FULL_WINDOW_CLASS);
+				}
+
+				$under.removeClass(UNRESIZABLE_CLASS);
+				if (runtimeOptions.resizable == false) {
+					$under.addClass(UNRESIZABLE_CLASS);
 				}
 
 				fade.show();
@@ -737,7 +830,7 @@ $.fn.allInputCheck = function(){
 					$frame.parents(".modal-dialog").trigger(new $.Event('closeModalDialog', {}));
 				});
 				$under.on("click", ".modal-maximize", function() {
-					$under.addClass("fullWindow");
+					$under.addClass(FULL_WINDOW_CLASS);
 					//$thisと違って共通部分なので、複数のダイアログがいると最初の初期化時のものが実行されてしまう
 					//⇒dialogHeigth:550を指定しても、先に730で指定してると730になってしまう
 					//ダイアログを呼び出したトリガーに紐づくfunctionを呼び出し、
@@ -745,7 +838,7 @@ $.fn.allInputCheck = function(){
 					$trigger.setModalWindowToCenter();
 				});
 				$under.on("click", ".modal-restore", function() {
-					$under.removeClass("fullWindow");
+					$under.removeClass(FULL_WINDOW_CLASS);
 					$trigger.setModalWindowToCenter();
 				});
 				$overlay.on("click", function(){
@@ -786,7 +879,7 @@ $.fn.allInputCheck = function(){
 			}
 
 			function setModalWindowToCenter(){
-				if ($under.hasClass("fullWindow")) {
+				if ($under.hasClass(FULL_WINDOW_CLASS)) {
 					const dialogHeight = $window.height() - 40;
 
 					//frameはheader分減らす
@@ -803,26 +896,21 @@ $.fn.allInputCheck = function(){
 				} else {
 					const windowHeight = $window.height();
 					const windowWidth = $window.width();
-
-					let dialogHeight = options.dialogHeight;
-					//windowの高さより大きい場合はwindowの高さに設定
-					if (dialogHeight > (windowHeight -80)) {
-						dialogHeight = windowHeight -80;
-					}
-					//最小高さを200
-					if (dialogHeight < 200) {
-						dialogHeight = 200;
-					}
+					const { dialogWidth, dialogHeight } = getModalWindowSize(
+						windowWidth,
+						windowHeight,
+						runtimeOptions,
+					);
 
 					//frameはheader分減らす
 					const frameHeight = dialogHeight - 49;
 
 					$under.css({
 						height: dialogHeight,
-						width: options.dialogWidth,
+						width: dialogWidth,
 						top: $document.scrollTop() + 20,
 						left: "auto",
-						marginLeft:(windowWidth - options.dialogWidth - 30)/2
+						marginLeft: (windowWidth - dialogWidth - 30) / 2,
 					});
 					$frame.height(frameHeight);
 				}
@@ -857,10 +945,11 @@ $.fn.allInputCheck = function(){
 		const $overlay = $under.prev();
 
 		const options = $.extend(defaults, option);
+		let runtimeOptions = $.extend({}, options);
 
 		const fade = {
 			show : function() {
-				$under.height(options.dialogHeight);
+				$under.height(runtimeOptions.dialogHeight);
 				$overlay.fadeIn(options.speed);
 				$under.fadeIn(options.speed);
 				rootDocument.scriptContext.overlayManager.addOverlay($overlay);
@@ -890,11 +979,11 @@ $.fn.allInputCheck = function(){
 				$frame.parents(".modal-dialog").trigger(new $.Event('closeModalDialog', {}));
 			});
 			$under.on("click", ".modal-maximize.sub-modal-maximize", function(){
-				$under.addClass("fullWindow");
+				$under.addClass(FULL_WINDOW_CLASS);
 				$trigger.setModalWindowToCenter();
 			});
 			$under.on("click", ".modal-restore.sub-modal-restore", function(){
-				$under.removeClass("fullWindow");
+				$under.removeClass(FULL_WINDOW_CLASS);
 				$trigger.setModalWindowToCenter();
 			});
 			$overlay.on("click", function(){
@@ -923,9 +1012,15 @@ $.fn.allInputCheck = function(){
 				// maximize,restore,resizeHandlerから呼び出せるようにする。
 				$trigger = $this;
 
-				$under.removeClass("unresizable");
-				if (options.resizable == false) {
-					$under.addClass("unresizable");
+				runtimeOptions = $.extend({}, options, $this.referenceModalOption());
+				$under.removeClass(FULL_WINDOW_CLASS);
+				if (runtimeOptions.dialogMaximize === true) {
+					$under.addClass(FULL_WINDOW_CLASS);
+				}
+
+				$under.removeClass(UNRESIZABLE_CLASS);
+				if (runtimeOptions.resizable == false) {
+					$under.addClass(UNRESIZABLE_CLASS);
 				}
 
 				fade.show();
@@ -955,7 +1050,7 @@ $.fn.allInputCheck = function(){
 		}
 
 		function setModalWindowToCenter(){
-			if ($under.hasClass("fullWindow")) {
+			if ($under.hasClass(FULL_WINDOW_CLASS)) {
 				const $rootWindow = $(rootDocument.scriptContext.getWindow());
 				const dialogHeight = $rootWindow.height() - 40;
 
@@ -974,26 +1069,21 @@ $.fn.allInputCheck = function(){
 				const $rootWindow = $(rootDocument.scriptContext.getWindow());
 				const windowHeight = $rootWindow.height();
 				const windowWidth = $rootWindow.width();
-
-				let dialogHeight = options.dialogHeight;
-				//windowの高さより大きい場合はwindowの高さに設定
-				if (dialogHeight > (windowHeight -80)) {
-					dialogHeight = windowHeight -80;
-				}
-				//最小高さを200
-				if (dialogHeight < 200) {
-					dialogHeight = 200;
-				}
+				const { dialogWidth, dialogHeight } = getModalWindowSize(
+					windowWidth,
+					windowHeight,
+					runtimeOptions,
+				);
 
 				//frameはheader分減らす
 				const frameHeight = dialogHeight - 49;
 
 				$under.css({
 					height: dialogHeight,
-					width: options.dialogWidth,
+					width: dialogWidth,
 					top: $rootWindow.scrollTop() + 20,
-					left:"auto",
-					marginLeft:(windowWidth - options.dialogWidth - 30)/2
+					left: "auto",
+					marginLeft: (windowWidth - dialogWidth - 30) / 2,
 				});
 				$frame.height(frameHeight);
 			}
@@ -2081,12 +2171,12 @@ $.fn.allInputCheck = function(){
 					// 数字変換不可
 					return false;
 				}
-				
+
 				if (!$v.maxPage) {
 					// maxPage未設定
 					return false;
 				}
-				
+
 				var num = value - 0;
 				if (num < 1) {
 					// 0以下値入力
@@ -2096,7 +2186,7 @@ $.fn.allInputCheck = function(){
 					// maxPageを超える
 					return false;
 				}
-				
+
 				return true;
 			}
 		}
@@ -2172,7 +2262,7 @@ $.fn.allInputCheck = function(){
 					}
 
 					//一覧にリンク再作成
-					$linkList.children().remove();
+					$linkList.empty();
 					$(list).each(function() {
 						var name = this.name;
 						var oid = this.oid;
@@ -2188,6 +2278,11 @@ $.fn.allInputCheck = function(){
 							return false;
 						});
 					});
+				}, error => {
+					$pager.setPage(offset, 0, null);
+					$linkList.empty().append(
+						$('<li />').addClass("widget-error-message").append($('<span />').attr("role", "alert").text(getWebApiErrorInfo(error).message))
+					);
 				});
 			}
 		});
@@ -2361,7 +2456,7 @@ $.fn.allInputCheck = function(){
 		 *   ・・・
 		 * 6.最下層の選択データ取得(5のOIDが条件)、最下層を選択状態にする
 		 * ------------------------------------------------------------------------------------------
-		 * 
+		 *
 		 * @param $v 対象RefComboインスタンス
 		 * @param setting 参照コンボ設定
 		 * @param currentPath 現在のパス
@@ -2514,7 +2609,7 @@ $.fn.allInputCheck = function(){
 		 */
 		function init($v) {
 			setup($v);
-			
+
 			const combos = $v.parent().children("select");
 			const size = combos.length;
 			const comboNames = [];
@@ -2536,7 +2631,7 @@ $.fn.allInputCheck = function(){
 
 		/**
 		 * 設定値取得
-		 * 
+		 *
 		 * @param $v 対象Selectオブジェクト
 		 */
 		function setup($v) {
@@ -2561,7 +2656,7 @@ $.fn.allInputCheck = function(){
 
 		/*
 		 * 参照データ読み込み
-		 * 
+		 *
 		 * @param $v 対象Selectオブジェクト
 		 * @param comboNames 上位コンボ名
 		 * @param $target 変更対象Selectオブジェクト
@@ -2729,6 +2824,16 @@ $.fn.allInputCheck = function(){
 								var $link = $("<a href='javascript:void(0)' />").addClass("modal-lnk").attr({"id":linkId, "data-linkId":linkId, "style":$v.customStyle}).text(nodes[i].name).on("click", function() {
 									showReference($v.viewAction, $v.refDefName, oid, version, linkId, $v.refEdit, null, $v.defName, $v.viewName, $v.propName, $v.viewType, $v.refSectionIndex, $v.entityOid, $v.entityVersion);
 								}).appendTo($li);
+								//参照モーダルのサイズ設定を、コンテナ(ul)から引き継ぐ
+								if ($container.attr("data-reference-modal") === "true") {
+									$link.attr("data-reference-modal", "true");
+									const dialogWidth = $container.attr("data-dialog-width");
+									const dialogHeight = $container.attr("data-dialog-height");
+									const dialogMaximize = $container.attr("data-dialog-maximize");
+									if (dialogWidth != null) $link.attr("data-dialog-width", dialogWidth);
+									if (dialogHeight != null) $link.attr("data-dialog-height", dialogHeight);
+									if (dialogMaximize != null) $link.attr("data-dialog-maximize", dialogMaximize);
+								}
 								if ($("body.modal-body").length != 0) {
 									$link.subModalWindow();
 								} else {
@@ -2760,7 +2865,7 @@ $.fn.allInputCheck = function(){
 							/**
 							 * Entityデータ選択後のリロード処理をカスタイズする場合は、下記を引数に
 							 * document.scriptContext["customRefRecursiveTreeCallback"]に関数を設定します。
-							 * 
+							 *
 							 * @param propName プロパティ名
 							 */
 							var func = document.scriptContext["customRefRecursiveTreeCallback"];
@@ -3422,7 +3527,7 @@ function datepicker(selector) {
 			// ファンクションとファンクションの親オブジェクトを取得する
 			const fnArr = fnNameArr.reduce(function (pv, cv, idx, arr) {
 				const curr = pv && pv[0];
-				
+
 				if (!curr) {
 					return undefined;
 				}
@@ -3431,9 +3536,9 @@ function datepicker(selector) {
 				// curr     = 親オブジェクト
 				return [curr[cv], curr];
 			}, [parent, null]);
-			
+
 			const fn = fnArr && fnArr[0];
-			const fnParent = fnArr && fnArr[1]; 
+			const fnParent = fnArr && fnArr[1];
 			if (!fn || !fnParent || 'function' !== typeof fn) {
 				// 'function' !== typeof fn の場合は、 fn が function ではない
 				return null;
@@ -3507,7 +3612,7 @@ function datepicker(selector) {
 					//pickerが表示されていない場合のみセット
 					$this.attr("data-prevalue", convertFromLocaleDateString($this.val()));
 				}
-				
+
 				// クリアボタンを追加する
 				// TODO ui 1.13 になれば、 onUpdateDatepicker が追加されるので、そちらで追加することが正しい
 				appendClearButtonWithFocusEvent(this);
@@ -3694,7 +3799,7 @@ function timepicker(selector) {
 				);
 			}
 		};
-		
+
 		// フォーカスイベントでクリアボタンを追加する
 		// TODO ui 1.13 で onUpdateDatepicker を利用したイベント制御に変更した場合は、本メソッドは不要
 		const appendClearButtonWithFocusEvent = function(input) {
@@ -3952,7 +4057,7 @@ function datetimepicker(selector) {
 			// ファンクションとファンクションの親オブジェクトを取得する
 			const fnArr = fnNameArr.reduce(function (pv, cv, idx, arr) {
 				const curr = pv && pv[0];
-				
+
 				if (!curr) {
 					return undefined;
 				}
@@ -3961,9 +4066,9 @@ function datetimepicker(selector) {
 				// curr     = 親オブジェクト
 				return [curr[cv], curr];
 			}, [parent, null]);
-			
+
 			const fn = fnArr && fnArr[0];
-			const fnParent = fnArr && fnArr[1]; 
+			const fnParent = fnArr && fnArr[1];
 			if (!fn || !fnParent || 'function' !== typeof fn) {
 				// 'function' !== typeof fn の場合は、 fn が function ではない
 				return null;
@@ -4468,7 +4573,7 @@ function datetimepicker(selector) {
 		const isMultiple = !!$select.prop("multiple");
 		const keepSelection = $txt.data("researchPattern");
 		const keepSelectionFlag = !(keepSelection && keepSelection === "CLEAR");
-		
+
 		let multiplicity = $txt.data("multiplicity");
 		if (typeof multiplicity === "number" && !isNaN(multiplicity)) {
 			// do nothing, already a valid number
@@ -4490,7 +4595,7 @@ function datetimepicker(selector) {
 		let selectedMap = new Map();	// oid -> entity（挿入順を維持＝選択順／初期順）
 		let resultEntities = []; 		// 未選択の検索結果（重複除去かつ選択済みを除外）
 		let excludeOids = [];			// 新しい検索するとき、除外したいOIDのリスト
-		
+
 		// 初期選択を selectedMap に取り込む
 		updateSelectedMap();
 		// 初期選択の検索値を補完
@@ -4618,7 +4723,7 @@ function datetimepicker(selector) {
 				}
 			}
 		}
-		
+
 		/**
 		 * 未選択オプションをレンダリング
 		 * @param {Array} resultEntities - 未選択のエンティティ
@@ -4634,7 +4739,7 @@ function datetimepicker(selector) {
 				fragment.appendChild(appendEntityOption(e, false));
 			}
 		}
-		
+
 		// レンダリング：'選択済み（先頭、選択順）' + '未選択結果（API順）'。
 		function renderOptions() {
 
@@ -4645,7 +4750,7 @@ function datetimepicker(selector) {
 			if (selectedEntities.length > 0) {
 				renderSelectedOptions(selectedEntities, isMultiple, fragment);
 			}
-			
+
 			// 未選択選択肢
 			if (resultEntities.length > 0) {
 				renderResultOptions(resultEntities, isMultiple, fragment);
@@ -4740,11 +4845,11 @@ function datetimepicker(selector) {
 				params.push({ key: "entityVersion", value: entityVersion });
 			}
 			if (excludeOids && excludeOids.length > 0) {
-				params.push({ key: "excludeOid", value: excludeOids.join(",") }); 
+				params.push({ key: "excludeOid", value: excludeOids.join(",") });
 			}
 			params.push({ key: "keyword", value: keyword });
-			params.push({ key: "offset", value: serverOffset }); 
-			
+			params.push({ key: "offset", value: serverOffset });
+
 			getSelectFilterItem(webapiName, defName, viewName, propName, params, viewType, function (entities, count) {
 				const list = (entities && Array.isArray(entities)) ? entities : [];
 				// サーバーの元の戻り件数を加算して offset を進める

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2024 DENTSU SOKEN INC. All Rights Reserved.
+ * Copyright (C) 2026 DENTSU SOKEN INC. All Rights Reserved.
  *
  * Unless you have purchased a commercial license,
  * the following license terms apply:
@@ -17,31 +17,27 @@
  * You should have received a copy of the GNU Affero General Public License
  * along with this program. If not, see <https://www.gnu.org/licenses/>.
  */
-package org.iplass.adminconsole.shared.base.io;
+
+package org.iplass.mtp.view.generic;
 
 /**
- * AdminConsole Upload 操作でクライアントと共有する値
- *
- * @author SEKIGUCHI Naoya
+ * 詳細画面の標準ボタン種別
  */
-public class XsrfProtectedMultipartConstant {
-	/**
-	 * リクエストパラメータキー名
-	 */
-	public static class RequestParameterName {
-		/** XsrfToken キー */
-		public static final String XSRF_TOKEN_KEY = "xsrfToken";
-
-		/**
-		 * プライベートコンストラクタ
-		 */
-		private RequestParameterName() {
-		}
-	}
-
-	/**
-	 * プライベートコンストラクタ
-	 */
-	private XsrfProtectedMultipartConstant() {
-	}
+public enum DetailFormViewButtonType {
+	/** 編集ボタン */
+	EDIT,
+	/** ロックボタン */
+	LOCK,
+	/** コピーボタン */
+	COPY,
+	/** 新しいバージョンとして更新ボタン */
+	VERSIONUP,
+	/** 登録ボタン */
+	INSERT,
+	/** 更新ボタン */
+	UPDATE,
+	/** 削除ボタン */
+	DELETE,
+	/** 特定バージョンの削除ボタン */
+	DELETE_VERSION
 }

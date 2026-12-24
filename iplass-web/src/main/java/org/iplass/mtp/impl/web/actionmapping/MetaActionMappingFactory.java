@@ -148,6 +148,7 @@ public class MetaActionMappingFactory implements
 			sr.setContentDispositionType(result.contentDispositionType());
 			sr.setFileNameAttributeName(result.fileNameAttributeName());
 			sr.setAcceptRanges(result.acceptRanges());
+			sr.setUseCustomContentSecurityPolicy(result.useCustomContentSecurityPolicy());
 			r = sr;
 			break;
 		default:

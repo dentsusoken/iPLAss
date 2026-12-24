@@ -22,15 +22,14 @@
 <%@ taglib prefix="m" uri="http://iplass.org/tags/mtp"%>
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8" trimDirectiveWhitespaces="true"%>
 
-<%@ page import="java.sql.Timestamp" %>
-<%@ page import="java.text.ParseException" %>
 <%@ page import="java.util.Date"%>
 <%@ page import="java.util.List" %>
 <%@ page import="org.iplass.mtp.auth.AuthContext" %>
+<%@ page import="org.iplass.mtp.auth.User" %>
+<%@ page import="org.iplass.mtp.tenant.Tenant" %>
 <%@ page import="org.iplass.mtp.entity.permission.EntityPermission" %>
 <%@ page import="org.iplass.mtp.entity.definition.*" %>
 <%@ page import="org.iplass.mtp.entity.definition.properties.*" %>
-<%@ page import="org.iplass.mtp.entity.Entity"%>
 <%@ page import="org.iplass.mtp.view.generic.*" %>
 <%@ page import="org.iplass.mtp.view.generic.editor.*" %>
 <%@ page import="org.iplass.mtp.view.generic.element.property.PropertyColumn"%>
@@ -124,7 +123,7 @@
 	if (gridHeight == null || gridHeight < 0) {
 		gridHeight = 160;
 	}
-	
+
 	// searchAsync
 	boolean searchAsync = parts.isSearchAsync();
 
@@ -132,12 +131,19 @@
 	boolean canUpdate = auth.checkPermission(new EntityPermission(ed.getName(), EntityPermission.Action.UPDATE));
 	boolean canDelete = auth.checkPermission(new EntityPermission(ed.getName(), EntityPermission.Action.DELETE));
 
+	// カラム固定の永続化キー接頭辞(tenant/user 単位で分離)
+	Tenant frozenTenant = auth.getTenant();
+	User frozenUser = auth.getUser();
+	String frozenKeyPrefix = (frozenTenant != null ? frozenTenant.getId() : -1)
+			+ "." + (frozenUser != null ? frozenUser.getOid() : "anonymous");
+	frozenKeyPrefix = StringUtil.escapeJavaScript(frozenKeyPrefix);
+
 	//スタイルシートのクラス名
 	String cellStyle = "entity-list topview-parts";
 	if (StringUtil.isNotBlank(parts.getStyle())) {
 		cellStyle = cellStyle + " " + parts.getStyle();
 	}
-	
+
 	//パーツの高さスタイル属性
 	String styleAttr = ViewUtil.buildHeightStyleAttr(parts.getMaxHeight());
 %>
@@ -154,6 +160,9 @@ ${m:esc(MetaEntityListParts_title)}
 </form>
 <script type="text/javascript">
 $(function() {
+	var $errorMessage = $("<span />").addClass("error").attr("role", "alert").hide();
+	$("#form_<%=id%>").after($errorMessage);
+
 	var cellAttrFunc = function (rowId, val, rowObject, colModel, rdata) {
 <%
 	if (section.isGroupingData()) {
@@ -228,6 +237,9 @@ $(function() {
 			String displayLabel = TemplateUtil.getMultilingualString(property.getDisplayLabel(), property.getLocalizedDisplayLabelList(), pd.getDisplayName(), pd.getLocalizedDisplayNameList());
 
 			if (isDispProperty(defName, pd, property)) {
+				// Section の「固定指定を許可」が ON の場合のみ「列を固定」指定列に frozen:true を出力する(初期固定の指定。frozenColumns.js 参照)
+				String frozen = section.isFrozenEnabled() && property.isFrozen() ? ", frozen:true" : "";
+				String cellAttr = ViewUtil.isGroupableColumn(property, ed) ? ", cellattr: cellAttrFunc" : "";
 				if (!(pd instanceof ReferenceProperty)) {
 					String sortPropName = StringUtil.escapeHtml(propName);
 					String width = "";
@@ -248,7 +260,7 @@ $(function() {
 						hidden = ", hidden:true";
 					}
 %>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=frozen%><%=width%><%=cellAttr%>});
 <%
 				} else if (property.getEditor() instanceof ReferencePropertyEditor) {
 					//参照型のName以外を表示する場合
@@ -273,22 +285,23 @@ $(function() {
 							hidden = ", hidden:true";
 						}
 %>
-	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=width%>, cellattr: cellAttrFunc});
+	colModel.push({name:"<%=sortPropName%>", index:"<%=sortPropName%>", label:"<p class='title'><%=displayLabel%></p>", <%=sortable%><%=hidden%><%=frozen%><%=width%><%=cellAttr%>});
 <%
 					} else if (nest.size() > 0) {
 						String style = property.getStyle() != null ? property.getStyle() : "";
-						request.setAttribute("nestPropName", propName);
-						request.setAttribute("nestProperty", pd);
-						request.setAttribute("nestStyle", style);
-						request.setAttribute("nestEditor", property.getEditor());
+						request.setAttribute(Constants.EDITOR_REF_NEST_PROP_NAME, propName);
+						request.setAttribute(Constants.EDITOR_REF_NEST_PROPERTY, pd);
+						request.setAttribute(Constants.EDITOR_REF_NEST_STYLE, style);
+						request.setAttribute(Constants.EDITOR_REF_NEST_EDITOR, property.getEditor());
+						request.setAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR, cellAttr);
 %>
 <jsp:include page="../element/section/SearchResultSection_Nest.jsp" />
 <%
-						request.removeAttribute("nestPropName");
-						request.removeAttribute("nestProperty");
-						request.removeAttribute("nestStyle");
-						request.removeAttribute("nestEditor");
-						request.removeAttribute("frozenColNum");
+						request.removeAttribute(Constants.EDITOR_REF_NEST_PROP_NAME);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_PROPERTY);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_STYLE);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_EDITOR);
+						request.removeAttribute(Constants.EDITOR_REF_NEST_CELL_ATTR);
 					}
 				}
 			}
@@ -311,7 +324,7 @@ $(function() {
 			String style = property.getStyle() != null ? property.getStyle() : "";
 %>
 <%-- XSS対応-メタの設定のため対応なし(displayLabel,style) --%>
-colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%>, cellattr: cellAttrFunc});
+colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>", label:"<p class='title'><%=displayLabel%></p>", sortable:false <%=hidden%><%=width%><%=align%><%=ViewUtil.isGroupableColumn(property) ? ", cellattr: cellAttrFunc" : ""%>});
 <%
 		}
 	}
@@ -368,6 +381,14 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 		}
 	});
 
+	// カラム固定: colModel 確定後に初期化する(固定の適用は検索結果の描画後)。Section がカラム固定を許可していない場合は初期化しない
+	// freezeLabel/unfreezeLabel は Pin の操作ラベル({0}=表示列名。frozenColumns.js で埋め込む)
+	const frozenColumns = <%=section.isFrozenEnabled()%> ? $table.frozenColumns({
+		storageKey: "frozenColumns_topview_<%=frozenKeyPrefix%>_${m:escJs(MetaEntityListParts_entityListParts.defName)}_${m:escJs(MetaEntityListParts_entityListParts.viewName)}_${m:escJs(MetaEntityListParts_entityListParts.filterName)}",
+		freezeLabel: "${m:escJs(m:rs('mtp-gem-messages', 'generic.element.section.SearchResultSection.freezeColumn'))}",
+		unfreezeLabel: "${m:escJs(m:rs('mtp-gem-messages', 'generic.element.section.SearchResultSection.unfreezeColumn'))}"
+	}) : null;
+
 	var offset = 0;
 	var limit = <%=limit%>;
 
@@ -406,7 +427,9 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 	function search() {
 
-		var searchAsync = "<%=searchAsync%>" == "true" ? true : false;
+		$errorMessage.empty().hide();
+
+		var searchAsync = "<%=searchAsync%>" == "true";
 
 		var entityListLink = $("#topview-parts-id_${partsCnt} ").find('.link-list-01.entity-list');
 
@@ -422,7 +445,7 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 			loading.removeClass("ui-state-active");
 			loading.removeClass("ui-state-default");
 			loading.show();
-			
+
 			//　読み込み中はボタン行を非表示にする
 			entityListLink.hide();
 		}
@@ -511,6 +534,19 @@ colModel.push({name:"<%=propName%>", index:"<%=propName%>", classes:"<%=style%>"
 
 			$("#topview-parts-id_${partsCnt}").show();
 			$(".fixHeight").fixHeight();
+			// カラム固定: 行内リンクのイベント設定後・パーツ表示後に適用する(固定列の clone にイベントを複製し、表示状態で寸法を同期するため)
+			if (frozenColumns != null) {
+				frozenColumns.refresh();
+			}
+		}, error => {
+			grid.clearGridData(true);
+			$pager.setPage(offset, 0, null);
+			$("#topview-parts-id_${partsCnt}").show();
+			if (searchAsync) {
+				$("#load_searchResult_<%=id%>").hide();
+				entityListLink.show();
+			}
+			$errorMessage.text(getWebApiErrorInfo(error).message).show();
 		});
 	}
 });

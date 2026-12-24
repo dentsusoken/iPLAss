@@ -426,11 +426,7 @@ public final class FullTextSearchCommand implements Command {
 		select.add(Entity.OID);
 		select.add(Entity.VERSION);
 
-		List<PropertyColumn> properties = resultSection.getElements()
-				.stream()
-				.filter(e -> e instanceof PropertyColumn)
-				.map(e -> (PropertyColumn) e)
-				.collect(Collectors.toList());
+		List<PropertyColumn> properties = ViewUtil.filterPropertyColumn(resultSection.getElements());
 
 		for (PropertyColumn p : properties) {
 			if (EntityViewUtil.isDisplayElement(ed.getName(), p.getElementRuntimeId(), OutputType.SEARCHRESULT, null)) {
@@ -718,11 +714,7 @@ public final class FullTextSearchCommand implements Command {
 		colModel.setGrouping(resultSection.isGroupingData());
 		colModels.add(colModel);
 
-		List<PropertyColumn> properties = resultSection.getElements()
-				.stream()
-				.filter(e -> e instanceof PropertyColumn)
-				.map(e -> (PropertyColumn) e)
-				.collect(Collectors.toList());
+		List<PropertyColumn> properties = ViewUtil.filterPropertyColumn(resultSection.getElements());
 
 		for (PropertyColumn property : properties) {
 			String propName = property.getPropertyName();
@@ -732,8 +724,10 @@ public final class FullTextSearchCommand implements Command {
 					property.getDisplayLabel(), property.getLocalizedDisplayLabelList(),
 					pd.getDisplayName(), pd.getLocalizedDisplayNameList());
 
+			boolean grouping = resultSection.isGroupingData() && ViewUtil.isGroupableColumn(property, ed);
+
 			if (EntityViewUtil.isDisplayElement(ed.getName(), property.getElementRuntimeId(), OutputType.SEARCHRESULT, null)) {
-				if (!(pd instanceof ReferenceProperty)) {
+				if (!(pd instanceof ReferenceProperty rp)) {
 					String sortPropName = StringUtil.escapeHtml(propName);
 					boolean frozen = false;
 					Integer width = property.getWidth() > 0 ? property.getWidth() : null;
@@ -754,11 +748,11 @@ public final class FullTextSearchCommand implements Command {
 					colModel.setClasses(style);
 					colModel.setSortable(property.isSortable() && ViewUtil.getEntityViewHelper()
 							.isSortable(pd));
-					colModel.setGrouping(resultSection.isGroupingData());
+					colModel.setGrouping(grouping);
 					colModels.add(colModel);
 
-				} else if (property.getEditor() instanceof ReferencePropertyEditor) {
-					List<NestProperty> nest = ((ReferencePropertyEditor) property.getEditor()).getNestProperties();
+				} else if (property.getEditor() instanceof ReferencePropertyEditor rpe) {
+					List<NestProperty> nest = rpe.getNestProperties();
 					if (nest.isEmpty()) {
 						//参照型のNameを表示する場合
 						String sortPropName = StringUtil.escapeHtml(propName);
@@ -767,7 +761,7 @@ public final class FullTextSearchCommand implements Command {
 						String align = property.getTextAlign() != null ? property.getTextAlign()
 								.name()
 								.toLowerCase() : null;
-						String style = property.getStyle() != null ? property.getStyle() : null;
+						String style = property.getStyle();
 
 						colModel = new ColModel(sortPropName, displayLabel);
 						colModel.setFrozen(frozen);
@@ -776,15 +770,15 @@ public final class FullTextSearchCommand implements Command {
 						colModel.setClasses(style);
 						colModel.setSortable(property.isSortable() && ViewUtil.getEntityViewHelper()
 								.isSortable(pd));
-						colModel.setGrouping(resultSection.isGroupingData());
+						colModel.setGrouping(grouping);
 						colModels.add(colModel);
 					} else {
 						//参照型のName以外を表示する場合
 
-						String style = property.getStyle() != null ? property.getStyle() : null;
+						String style = property.getStyle();
 
 						fixedCount = createNestColModel(colModels, userPropertyNames,
-								nest, propName, (ReferenceProperty) pd, style, fixedCount, edm, resultSection.isGroupingData());
+								nest, propName, rp, style, fixedCount, edm, grouping);
 					}
 				}
 			}
@@ -799,7 +793,7 @@ public final class FullTextSearchCommand implements Command {
 
 	private int createNestColModel(List<ColModel> colModels, List<String> userPropertyNames,
 			List<NestProperty> nest, String propName, ReferenceProperty rp, String style,
-			int fixedCount, EntityDefinitionManager edm, boolean isGroupingData) {
+			int fixedCount, EntityDefinitionManager edm, boolean grouping) {
 
 		EntityDefinition red = edm.get(rp.getObjectDefinitionName());
 		int colCount = 0;
@@ -808,15 +802,15 @@ public final class FullTextSearchCommand implements Command {
 			if (np.getEditor() != null) {
 				String nestPropName = propName + "." + np.getPropertyName();
 				String nestStyle = StringUtil.isNotEmpty(style) ? style + "_col" + colCount++ : null;
-				if (rpd instanceof ReferenceProperty
-						&& np.getEditor() instanceof ReferencePropertyEditor
-						&& !((ReferencePropertyEditor) np.getEditor()).getNestProperties()
+				if (rpd instanceof ReferenceProperty nestRp
+						&& np.getEditor() instanceof ReferencePropertyEditor nestRpe
+						&& !nestRpe.getNestProperties()
 								.isEmpty()) {
 
 					//再Nest
 					fixedCount = createNestColModel(colModels, userPropertyNames,
-							((ReferencePropertyEditor) np.getEditor()).getNestProperties(),
-							nestPropName, (ReferenceProperty) rpd, nestStyle, fixedCount, edm, isGroupingData);
+							nestRpe.getNestProperties(),
+							nestPropName, nestRp, nestStyle, fixedCount, edm, grouping);
 				} else {
 					String sortPropName = StringUtil.escapeHtml(nestPropName);
 					String displayLabel = TemplateUtil.getMultilingualString(
@@ -835,7 +829,7 @@ public final class FullTextSearchCommand implements Command {
 					colModel.setClasses(nestStyle);
 					colModel.setSortable(np.isSortable() && ViewUtil.getEntityViewHelper()
 							.isSortable(rpd));
-					colModel.setGrouping(isGroupingData);
+					colModel.setGrouping(grouping);
 					colModels.add(colModel);
 
 					//UserPropertyEditorのチェック

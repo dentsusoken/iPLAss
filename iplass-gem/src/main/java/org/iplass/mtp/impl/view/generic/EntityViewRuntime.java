@@ -37,6 +37,7 @@ import org.iplass.mtp.impl.script.template.GroovyTemplate;
 import org.iplass.mtp.impl.view.generic.common.MetaAutocompletionSetting.AutocompletionSettingRuntime;
 import org.iplass.mtp.impl.view.generic.element.ElementRuntime;
 import org.iplass.mtp.impl.view.generic.element.MetaButton.ButtonRuntime;
+import org.iplass.mtp.util.StringUtil;
 
 /**
  * 画面定義のランタイム
@@ -132,6 +133,26 @@ public class EntityViewRuntime extends BaseMetaDataRuntime {
 		if (this.formViews == null)
 			this.formViews = new ArrayList<>();
 		return formViews;
+	}
+
+	/**
+	 * 指定の画面名に対応する詳細画面定義のランタイムを取得します。
+	 *
+	 * @param viewName 画面名（null または空文字の場合は無名の画面定義を対象とする）
+	 * @return 該当する詳細画面定義のランタイム（見つからない場合はnull）
+	 */
+	public DetailFormViewRuntime getDetailFormView(String viewName) {
+		for (FormViewRuntime formView : getFormViews()) {
+			if (!(formView instanceof DetailFormViewRuntime detailFormView)) {
+				continue;
+			}
+			String formViewName = detailFormView.getMetaData()
+					.getName();
+			if (StringUtil.isEmpty(viewName) ? StringUtil.isEmpty(formViewName) : viewName.equals(formViewName)) {
+				return detailFormView;
+			}
+		}
+		return null;
 	}
 
 	/**

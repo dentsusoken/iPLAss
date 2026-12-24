@@ -21,6 +21,8 @@
 package org.iplass.mtp.impl.tools.tenant.create;
 
 import org.iplass.mtp.ManagerLocator;
+import org.iplass.mtp.auth.Group;
+import org.iplass.mtp.auth.User;
 import org.iplass.mtp.entity.Entity;
 import org.iplass.mtp.entity.EntityManager;
 import org.iplass.mtp.entity.GenericEntity;
@@ -31,22 +33,25 @@ import org.iplass.mtp.impl.tools.tenant.log.LogHandler;
 
 public class CreateAppAdminRoleProcess extends AbstractCreateRoleProcess {
 
+	/**
+	 * AppAdminロールを作成し、アクション・エンティティ・WebAPIの各権限を付与する。
+	 *
+	 * @param param テナント作成パラメーター
+	 * @param logHandler ログハンドラー
+	 * @return 常に true
+	 */
 	@Override
 	public boolean execute(TenantCreateParameter param, LogHandler logHandler) {
 
 		EntityManager em = ManagerLocator.getInstance()
 				.getManager(EntityManager.class);
 
-		//ロール
 		Entity role = insertGroupRole("AppAdmin", em);
 
-		//Action権限
 		insertActionPermission(role, em);
 
-		//Entity権限
 		insertEntityPermission(role, em);
 
-		//WebApi権限
 		insertWebApiPermission(role, em);
 
 		logHandler.info(ToolsResourceBundleUtil.resourceString(param.getLoggerLanguage(), "tenant.create.createdAppAdminRole"));
@@ -54,49 +59,61 @@ public class CreateAppAdminRoleProcess extends AbstractCreateRoleProcess {
 		return true;
 	}
 
+	/**
+	 * gem/* のアクション権限を作成する。条件式はGemAuthで判定する。
+	 *
+	 * @param role 対象のロール
+	 * @param em エンティティマネージャー
+	 */
 	private void insertActionPermission(Entity role, EntityManager em) {
 
-		//gem/*
 		GenericEntity permission = createActionPermission("gem/*", role);
-		//GemAuthで判定
 		permission.setValue("conditionExpression", "org.iplass.gem.auth.GemAuth.isPermitAction(action, parameter)");
 		em.insert(permission);
 
 	}
 
+	/**
+	 * エンティティ権限を作成する。
+	 * mtp.auth.* はUser/Groupのみ参照更新可能、それ以外は参照のみ。
+	 * mtp.maintenance.* は権限なし。mtp.Information は参照更新可能。
+	 *
+	 * @param role 対象のロール
+	 * @param em エンティティマネージャー
+	 */
 	private void insertEntityPermission(Entity role, EntityManager em) {
 
 		EntityDefinitionManager edm = ManagerLocator.getInstance()
 				.getManager(EntityDefinitionManager.class);
 
-		//mtp.auth.*
-		//参照更新可能
 		edm.definitionSummaryList("mtp.auth.", true)
 				.forEach(ed -> {
-					GenericEntity authPermission = createEntityPermission(ed.getName(), role, true, true, true, true);
+					boolean updatable = User.DEFINITION_NAME.equals(ed.getName())
+							|| Group.DEFINITION_NAME.equals(ed.getName());
+					GenericEntity authPermission = createEntityPermission(ed.getName(), role, true, updatable, updatable, updatable);
 					em.insert(authPermission);
 				});
 
-		//mtp.maintenance.*
-		//権限なし
 		edm.definitionSummaryList("mtp.maintenance.", true)
 				.forEach(ed -> {
 					GenericEntity maintenancePermission = createEntityPermission(ed.getName(), role, false, false, false, false);
 					em.insert(maintenancePermission);
 				});
 
-		//mtp.Information
-		//参照更新可能
 		Entity permission = createEntityPermission("mtp.Information", role, true, true, true, true);
 		em.insert(permission);
 
 	}
 
+	/**
+	 * gem/* のWebAPI権限を作成する。条件式はGemAuthで判定する。
+	 *
+	 * @param role 対象のロール
+	 * @param em エンティティマネージャー
+	 */
 	private void insertWebApiPermission(Entity role, EntityManager em) {
 
-		//gem/*
 		GenericEntity permission = createWebApiPermission("gem/*", role);
-		//GemAuthで判定
 		permission.setValue("conditionExpression", "org.iplass.gem.auth.GemAuth.isPermitWebApi(webApi, parameter)");
 		em.insert(permission);
 

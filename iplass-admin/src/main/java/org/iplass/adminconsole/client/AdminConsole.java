@@ -228,8 +228,13 @@ public class AdminConsole implements EntryPoint {
 
 		@Override
 		public void onFailure(Throwable caught) {
-			if (caught instanceof TenantNotFoundException) {
-				throw (TenantNotFoundException) caught;
+			if (caught instanceof UnauthenticatedException) {
+				// テナント情報の初期化前はログインダイアログを使用できないため、開き直しを案内する
+				invalidMessage(AdminClientMessageUtil.getString("ui_MtpAdmin_rpcTokenErr"), caught);
+				return;
+			}
+			if (caught instanceof TenantNotFoundException || caught instanceof UnauthorizedAccessException) {
+				throw (RuntimeException) caught;
 			}
 			invalidMessage(AdminClientMessageUtil.getString("ui_MtpAdmin_systemErrNotContinue"), caught);
 		}

@@ -1348,11 +1348,11 @@ public class EntityHandler extends BaseMetaDataRuntime {
 		}
 	}
 
-	public int countRecycleBin(Timestamp ts) {
+	public int countRecycleBin(Timestamp from, Timestamp to) {
 		checkState();
 
 		EntityContext entityContext = EntityContext.getCurrentContext();
-		return getStrategy().countRecycleBin(entityContext, this, ts);
+		return getStrategy().countRecycleBin(entityContext, this, from, to);
 	}
 
 	public void delete(Entity entity, DeleteOption option) {
