@@ -3,6 +3,9 @@ plugins {
 	id 'net.researchgate.release' version "${gradleReleasePluginVersion}" apply false
 }
 
+// Gradle daemon に古い jar の情報が残り、compileJsp が失敗するのを防ぐ
+URLConnection.setDefaultUseCaches('jar', false)
+
 ext.localLibDir = rootProject.layout.projectDirectory.dir(providers.gradleProperty('localLibDirPath').orNull)
 
 def javaVersion = providers.gradleProperty('javaVersion').orNull
