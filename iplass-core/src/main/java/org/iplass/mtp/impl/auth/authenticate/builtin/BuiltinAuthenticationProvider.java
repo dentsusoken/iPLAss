@@ -664,6 +664,13 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 
 				AuthenticationPolicyRuntime policy = getPolicy(account.getPolicyName());
 
+				//アカウントロックチェック（ロック中は旧パスワードの照合を行わず、失敗回数も更新しない）
+				Timestamp currentTime = new Timestamp(System.currentTimeMillis());
+				policy.initLoginStatus(account);
+				if (policy.isLockedout(account, currentTime.getTime())) {
+					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.lockedErr"));
+				}
+
 				try {
 					//パスワードチェック
 					String[] verAndSalt = divVerAndSalt(account.getSalt());
@@ -697,7 +704,6 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 				//Salt再作成
 				String newSalt = makeSalt();
 				//パスワード更新
-				Timestamp currentTime = new Timestamp(System.currentTimeMillis());
 				Password pass = null;
 				if (passwordHashSettings == null) {
 					pass = new Password(tenantId, oldCredential.getId(), convertPassword(newIdPass.getPassword(), newSalt, null), newSalt, currentTime);
