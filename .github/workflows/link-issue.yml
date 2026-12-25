@@ -1,0 +1,28 @@
+name: Link Issue
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  link-issue:
+    if: github.event.label.name == 'bug'
+    runs-on: ubuntu-slim
+    permissions:
+      id-token: write
+    steps:
+      - name: Generate token
+        id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          repositories: ${{ secrets.TARGET_REPO }}
+          permission-actions: write
+
+      - name: Dispatch
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          GH_REPO: ${{ github.repository_owner }}/${{ secrets.TARGET_REPO }}
+        run: gh workflow run create-linked-issue.yaml --ref master -f number=${{ github.event.issue.number }}
