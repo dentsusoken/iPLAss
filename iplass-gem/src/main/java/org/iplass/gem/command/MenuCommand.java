@@ -151,27 +151,16 @@ public final class MenuCommand implements Command {
 	/** デフォルトのメニュー定義名 */
 	public static final String DEFAULT = "DEFAULT";
 
-	private EntityDefinitionManager edm;
-	private EntityManager em;
-	private MenuTreeManager mtm;
-	private MenuTreeService mts;
-	private TopViewDefinitionManager tm;
-
-	/**
-	 * コンストラクタ
-	 */
-	public MenuCommand() {
-		edm = ManagerLocator.getInstance()
-				.getManager(EntityDefinitionManager.class);
-		em = ManagerLocator.getInstance()
-				.getManager(EntityManager.class);
-		mtm = ManagerLocator.getInstance()
-				.getManager(MenuTreeManager.class);
-		mts = ServiceRegistry.getRegistry()
-				.getService(MenuTreeService.class);
-		tm = ManagerLocator.getInstance()
-				.getManager(TopViewDefinitionManager.class);
-	}
+	private final EntityDefinitionManager edm = ManagerLocator.getInstance()
+			.getManager(EntityDefinitionManager.class);
+	private final EntityManager em = ManagerLocator.getInstance()
+			.getManager(EntityManager.class);
+	private final MenuTreeManager mtm = ManagerLocator.getInstance()
+			.getManager(MenuTreeManager.class);
+	private final MenuTreeService mts = ServiceRegistry.getRegistry()
+			.getService(MenuTreeService.class);
+	private final TopViewDefinitionManager tm = ManagerLocator.getInstance()
+			.getManager(TopViewDefinitionManager.class);
 
 	@Override
 	public String execute(RequestContext request) {

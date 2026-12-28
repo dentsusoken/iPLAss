@@ -126,13 +126,13 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 
 		private static final String SCRIPT_PREFIX = "MetaTreeMenuHandler_customizeScript";
 
-		private Script compiledCustomizeScript;
+		private final ScriptEngine scriptEngine = ExecuteContext.getCurrentContext()
+				.getTenantContext()
+				.getScriptEngine();
 
-		public MetaTreeMenuHandler() {
-			if (customizeScript != null) {
-				compiledCustomizeScript = getScriptEngine().createScript(customizeScript, SCRIPT_PREFIX + "_" + getId());
-			}
-		}
+		private final Script compiledCustomizeScript = customizeScript != null
+				? scriptEngine.createScript(customizeScript, SCRIPT_PREFIX + "_" + getId())
+				: null;
 
 		@Override
 		public MetaTreeMenu getMetaData() {
@@ -150,18 +150,12 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 				return;
 			}
 
-			ScriptContext sc = getScriptEngine().newScriptContext();
+			ScriptContext sc = scriptEngine.newScriptContext();
 			sc.setAttribute("menuTree", menuTree);
 			sc.setAttribute("auth", AuthContext.getCurrentContext());
 			sc.setAttribute("request", request);
 
 			compiledCustomizeScript.eval(sc);
-		}
-
-		private ScriptEngine getScriptEngine() {
-			return ExecuteContext.getCurrentContext()
-					.getTenantContext()
-					.getScriptEngine();
 		}
 	}
 
