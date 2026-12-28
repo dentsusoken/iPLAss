@@ -48,7 +48,9 @@ import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.predicate.In;
 import org.iplass.mtp.entity.query.hint.CacheHint;
 import org.iplass.mtp.impl.core.ExecuteContext;
+import org.iplass.mtp.impl.view.menu.MenuTreeService;
 import org.iplass.mtp.impl.web.i18n.LangSelector;
+import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.menu.EntityMenuItem;
 import org.iplass.mtp.view.menu.MenuItem;
@@ -152,6 +154,7 @@ public final class MenuCommand implements Command {
 	private EntityDefinitionManager edm;
 	private EntityManager em;
 	private MenuTreeManager mtm;
+	private MenuTreeService mts;
 	private TopViewDefinitionManager tm;
 
 	/**
@@ -164,6 +167,8 @@ public final class MenuCommand implements Command {
 				.getManager(EntityManager.class);
 		mtm = ManagerLocator.getInstance()
 				.getManager(MenuTreeManager.class);
+		mts = ServiceRegistry.getRegistry()
+				.getService(MenuTreeService.class);
 		tm = ManagerLocator.getInstance()
 				.getManager(TopViewDefinitionManager.class);
 	}
@@ -226,6 +231,9 @@ public final class MenuCommand implements Command {
 			List<MenuItem> items = createEntityMenuItem();
 			selectTree = new MenuTree();
 			selectTree.setMenuItems(items);
+		} else {
+			mts.getRuntimeByName(selectTree.getName())
+					.customize(selectTree, request);
 		}
 
 		//メニューの権限チェック
