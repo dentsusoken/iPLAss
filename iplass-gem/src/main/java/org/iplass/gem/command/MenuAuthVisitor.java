@@ -121,7 +121,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 		}
 		// 表示できない場合や、権限が無い場合は除外
 		List<MenuItem> validChilds = childs.stream()
-				.filter(child -> isDisplayable(child) && child.accept(this))
+				.filter(child -> child != null && isDisplayable(child) && child.accept(this))
 				.collect(Collectors.toList());
 
 		if (validChilds.isEmpty()) {
