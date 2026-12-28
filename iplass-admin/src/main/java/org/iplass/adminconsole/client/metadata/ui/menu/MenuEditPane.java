@@ -20,9 +20,6 @@
 
 package org.iplass.adminconsole.client.metadata.ui.menu;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.tenant.TenantInfoHolder;
 import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogConstants;
@@ -62,7 +59,6 @@ import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.DynamicForm;
 import com.smartgwt.client.widgets.form.fields.BooleanItem;
 import com.smartgwt.client.widgets.form.fields.ButtonItem;
-import com.smartgwt.client.widgets.form.fields.FormItem;
 import com.smartgwt.client.widgets.form.fields.IntegerItem;
 import com.smartgwt.client.widgets.form.fields.SpacerItem;
 import com.smartgwt.client.widgets.layout.HLayout;
@@ -312,21 +308,17 @@ public class MenuEditPane extends MetaDataMainEditPane {
 			setOverflow(Overflow.AUTO); //Stack上の表示領域が小さい場合にスクロールができるようにAUTO設定
 
 			setWidth100();
-			List<FormItem> items = new ArrayList<>();
 
 			displayOrderField = new IntegerItem();
 			displayOrderField.setTitle("Display Order");
 			SmartGWTUtil.addHoverToFormItem(displayOrderField, AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeGrid_displayOrder"));
-			items.add(displayOrderField);
 
 			showMenuDisplayName = new BooleanItem();
 			showMenuDisplayName.setTitle("Show Menu Display Name");
 			SmartGWTUtil.addHoverToFormItem(showMenuDisplayName, AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeGrid_showMenuDisplayName"));
-			items.add(showMenuDisplayName);
 
 			SpacerItem customizeScriptSpacer = new SpacerItem();
 			customizeScriptSpacer.setStartRow(true);
-			items.add(customizeScriptSpacer);
 
 			ButtonItem customizeScriptField = new ButtonItem();
 			customizeScriptField.setTitle("Dynamic Customize Setting");
@@ -340,10 +332,9 @@ public class MenuEditPane extends MetaDataMainEditPane {
 					"ui_metadata_menu_MenuTreeEditPane_customizeScriptHint",
 					null,
 					text -> customizeScript = text));
-			items.add(customizeScriptField);
 
 			form = new MtpForm2Column();
-			form.setItems(items.toArray(new FormItem[items.size()]));
+			form.setItems(displayOrderField, showMenuDisplayName, customizeScriptSpacer, customizeScriptField);
 
 			//Tree構成編集部分
 			VLayout treeGridPane = new VLayout();

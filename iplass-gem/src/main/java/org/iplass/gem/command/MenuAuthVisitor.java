@@ -72,10 +72,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 
 	@Override
 	public Boolean visit(ActionMenuItem actionMenuItem) {
-		String actionName = actionMenuItem.getActionName();
-		String param = actionMenuItem.getParameter();
-
-		if (!checkActionPermission(actionName, new HashMap<>(), param)) {
+		if (!checkActionPermission(actionMenuItem.getActionName(), new HashMap<>(), actionMenuItem.getParameter())) {
 			return false;
 		}
 
