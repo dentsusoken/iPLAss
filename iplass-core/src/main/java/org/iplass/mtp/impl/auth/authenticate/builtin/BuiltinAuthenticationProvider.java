@@ -654,26 +654,20 @@ public class BuiltinAuthenticationProvider extends AuthenticationProviderBase {
 
 				AuthenticationPolicyRuntime policy = getPolicy(account.getPolicyName());
 
-				//アカウントロックチェック（ロック中は旧パスワードの照合を行わず、失敗回数も更新しない）
+				// アカウントロックチェック（ロック中は旧パスワードの照合を行わず、失敗回数も更新しない）
 				Timestamp currentTime = new Timestamp(System.currentTimeMillis());
 				policy.initLoginStatus(account);
 				if (policy.isLockedout(account, currentTime.getTime())) {
 					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.lockedErr"));
 				}
 
-				try {
-					//パスワードチェック
-					String[] verAndSalt = divVerAndSalt(account.getSalt());
-					if (!account.getPassword()
-							.equals(convertPassword(oldIdPass.getPassword(), verAndSalt[1], selectSetting(verAndSalt[0])))) {
-						throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.unmatchPasswordErr"));
-					}
-				} catch (CredentialUpdateException e) {
+				// パスワードチェック
+				String[] verAndSalt = divVerAndSalt(account.getSalt());
+				if (!account.getPassword()
+						.equals(convertPassword(oldIdPass.getPassword(), verAndSalt[1], selectSetting(verAndSalt[0])))) {
 					// エラーが発生しているので、パスワードエラー回数を更新する
-					if (account != null) {
-						loginFail(account, policy);
-					}
-					throw e;
+					loginFail(account, policy);
+					throw new CredentialUpdateException(resourceString("impl.auth.authenticate.updateCredential.unmatchPasswordErr"));
 				}
 
 				//パスワードポリシーの確認

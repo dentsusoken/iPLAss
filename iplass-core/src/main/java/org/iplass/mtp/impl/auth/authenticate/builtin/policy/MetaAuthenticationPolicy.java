@@ -442,16 +442,16 @@ public class MetaAuthenticationPolicy extends BaseRootMetaData implements Defina
 				return false;
 			}
 			int lockoutDuration = accountLockoutPolicy.getLockoutDuration();
-			//ロックアウト期間が無期限
+			// ロックアウト期間が無期限
 			if (lockoutDuration == 0) {
 				return true;
 			}
-			//以前のデータではエラー回数が0以上で、エラー日時が入っていないものがある
+			// 以前のデータではエラー回数が0以上で、エラー日時が入っていないものがある
 			Timestamp loginErrorDate = account.getLoginErrorDate();
 			if (loginErrorDate == null) {
 				return true;
 			}
-			//ロックアウト期間内か
+			// ロックアウト期間内か
 			long lockoutEndTime = loginErrorDate.getTime() + TimeUnit.MINUTES.toMillis(lockoutDuration);
 			return now <= lockoutEndTime;
 		}
@@ -497,7 +497,7 @@ public class MetaAuthenticationPolicy extends BaseRootMetaData implements Defina
 				if (isLockedout(account, currentTime)) {
 					accountHandle.setAccountLocked(true);
 				} else if (account.getLoginErrorCnt() > 0) {
-					//ロックアウト期間経過後、またはロックアウトしてなくログイン成功のため、ロックアウト回数をクリアする
+					// ロックアウト期間経過後、またはロックアウトしてなくログイン成功のため、ロックアウト回数をクリアする
 					account.resetLoginErrorCount();
 					isUpdateAccount = true;
 				}
