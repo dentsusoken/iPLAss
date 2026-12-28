@@ -38,7 +38,6 @@ import org.iplass.mtp.view.menu.MenuItemVisitor;
 import org.iplass.mtp.view.menu.MenuTree;
 import org.iplass.mtp.view.menu.NodeMenuItem;
 import org.iplass.mtp.view.menu.UrlMenuItem;
-import org.iplass.mtp.web.actionmapping.permission.ActionParameter;
 import org.iplass.mtp.web.actionmapping.permission.ActionPermission;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,7 +75,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 		String actionName = actionMenuItem.getActionName();
 		String param = actionMenuItem.getParameter();
 
-		if (!checkActionPermission(actionName, new HashMap<String, String>(), param)) {
+		if (!checkActionPermission(actionName, new HashMap<>(), param)) {
 			return false;
 		}
 
@@ -94,7 +93,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 		}
 
 		// Action権限のチェックをする。
-		Map<String, String> paramMap = new HashMap<String, String>();
+		Map<String, Object> paramMap = new HashMap<>();
 		paramMap.put(Constants.DEF_NAME, entityName);
 		paramMap.put(Constants.VIEW_NAME, entityMenuItem.getViewName());
 		String param = entityMenuItem.getParameter();
@@ -147,7 +146,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 		return displayable;
 	}
 
-	private Boolean checkActionPermission(String actionName, Map<String, String> paramMap, String param) {
+	private Boolean checkActionPermission(String actionName, Map<String, Object> paramMap, String param) {
 		// 権限チェックのパラメータにマッピングする。
 		if (StringUtil.isNotEmpty(param)) {
 			paramMap.putAll(
@@ -158,25 +157,7 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 							.collect(Collectors.toMap(value -> value[0], value -> value[1], (first, second) -> first)));
 		}
 
-		if (authContext.checkPermission(new ActionPermission(actionName, new MenuActionParameter(paramMap)))) {
-			return true;
-		} else {
-			return false;
-		}
-	}
-
-	private static class MenuActionParameter implements ActionParameter {
-
-		private Map<String, String> paramValue;
-
-		public MenuActionParameter(Map<String, String> paramValue) {
-			this.paramValue = paramValue;
-		}
-
-		@Override
-		public Object getValue(String name) {
-			return paramValue.get(name);
-		}
+		return authContext.checkPermission(new ActionPermission(actionName, paramMap));
 	}
 
 }
