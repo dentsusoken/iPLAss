@@ -26,7 +26,6 @@ import java.util.List;
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.tenant.TenantInfoHolder;
 import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogConstants;
-import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogHandler;
 import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogMode;
 import org.iplass.adminconsole.client.base.ui.widget.form.MtpForm2Column;
 import org.iplass.adminconsole.client.base.util.SmartGWTUtil;
@@ -335,7 +334,12 @@ public class MenuEditPane extends MetaDataMainEditPane {
 			customizeScriptField.setWidth("100%");
 			SmartGWTUtil.addHoverToFormItem(customizeScriptField,
 					AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeEditPane_customizeScriptComment"));
-			customizeScriptField.addClickHandler(event -> showCustomizeScriptDialog());
+			customizeScriptField.addClickHandler(event -> MetaDataUtil.showScriptEditDialog(ScriptEditorDialogMode.GROOVY_SCRIPT,
+					customizeScript,
+					ScriptEditorDialogConstants.MENU_TREE_CUSTOMIZE_SCRIPT,
+					"ui_metadata_menu_MenuTreeEditPane_customizeScriptHint",
+					null,
+					text -> customizeScript = text));
 			items.add(customizeScriptField);
 
 			form = new MtpForm2Column();
@@ -431,28 +435,6 @@ public class MenuEditPane extends MetaDataMainEditPane {
 		}
 
 		public void clearErrors() {
-		}
-
-		/**
-		 * カスタマイズ用スクリプトの編集ダイアログを表示します。
-		 */
-		private void showCustomizeScriptDialog() {
-			MetaDataUtil.showScriptEditDialog(ScriptEditorDialogMode.GROOVY_SCRIPT,
-					customizeScript,
-					ScriptEditorDialogConstants.MENU_TREE_CUSTOMIZE_SCRIPT,
-					"ui_metadata_menu_MenuTreeEditPane_customizeScriptHint",
-					null,
-					new ScriptEditorDialogHandler() {
-
-						@Override
-						public void onSave(String text) {
-							customizeScript = text;
-						}
-
-						@Override
-						public void onCancel() {
-						}
-					});
 		}
 
 		/**
