@@ -151,16 +151,12 @@ public final class MenuCommand implements Command {
 	/** デフォルトのメニュー定義名 */
 	public static final String DEFAULT = "DEFAULT";
 
-	private final EntityDefinitionManager edm = ManagerLocator.getInstance()
-			.getManager(EntityDefinitionManager.class);
-	private final EntityManager em = ManagerLocator.getInstance()
-			.getManager(EntityManager.class);
-	private final MenuTreeManager mtm = ManagerLocator.getInstance()
-			.getManager(MenuTreeManager.class);
+	private final EntityDefinitionManager edm = ManagerLocator.manager(EntityDefinitionManager.class);
+	private final EntityManager em = ManagerLocator.manager(EntityManager.class);
+	private final MenuTreeManager mtm = ManagerLocator.manager(MenuTreeManager.class);
 	private final MenuTreeService mts = ServiceRegistry.getRegistry()
 			.getService(MenuTreeService.class);
-	private final TopViewDefinitionManager tm = ManagerLocator.getInstance()
-			.getManager(TopViewDefinitionManager.class);
+	private final TopViewDefinitionManager tm = ManagerLocator.manager(TopViewDefinitionManager.class);
 
 	@Override
 	public String execute(RequestContext request) {
@@ -217,17 +213,15 @@ public final class MenuCommand implements Command {
 
 		if (selectTree == null) {
 			//DEFAULTのメニューもない場合はEntity定義の一覧をメニュー化
-			List<MenuItem> items = createEntityMenuItem();
 			selectTree = new MenuTree();
-			selectTree.setMenuItems(items);
+			selectTree.setMenuItems(createEntityMenuItem());
 		} else {
 			mts.getRuntimeByName(selectTree.getName())
 					.customize(selectTree, request);
 		}
 
 		//メニューの権限チェック
-		MenuAuthVisitor visitor = new MenuAuthVisitor(authContext);
-		selectTree.accept(visitor);
+		selectTree.accept(new MenuAuthVisitor(authContext));
 
 		request.setAttribute(Constants.ROLE, sortedRoleMap);
 		request.setAttribute(Constants.ROLE_NAME, selectRoleName);

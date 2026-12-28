@@ -124,20 +124,19 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 				.filter(child -> child != null && isDisplayable(child) && child.accept(this))
 				.collect(Collectors.toList());
 
-		if (validChilds.isEmpty()) {
-			return null;
-		} else {
-			return validChilds;
-		}
+		return validChilds.isEmpty() ? null : validChilds;
 	}
 
 	/**
 	 * 表示に必要な設定がそろっているかを判定します。
 	 */
-	private boolean isDisplayable(MenuItem item) {
-		boolean displayable = item.getName() != null
-				&& (!(item instanceof ActionMenuItem action) || action.getActionName() != null)
-				&& (!(item instanceof EntityMenuItem entity) || isDefinedEntity(entity.getEntityDefinitionName()));
+	private static boolean isDisplayable(MenuItem item) {
+		boolean displayable = item.getName() != null && switch (item) {
+		case ActionMenuItem action -> action.getActionName() != null;
+		case EntityMenuItem entity -> entity.getEntityDefinitionName() != null && EntityContext.getCurrentContext()
+				.getHandlerByName(entity.getEntityDefinitionName()) != null;
+		default -> true;
+		};
 		if (!displayable) {
 			logger.warn("{} [name={}, displayName={}] has no name, action or defined Entity, skip menu item.",
 					item.getClass()
@@ -146,11 +145,6 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 					item.getDisplayName());
 		}
 		return displayable;
-	}
-
-	private boolean isDefinedEntity(String entityName) {
-		return entityName != null && EntityContext.getCurrentContext()
-				.getHandlerByName(entityName) != null;
 	}
 
 	private Boolean checkActionPermission(String actionName, Map<String, String> paramMap, String param) {
