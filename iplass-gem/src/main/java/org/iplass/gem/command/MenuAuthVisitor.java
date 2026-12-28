@@ -154,7 +154,8 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 					Arrays.stream(param.split("&"))
 							.map(value -> value.split("="))
 							.filter(value -> value.length == 2)
-							.collect(Collectors.toMap(value -> value[0], value -> value[1])));
+							// 同名のパラメータは、リクエストの権限チェックと同じく先頭の値を使う
+							.collect(Collectors.toMap(value -> value[0], value -> value[1], (first, second) -> first)));
 		}
 
 		if (authContext.checkPermission(new ActionPermission(actionName, new MenuActionParameter(paramMap)))) {
