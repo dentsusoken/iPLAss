@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import org.iplass.gem.command.generic.search.SearchViewCommand;
 import org.iplass.mtp.auth.AuthContext;
 import org.iplass.mtp.entity.permission.EntityPermission;
+import org.iplass.mtp.impl.entity.EntityContext;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.menu.ActionMenuItem;
 import org.iplass.mtp.view.menu.EntityMenuItem;
@@ -39,10 +40,14 @@ import org.iplass.mtp.view.menu.NodeMenuItem;
 import org.iplass.mtp.view.menu.UrlMenuItem;
 import org.iplass.mtp.web.actionmapping.permission.ActionParameter;
 import org.iplass.mtp.web.actionmapping.permission.ActionPermission;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 
-	private AuthContext authContext;
+	private static final Logger logger = LoggerFactory.getLogger(MenuAuthVisitor.class);
+
+	private final AuthContext authContext;
 
 	public MenuAuthVisitor(AuthContext authContext) {
 		this.authContext = authContext;
@@ -114,9 +119,9 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 			// 子供が存在しないので終了
 			return null;
 		}
-		// 子供の権限が無い場合は除外
+		// 表示できない場合や、権限が無い場合は除外
 		List<MenuItem> validChilds = childs.stream()
-				.filter(child -> child.accept(this))
+				.filter(child -> isDisplayable(child) && child.accept(this))
 				.collect(Collectors.toList());
 
 		if (validChilds.isEmpty()) {
@@ -124,6 +129,28 @@ public class MenuAuthVisitor implements MenuItemVisitor<Boolean> {
 		} else {
 			return validChilds;
 		}
+	}
+
+	/**
+	 * 表示に必要な設定がそろっているかを判定します。
+	 */
+	private boolean isDisplayable(MenuItem item) {
+		boolean displayable = item.getName() != null
+				&& (!(item instanceof ActionMenuItem action) || action.getActionName() != null)
+				&& (!(item instanceof EntityMenuItem entity) || isDefinedEntity(entity.getEntityDefinitionName()));
+		if (!displayable) {
+			logger.warn("{} [name={}, displayName={}] has no name, action or defined Entity, skip menu item.",
+					item.getClass()
+							.getSimpleName(),
+					item.getName(),
+					item.getDisplayName());
+		}
+		return displayable;
+	}
+
+	private boolean isDefinedEntity(String entityName) {
+		return entityName != null && EntityContext.getCurrentContext()
+				.getHandlerByName(entityName) != null;
 	}
 
 	private Boolean checkActionPermission(String actionName, Map<String, String> paramMap, String param) {
