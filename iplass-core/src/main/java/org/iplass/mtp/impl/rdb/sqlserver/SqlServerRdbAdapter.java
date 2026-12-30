@@ -442,7 +442,8 @@ public class SqlServerRdbAdapter extends RdbAdapter {
 
 	@Override
 	public boolean isDuplicateValueException(SQLException e) {
-		if (e.getErrorCode() == 2627) {
+		if (e.getErrorCode() == 2627 // 主キー制約・一意制約の違反
+				|| e.getErrorCode() == 2601) { // 一意インデックスの違反
 			return true;
 		} else {
 			if (e instanceof BatchUpdateException) {
