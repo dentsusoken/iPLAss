@@ -244,12 +244,17 @@ public abstract class SqlExecuter<R> {
 		try {
 			return CoreResourceBundleUtil.resourceString(key, arguments);
 		} catch (RuntimeException e) {
-			// 言語の決定でメタデータの読み込みに失敗しても、元のSQLエラーに対応する例外を投げられるよう、既定の言語を使う
-			LoggerFactory.getLogger(SqlExecuter.class)
-					.warn("Fail to resolve language. Use default language. key:" + key, e);
-			I18nService i18n = ServiceRegistry.getRegistry()
-					.getService(I18nService.class);
-			return ResourceBundleUtil.resourceString(CoreResourceBundleUtil.RESOURCE_NAME, i18n.selectLangLocale(i18n.getLocale()), key, arguments);
+			// メッセージの作成に失敗しても、元のSQLエラーに対応する例外を投げられるよう、既定の言語、空文字の順に代替する
+			Logger logger = LoggerFactory.getLogger(SqlExecuter.class);
+			logger.warn("Fail to resolve language. Use default language. key:" + key, e);
+			try {
+				I18nService i18n = ServiceRegistry.getRegistry()
+						.getService(I18nService.class);
+				return ResourceBundleUtil.resourceString(CoreResourceBundleUtil.RESOURCE_NAME, i18n.selectLangLocale(i18n.getLocale()), key, arguments);
+			} catch (RuntimeException ex) {
+				logger.warn("Fail to create message in default language. Use empty message. key:" + key, ex);
+				return "";
+			}
 		}
 	}
 }
