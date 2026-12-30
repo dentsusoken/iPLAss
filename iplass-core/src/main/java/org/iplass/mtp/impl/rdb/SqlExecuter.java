@@ -33,8 +33,11 @@ import org.iplass.mtp.entity.EntityDuplicateValueException;
 import org.iplass.mtp.entity.EntityQueryTimeoutException;
 import org.iplass.mtp.entity.EntityRuntimeException;
 import org.iplass.mtp.entity.EntityValueCastException;
+import org.iplass.mtp.impl.i18n.I18nService;
 import org.iplass.mtp.impl.rdb.adapter.RdbAdapter;
 import org.iplass.mtp.impl.util.CoreResourceBundleUtil;
+import org.iplass.mtp.spi.ServiceRegistry;
+import org.iplass.mtp.util.ResourceBundleUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -238,6 +241,20 @@ public abstract class SqlExecuter<R> {
 	}
 
 	private static String resourceString(String key, Object... arguments) {
-		return CoreResourceBundleUtil.resourceString(key, arguments);
+		try {
+			return CoreResourceBundleUtil.resourceString(key, arguments);
+		} catch (RuntimeException e) {
+			// メッセージの作成に失敗しても、元のSQLエラーに対応する例外を投げられるよう、既定の言語、空文字の順に代替する
+			Logger logger = LoggerFactory.getLogger(SqlExecuter.class);
+			logger.warn("Fail to resolve language. Use default language. key:" + key, e);
+			try {
+				I18nService i18n = ServiceRegistry.getRegistry()
+						.getService(I18nService.class);
+				return ResourceBundleUtil.resourceString(CoreResourceBundleUtil.RESOURCE_NAME, i18n.selectLangLocale(i18n.getLocale()), key, arguments);
+			} catch (RuntimeException ex) {
+				logger.warn("Fail to create message in default language. Use empty message. key:" + key, ex);
+				return "";
+			}
+		}
 	}
 }
