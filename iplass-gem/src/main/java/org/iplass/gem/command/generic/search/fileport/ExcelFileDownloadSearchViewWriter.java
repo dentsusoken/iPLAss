@@ -60,6 +60,14 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 	}
 
 	@Override
+	public void write(OutputStream out) throws IOException {
+		try (SXSSFWorkbook workbook = new SXSSFWorkbook()) {
+			this.workbook = workbook;
+			super.write(out);
+		}
+	}
+
+	@Override
 	protected void initWriter(OutputStream out) throws IOException {
 		this.out = out;
 
@@ -67,9 +75,6 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 				.getDisplayName(),
 				context.getEntityDefinition()
 						.getLocalizedDisplayNameList());
-
-		this.workbook = new SXSSFWorkbook();
-		// this.workbook.setCompressTempFiles(true);
 
 		this.sheet = workbook.createSheet(WorkbookUtil.createSafeSheetName(sheetName));
 		// this.sheet.setRandomAccessWindowSize(100);
@@ -165,13 +170,7 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 
 	@Override
 	protected void endData() throws IOException {
-
-		try {
-			workbook.write(out);
-		} finally {
-			workbook.close();
-		}
-
+		workbook.write(out);
 	}
 
 	/**
