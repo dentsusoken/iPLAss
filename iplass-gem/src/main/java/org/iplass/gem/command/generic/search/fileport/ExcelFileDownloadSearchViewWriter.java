@@ -25,7 +25,6 @@ import java.io.OutputStream;
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.CreationHelper;
 import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
@@ -36,6 +35,7 @@ import org.iplass.gem.command.generic.search.EntityFileDownloadSearchContext;
 import org.iplass.gem.command.generic.search.EntityFileDownloadSearchContext.FileColumn;
 import org.iplass.gem.command.generic.search.EntityFileDownloadSearchViewWriter;
 import org.iplass.mtp.entity.definition.PropertyDefinitionType;
+import org.iplass.mtp.impl.i18n.LocaleFormat;
 import org.iplass.mtp.web.template.TemplateUtil;
 
 public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchViewWriter {
@@ -77,7 +77,6 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 						.getLocalizedDisplayNameList());
 
 		this.sheet = workbook.createSheet(WorkbookUtil.createSafeSheetName(sheetName));
-		// this.sheet.setRandomAccessWindowSize(100);
 	}
 
 	@Override
@@ -87,14 +86,7 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 		headerCellStyle = workbook.createCellStyle();
 		headerCellStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
 		headerCellStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-		headerCellStyle.setBorderLeft(BorderStyle.THIN);
-		headerCellStyle.setLeftBorderColor(IndexedColors.BLACK.getIndex());
-		headerCellStyle.setBorderTop(BorderStyle.THIN);
-		headerCellStyle.setTopBorderColor(IndexedColors.BLACK.getIndex());
-		headerCellStyle.setBorderRight(BorderStyle.THIN);
-		headerCellStyle.setRightBorderColor(IndexedColors.BLACK.getIndex());
-		headerCellStyle.setBorderBottom(BorderStyle.THIN);
-		headerCellStyle.setBottomBorderColor(IndexedColors.BLACK.getIndex());
+		applyDataCellStyle(headerCellStyle);
 	}
 
 	@Override
@@ -106,33 +98,14 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 
 	@Override
 	protected void beforeWriteData() {
-		dataCellStyle = workbook.createCellStyle();
-		applyDataCellStyle(dataCellStyle);
+		dataCellStyle = createDataCellStyle();
 
-		CreationHelper createHelper = workbook.getCreationHelper();
-
-		dateCellStyle = workbook.createCellStyle();
-		applyDataCellStyle(dateCellStyle);
-		dateCellStyle.setDataFormat(
-				createHelper.createDataFormat()
-						.getFormat(TemplateUtil.getLocaleFormat()
-								.getExcelDateFormat()));
-
-		dateTimeCellStyle = workbook.createCellStyle();
-		applyDataCellStyle(dateTimeCellStyle);
-		dateTimeCellStyle.setDataFormat(
-				createHelper.createDataFormat()
-						.getFormat(TemplateUtil.getLocaleFormat()
-								.getExcelDateFormat() + " "
-								+ TemplateUtil.getLocaleFormat()
-										.getExcelTimeFormat()));
-
-		timeCellStyle = workbook.createCellStyle();
-		applyDataCellStyle(timeCellStyle);
-		timeCellStyle.setDataFormat(
-				createHelper.createDataFormat()
-						.getFormat(TemplateUtil.getLocaleFormat()
-								.getExcelTimeFormat()));
+		LocaleFormat localeFormat = TemplateUtil.getLocaleFormat();
+		String dateFormat = localeFormat.getExcelDateFormat();
+		String timeFormat = localeFormat.getExcelTimeFormat();
+		dateCellStyle = createDataCellStyle(dateFormat);
+		dateTimeCellStyle = createDataCellStyle(dateFormat + " " + timeFormat);
+		timeCellStyle = createDataCellStyle(timeFormat);
 	}
 
 	@Override
@@ -143,8 +116,6 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 
 	@Override
 	protected void writeValueColumn(int columnIndex, FileColumn fileColumn, Object value) {
-//		CellType cellType = getCellType(fileColumn);
-//		Cell cell = currentRow.createCell(columnIndex, cellType);
 		Cell cell = currentRow.createCell(columnIndex);
 
 		cell.setCellStyle(getCellStyle(fileColumn));
@@ -171,6 +142,31 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 	@Override
 	protected void endData() throws IOException {
 		workbook.write(out);
+	}
+
+	/**
+	 * データセルのスタイルを作成します。
+	 *
+	 * @return セルスタイル
+	 */
+	private CellStyle createDataCellStyle() {
+		CellStyle cellStyle = workbook.createCellStyle();
+		applyDataCellStyle(cellStyle);
+		return cellStyle;
+	}
+
+	/**
+	 * 書式を指定して、データセルのスタイルを作成します。
+	 *
+	 * @param format 書式
+	 * @return セルスタイル
+	 */
+	private CellStyle createDataCellStyle(String format) {
+		CellStyle cellStyle = createDataCellStyle();
+		cellStyle.setDataFormat(workbook.getCreationHelper()
+				.createDataFormat()
+				.getFormat(format));
+		return cellStyle;
 	}
 
 	/**
@@ -214,26 +210,5 @@ public class ExcelFileDownloadSearchViewWriter extends EntityFileDownloadSearchV
 		}
 
 	}
-
-//	private CellType getCellType(FileColumn fileColumn) {
-//		if (fileColumn.getPropertyDefinition() == null) {
-//			return CellType.STRING;
-//		}
-//
-//		PropertyDefinitionType type = fileColumn.getPropertyDefinition().getType();
-//		switch (type) {
-//		case BOOLEAN:
-//			return CellType.BOOLEAN;
-//		case DATE:
-//		case DATETIME:
-//		case TIME:
-//		case INTEGER:
-//		case FLOAT:
-//		case DECIMAL:
-//		    return CellType.NUMERIC;
-//		default:
-//			return CellType.STRING;
-//		}
-//	}
 
 }
