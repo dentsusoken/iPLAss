@@ -162,8 +162,7 @@ boolean showIcon(MenuItem item) {
 				}
 %>
 <li class="menu-entity" id="<c:out value="<%=childId%>"/>">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="entityLink" data-action="<%=action%>" data-defName="<%=defName%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="entityLink" data-action="<c:out value="<%=action%>"/>" data-defName="<c:out value="<%=defName%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 				if (showIcon(child)) {
 %>
@@ -200,8 +199,7 @@ boolean showIcon(MenuItem item) {
 				if (action.isEmpty()) action = "gem/";
 %>
 <li class="menu-action" id="<c:out value="<%=childId%>"/>">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="actionLink" data-action="<%=action%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="actionLink" data-action="<c:out value="<%=action%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 				if (showIcon(child)) {
 %>
@@ -242,8 +240,7 @@ boolean showIcon(MenuItem item) {
 				}
 %>
 <li class="menu-url">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="<%=url%>" class="urlLink" target="<%=target%>">
+<a href="<c:out value="<%=url%>"/>" class="urlLink" target="<%=target%>">
 <%
 				if (showIcon(child)) {
 %>

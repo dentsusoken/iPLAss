@@ -20,17 +20,17 @@
 
 package org.iplass.adminconsole.client.metadata.ui.menu;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.iplass.adminconsole.client.base.i18n.AdminClientMessageUtil;
 import org.iplass.adminconsole.client.base.tenant.TenantInfoHolder;
+import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogConstants;
+import org.iplass.adminconsole.client.base.ui.widget.ScriptEditorDialogMode;
 import org.iplass.adminconsole.client.base.ui.widget.form.MtpForm2Column;
 import org.iplass.adminconsole.client.base.util.SmartGWTUtil;
 import org.iplass.adminconsole.client.metadata.data.menu.MenuItemTreeDS;
 import org.iplass.adminconsole.client.metadata.ui.DefaultMetaDataPlugin;
 import org.iplass.adminconsole.client.metadata.ui.MetaDataItemMenuTreeNode;
 import org.iplass.adminconsole.client.metadata.ui.MetaDataMainEditPane;
+import org.iplass.adminconsole.client.metadata.ui.MetaDataUtil;
 import org.iplass.adminconsole.client.metadata.ui.common.MetaCommonAttributeSection;
 import org.iplass.adminconsole.client.metadata.ui.common.MetaCommonHeaderPane;
 import org.iplass.adminconsole.client.metadata.ui.common.MetaDataHistoryDialog;
@@ -58,8 +58,9 @@ import com.smartgwt.client.widgets.events.ClickEvent;
 import com.smartgwt.client.widgets.events.ClickHandler;
 import com.smartgwt.client.widgets.form.DynamicForm;
 import com.smartgwt.client.widgets.form.fields.BooleanItem;
-import com.smartgwt.client.widgets.form.fields.FormItem;
+import com.smartgwt.client.widgets.form.fields.ButtonItem;
 import com.smartgwt.client.widgets.form.fields.IntegerItem;
+import com.smartgwt.client.widgets.form.fields.SpacerItem;
 import com.smartgwt.client.widgets.layout.HLayout;
 import com.smartgwt.client.widgets.layout.SectionStack;
 import com.smartgwt.client.widgets.layout.SectionStackSection;
@@ -294,6 +295,9 @@ public class MenuEditPane extends MetaDataMainEditPane {
 		/** メニュー表示名を表示かどうか **/
 		private BooleanItem showMenuDisplayName;
 
+		/** カスタマイズ用スクリプト */
+		private String customizeScript;
+
 		/** ツリー部分 */
 		private MenuTreeGrid treeGrid;
 
@@ -304,20 +308,33 @@ public class MenuEditPane extends MetaDataMainEditPane {
 			setOverflow(Overflow.AUTO); //Stack上の表示領域が小さい場合にスクロールができるようにAUTO設定
 
 			setWidth100();
-			List<FormItem> items = new ArrayList<>();
 
 			displayOrderField = new IntegerItem();
 			displayOrderField.setTitle("Display Order");
 			SmartGWTUtil.addHoverToFormItem(displayOrderField, AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeGrid_displayOrder"));
-			items.add(displayOrderField);
 
 			showMenuDisplayName = new BooleanItem();
 			showMenuDisplayName.setTitle("Show Menu Display Name");
 			SmartGWTUtil.addHoverToFormItem(showMenuDisplayName, AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeGrid_showMenuDisplayName"));
-			items.add(showMenuDisplayName);
+
+			SpacerItem customizeScriptSpacer = new SpacerItem();
+			customizeScriptSpacer.setStartRow(true);
+
+			ButtonItem customizeScriptField = new ButtonItem();
+			customizeScriptField.setTitle("Dynamic Customize Setting");
+			customizeScriptField.setStartRow(false);
+			customizeScriptField.setWidth("100%");
+			SmartGWTUtil.addHoverToFormItem(customizeScriptField,
+					AdminClientMessageUtil.getString("ui_metadata_menu_MenuTreeEditPane_customizeScriptComment"));
+			customizeScriptField.addClickHandler(event -> MetaDataUtil.showScriptEditDialog(ScriptEditorDialogMode.GROOVY_SCRIPT,
+					customizeScript,
+					ScriptEditorDialogConstants.MENU_TREE_CUSTOMIZE_SCRIPT,
+					"ui_metadata_menu_MenuTreeEditPane_customizeScriptHint",
+					null,
+					text -> customizeScript = text));
 
 			form = new MtpForm2Column();
-			form.setItems(items.toArray(new FormItem[items.size()]));
+			form.setItems(displayOrderField, showMenuDisplayName, customizeScriptSpacer, customizeScriptField);
 
 			//Tree構成編集部分
 			VLayout treeGridPane = new VLayout();
@@ -392,12 +409,14 @@ public class MenuEditPane extends MetaDataMainEditPane {
 		public void setDefinition(MenuTree definition) {
 			displayOrderField.setValue(definition.getDisplayOrder());
 			showMenuDisplayName.setValue(definition.isShowMenuDisplayName());
+			customizeScript = definition.getCustomizeScript();
 			treeGrid.setMenuTree(definition);
 		}
 
 		public MenuTree getEditDefinition(MenuTree definition) {
 			definition.setDisplayOrder(SmartGWTUtil.getIntegerValue(displayOrderField));
 			definition.setShowMenuDisplayName(SmartGWTUtil.getBooleanValue(showMenuDisplayName));
+			definition.setCustomizeScript(customizeScript);
 			definition.setMenuItems(treeGrid.getEditMenuItems());
 			return definition;
 		}

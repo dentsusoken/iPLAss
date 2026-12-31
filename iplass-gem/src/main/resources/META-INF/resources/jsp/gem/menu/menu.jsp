@@ -155,8 +155,7 @@ boolean showIcon(MenuItem item) {
 							}
 %>
 <li class="menu_<c:out value="<%=childId%>"/> menu-entity" id="<c:out value="<%=childId%>"/>">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="entityLink" data-action="<%=action%>" data-defName="<%=defName%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="entityLink" data-action="<c:out value="<%=action%>"/>" data-defName="<c:out value="<%=defName%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 							if (showIcon(child)) {
 %>
@@ -193,8 +192,7 @@ boolean showIcon(MenuItem item) {
 							if (action.isEmpty()) action = "gem/";
 %>
 <li class="menu_<c:out value="<%=childId%>"/> menu-action" id="<c:out value="<%=childId%>"/>">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="actionLink" data-action="<%=action%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="actionLink" data-action="<c:out value="<%=action%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 							if (showIcon(child)) {
 %>
@@ -235,8 +233,7 @@ boolean showIcon(MenuItem item) {
 							}
 %>
 <li class="menu_<c:out value="<%=childId%>"/> menu-url" id="<c:out value="<%=childId%>"/>">
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="<%=url%>" class="urlLink" target="<%=target%>">
+<a href="<c:out value="<%=url%>"/>" class="urlLink" target="<%=target%>">
 <%
 							if (showIcon(child)) {
 %>
@@ -304,8 +301,7 @@ boolean showIcon(MenuItem item) {
 %>
 <li class="<c:out value="<%=nodeImageColorStyle%>"/> menu_<c:out value="<%=itemId%>"/> menu-entity" id="<c:out value="<%=itemId%>"/>">
 <p>
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="entityLink" data-action="<%=action%>" data-defName="<%=defName%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="entityLink" data-action="<c:out value="<%=action%>"/>" data-defName="<c:out value="<%=defName%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 					if (showIcon(item)) {
 %>
@@ -343,8 +339,7 @@ boolean showIcon(MenuItem item) {
 %>
 <li class="<c:out value="<%=nodeImageColorStyle%>"/> menu_<c:out value="<%=itemId%>"/> menu-action" id="<c:out value="<%=itemId%>"/>">
 <p>
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="javascript:void(0)" class="actionLink" data-action="<%=action%>" data-params="<%=params%>">
+<a href="javascript:void(0)" class="actionLink" data-action="<c:out value="<%=action%>"/>" data-params="<c:out value="<%=params%>"/>">
 <%
 					if (showIcon(item)) {
 %>
@@ -386,8 +381,7 @@ boolean showIcon(MenuItem item) {
 %>
 <li class="<c:out value="<%=nodeImageColorStyle%>"/> menu-url" id="<c:out value="<%=itemId%>"/>">
 <p>
-<%-- XSS対応-メタの設定のため対応なし(params) --%>
-<a href="<%=url%>" class="urlLink" target="<%=target%>">
+<a href="<c:out value="<%=url%>"/>" class="urlLink" target="<%=target%>">
 <%
 					if (showIcon(item)) {
 %>

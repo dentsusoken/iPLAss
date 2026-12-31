@@ -42,6 +42,8 @@ public interface ScriptEditorDialogConstants {
 
 	public static final String MENU_ITEM_CUSTOMIZE_SCRIPT_NAME = "MenuItem.CustomizeScript";
 
+	public static final String MENU_TREE_CUSTOMIZE_SCRIPT = "MenuTree.CustomizeScript";
+
 	public static final String TEMPLATE_REPORT_OUTPUT_LOGIC = "Template.ReportOutputLogic";
 
 	public static final String TEMPLATE_GROOVY = "Template.GroovyTemplate";

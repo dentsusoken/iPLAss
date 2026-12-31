@@ -36,7 +36,9 @@ public interface ScriptEditorDialogHandler {
 	/**
 	 * 編集キャンセル時のイベントです
 	 */
-	void onCancel();
+	default void onCancel() {
+		// 必要に応じて実装する。
+	}
 
 	/**
 	 * 編集完了時イベントです

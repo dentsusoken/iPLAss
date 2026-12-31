@@ -53,6 +53,9 @@ public class MenuTree implements Definition {
 	/** 定義の表示名を表示かどうか */
 	private boolean showMenuDisplayName;
 
+	/** カスタマイズ用スクリプト */
+	private String customizeScript;
+
 	/** 子階層のメニューアイテム */
 	private List<MenuItem> menuItems;
 
@@ -142,6 +145,24 @@ public class MenuTree implements Definition {
 	 */
 	public void setShowMenuDisplayName(boolean showMenuDisplayName) {
 		this.showMenuDisplayName = showMenuDisplayName;
+	}
+
+	/**
+	 * カスタマイズ用スクリプトを返します。
+	 *
+	 * @return カスタマイズ用スクリプト
+	 */
+	public String getCustomizeScript() {
+		return customizeScript;
+	}
+
+	/**
+	 * カスタマイズ用スクリプトを設定します。
+	 *
+	 * @param customizeScript カスタマイズ用スクリプト
+	 */
+	public void setCustomizeScript(String customizeScript) {
+		this.customizeScript = customizeScript;
 	}
 
 	/**

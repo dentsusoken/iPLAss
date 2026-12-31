@@ -23,12 +23,18 @@ package org.iplass.mtp.impl.view.menu;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.iplass.mtp.auth.AuthContext;
+import org.iplass.mtp.command.RequestContext;
+import org.iplass.mtp.impl.core.ExecuteContext;
 import org.iplass.mtp.impl.definition.DefinableMetaData;
 import org.iplass.mtp.impl.i18n.I18nUtil;
 import org.iplass.mtp.impl.metadata.BaseMetaDataRuntime;
 import org.iplass.mtp.impl.metadata.BaseRootMetaData;
 import org.iplass.mtp.impl.metadata.MetaDataConfig;
 import org.iplass.mtp.impl.metadata.MetaDataRuntime;
+import org.iplass.mtp.impl.script.Script;
+import org.iplass.mtp.impl.script.ScriptContext;
+import org.iplass.mtp.impl.script.ScriptEngine;
 import org.iplass.mtp.impl.util.ObjectUtil;
 import org.iplass.mtp.view.menu.MenuItem;
 import org.iplass.mtp.view.menu.MenuTree;
@@ -45,6 +51,9 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 
 	/** 定義の表示名を表示かどうか */
 	private boolean showMenuDisplayName;
+
+	/** カスタマイズ用スクリプト */
+	private String customizeScript;
 
 	/** 子階層メニュ */
 	private List<MetaMenuItem> childs;
@@ -66,6 +75,7 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 		description = definition.getDescription();
 		displayOrder = definition.getDisplayOrder();
 		showMenuDisplayName = definition.isShowMenuDisplayName();
+		customizeScript = definition.getCustomizeScript();
 
 		if (definition.getMenuItems() != null) {
 			childs = new ArrayList<MetaMenuItem>(definition.getMenuItems()
@@ -92,6 +102,7 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 		definition.setDescription(description);
 		definition.setDisplayOrder(displayOrder);
 		definition.setShowMenuDisplayName(showMenuDisplayName);
+		definition.setCustomizeScript(customizeScript);
 
 		if (childs != null) {
 			ArrayList<MenuItem> items = new ArrayList<MenuItem>(childs.size());
@@ -112,9 +123,39 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 	}
 
 	public class MetaTreeMenuHandler extends BaseMetaDataRuntime {
+
+		private static final String SCRIPT_PREFIX = "MetaTreeMenuHandler_customizeScript";
+
+		private final ScriptEngine scriptEngine = ExecuteContext.getCurrentContext()
+				.getTenantContext()
+				.getScriptEngine();
+
+		private final Script compiledCustomizeScript = customizeScript != null
+				? scriptEngine.createScript(customizeScript, SCRIPT_PREFIX + "_" + getId())
+				: null;
+
 		@Override
 		public MetaTreeMenu getMetaData() {
 			return MetaTreeMenu.this;
+		}
+
+		/**
+		 * カスタマイズ用スクリプトを実行し、メニューの構成を変更します。
+		 *
+		 * @param menuTree 表示対象のメニューツリー。スクリプトで直接変更されます。
+		 * @param request リクエスト
+		 */
+		public void customize(MenuTree menuTree, RequestContext request) {
+			if (compiledCustomizeScript == null) {
+				return;
+			}
+
+			ScriptContext sc = scriptEngine.newScriptContext();
+			sc.setAttribute("menuTree", menuTree);
+			sc.setAttribute("auth", AuthContext.getCurrentContext());
+			sc.setAttribute("request", request);
+
+			compiledCustomizeScript.eval(sc);
 		}
 	}
 
@@ -148,6 +189,22 @@ public class MetaTreeMenu extends BaseRootMetaData implements DefinableMetaData<
 	 */
 	public void setShowMenuDisplayName(boolean showMenuDisplayName) {
 		this.showMenuDisplayName = showMenuDisplayName;
+	}
+
+	/**
+	 * カスタマイズ用スクリプトを取得します。
+	 * @return カスタマイズ用スクリプト
+	 */
+	public String getCustomizeScript() {
+		return customizeScript;
+	}
+
+	/**
+	 * カスタマイズ用スクリプトを設定します。
+	 * @param customizeScript カスタマイズ用スクリプト
+	 */
+	public void setCustomizeScript(String customizeScript) {
+		this.customizeScript = customizeScript;
 	}
 
 	/**

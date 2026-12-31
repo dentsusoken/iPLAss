@@ -48,7 +48,9 @@ import org.iplass.mtp.entity.query.Query;
 import org.iplass.mtp.entity.query.condition.predicate.In;
 import org.iplass.mtp.entity.query.hint.CacheHint;
 import org.iplass.mtp.impl.core.ExecuteContext;
+import org.iplass.mtp.impl.view.menu.MenuTreeService;
 import org.iplass.mtp.impl.web.i18n.LangSelector;
+import org.iplass.mtp.spi.ServiceRegistry;
 import org.iplass.mtp.util.StringUtil;
 import org.iplass.mtp.view.menu.EntityMenuItem;
 import org.iplass.mtp.view.menu.MenuItem;
@@ -149,24 +151,12 @@ public final class MenuCommand implements Command {
 	/** デフォルトのメニュー定義名 */
 	public static final String DEFAULT = "DEFAULT";
 
-	private EntityDefinitionManager edm;
-	private EntityManager em;
-	private MenuTreeManager mtm;
-	private TopViewDefinitionManager tm;
-
-	/**
-	 * コンストラクタ
-	 */
-	public MenuCommand() {
-		edm = ManagerLocator.getInstance()
-				.getManager(EntityDefinitionManager.class);
-		em = ManagerLocator.getInstance()
-				.getManager(EntityManager.class);
-		mtm = ManagerLocator.getInstance()
-				.getManager(MenuTreeManager.class);
-		tm = ManagerLocator.getInstance()
-				.getManager(TopViewDefinitionManager.class);
-	}
+	private final EntityDefinitionManager edm = ManagerLocator.manager(EntityDefinitionManager.class);
+	private final EntityManager em = ManagerLocator.manager(EntityManager.class);
+	private final MenuTreeManager mtm = ManagerLocator.manager(MenuTreeManager.class);
+	private final MenuTreeService mts = ServiceRegistry.getRegistry()
+			.getService(MenuTreeService.class);
+	private final TopViewDefinitionManager tm = ManagerLocator.manager(TopViewDefinitionManager.class);
 
 	@Override
 	public String execute(RequestContext request) {
@@ -223,14 +213,15 @@ public final class MenuCommand implements Command {
 
 		if (selectTree == null) {
 			//DEFAULTのメニューもない場合はEntity定義の一覧をメニュー化
-			List<MenuItem> items = createEntityMenuItem();
 			selectTree = new MenuTree();
-			selectTree.setMenuItems(items);
+			selectTree.setMenuItems(createEntityMenuItem());
+		} else {
+			mts.getRuntimeByName(selectTree.getName())
+					.customize(selectTree, request);
 		}
 
 		//メニューの権限チェック
-		MenuAuthVisitor visitor = new MenuAuthVisitor(authContext);
-		selectTree.accept(visitor);
+		selectTree.accept(new MenuAuthVisitor(authContext));
 
 		request.setAttribute(Constants.ROLE, sortedRoleMap);
 		request.setAttribute(Constants.ROLE_NAME, selectRoleName);
