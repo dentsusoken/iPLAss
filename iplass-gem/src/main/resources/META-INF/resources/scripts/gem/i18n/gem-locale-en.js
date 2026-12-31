@@ -80,11 +80,11 @@ scriptContext.gem.locale.purge.notSelected = "\"Undo\" or \"Delete from trash\" 
 scriptContext.gem.locale.apendCategory("filter");
 scriptContext.gem.locale.filter.fromTo = "-";
 scriptContext.gem.locale.filter.EQ = "Equal";
-scriptContext.gem.locale.filter.GE = "Greater than and Equal";
+scriptContext.gem.locale.filter.GE = "Greater than or Equal";
 scriptContext.gem.locale.filter.GT = "Greater than";
 scriptContext.gem.locale.filter.IC = "Match Partially";
 scriptContext.gem.locale.filter.IN = "Equals Any Of";
-scriptContext.gem.locale.filter.LE = "Less than and Equal";
+scriptContext.gem.locale.filter.LE = "Less than or Equal";
 scriptContext.gem.locale.filter.LT = "Less than";
 scriptContext.gem.locale.filter.LW = "End With";
 scriptContext.gem.locale.filter.NE = "Not Equal";
